@@ -61,3 +61,44 @@ def test_incident_pagination_filters_rejected_groups_before_limit(tmp_path):
     store.review(relation['id'],'reject',relation['version'],'Unsupported mention')
     page=store.incident_page(page=1,limit=2)
     assert len(page['items'])==2 and page['total']==2 and page['has_next'] is False
+
+
+def test_structured_source_records_do_not_flood_review(tmp_path):
+    from ncrisis.ingestion import normalize
+    store = Store(tmp_path / 'sources.sqlite')
+    def add(namespace, source_id, text, lat, lon):
+        identifier, _ = store.add_document(normalize({'text': text, 'source_namespace': namespace, 'source_id': source_id,
+                                                      'event_time': '2026-12-14T16:20:51', 'lat': lat, 'lon': lon}))
+        store.analyze(identifier, 'baseline')
+    add('usgs', 'us1', 'M 4.6 - Mariana Islands region (earthquake)', 19.67, 146.10)
+    add('usgs', 'us2', 'M 5.1 - southern Peru (earthquake)', -15.8, -70.0)
+    add('usgs', 'us3', 'M 4.8 - Mariana Islands region (earthquake)', 19.70, 146.12)
+    assert store.relations() == []  # USGS itself asserts distinct IDs are distinct events
+    add('gdacs', 'EQ-1', 'Green M 4.6 Earthquake in Mariana Islands Region at: 14 Dec 2026 16:20:51.', 19.6776, 146.1037)
+    relations = store.relations()
+    assert len(relations) == 2  # cross-source candidates only within 300 km: us1 and us3, never us2
+    assert all('Peru' not in (r['left_evidence'] + r['right_evidence']) for r in relations)
+
+
+def test_manual_reports_without_coordinates_still_reach_review(tmp_path):
+    from ncrisis.ingestion import normalize
+    store = Store(tmp_path / 'manual.sqlite')
+    for source_id, text in (('a', 'Flood in Lima damaged 12 homes.'), ('b', 'Flood in Lima damaged 15 homes.')):
+        identifier, _ = store.add_document(normalize({'text': text, 'source_id': source_id, 'event_time': '2024-02-01'}))
+        store.analyze(identifier, 'baseline')
+    assert len(store.relations()) == 1
+
+
+def test_ruled_out_records_do_not_exhaust_the_candidate_window(tmp_path):
+    from ncrisis.ingestion import normalize
+    store = Store(tmp_path / 'window.sqlite')
+    def add(namespace, source_id, text, lat, lon):
+        identifier, _ = store.add_document(normalize({'text': text, 'source_namespace': namespace, 'source_id': source_id,
+                                                      'event_time': '2026-12-14T16:20:51', 'lat': lat, 'lon': lon}))
+        store.analyze(identifier, 'baseline')
+    add('usgs', 'target', 'M 4.6 - Mariana Islands region (earthquake)', 19.67, 146.10)
+    for index in range(105):
+        add('usgs', f'far{index}', f'M 4.{index % 9} - Chile (earthquake)', -40.0, -72.0)
+    add('gdacs', 'EQ-1', 'Green M 4.6 Earthquake in Mariana Islands Region at: 14 Dec 2026 16:20:51.', 19.6776, 146.1037)
+    relations = store.relations()
+    assert len(relations) == 1 and 'Mariana' in relations[0]['right_evidence']

@@ -1,5 +1,7 @@
 """Conservative bilingual lexicon baseline; not a general-purpose NER model."""
+import math
 import re
+from datetime import datetime, timezone
 from difflib import SequenceMatcher
 
 EVENTS = {
@@ -22,7 +24,7 @@ def evidence(text, start, end, kind, value):
 
 def extract(text, classify=None):
     mentions = []
-    for sentence in re.finditer(r'[^.!?\n]+(?:[.!?]|$)', text):
+    for sentence in re.finditer(r'(?:[^.!?\n]|(?<=\d)\.(?=\d))+(?:[.!?]|$)', text):
         fragment = sentence.group()
         found = [(kind, match) for kind, pattern in EVENTS.items() for match in re.finditer(pattern, fragment, re.I)]
         found.sort(key=lambda item: item[1].start())
@@ -63,3 +65,35 @@ def score_candidate(left, right):
     score = 0.2 + 0.3*similarity + 0.3*place + 0.2*time_match
     decision = 'same_candidate' if score >= 0.86 and not time_conflict and not left.get('ambiguous') and not right.get('ambiguous') else 'uncertain'
     return {'score': round(score, 3), 'decision': decision, 'reason': 'Type/text/place/time evidence; unknown time or place requires review' if decision == 'uncertain' else 'Strong candidate evidence; not causal proof'}
+
+
+# Sources whose record IDs each denote one distinct real-world event.
+DISTINCT_EVENT_SOURCES = ('usgs', 'gdacs')
+SOURCE_DISTANCE_KM = 300
+SOURCE_ORIGIN_HOURS = 1
+
+
+def _instant(value):
+    try:
+        moment = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except (AttributeError, ValueError):
+        return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
+def source_difference(left, right):
+    """Return a reason when source metadata already proves two documents describe different events."""
+    if left['source_namespace'] == right['source_namespace'] in DISTINCT_EVENT_SOURCES and left['source_id'] != right['source_id']:
+        return 'The source assigns distinct event IDs'
+    if None not in (left['lat'], left['lon'], right['lat'], right['lon']):
+        p1, p2 = math.radians(left['lat']), math.radians(right['lat'])
+        dp, dl = p2-p1, math.radians(right['lon']-left['lon'])
+        km = 2*6371*math.asin(math.sqrt(math.sin(dp/2)**2 + math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2))
+        if km > SOURCE_DISTANCE_KM:
+            return f'Source coordinates are {round(km)} km apart'
+    if left['source_namespace'] in DISTINCT_EVENT_SOURCES and right['source_namespace'] in DISTINCT_EVENT_SOURCES:
+        # Both report precise origin times; report dates from other sources are not comparable.
+        start, end = _instant(left.get('event_time')), _instant(right.get('event_time'))
+        if start and end and abs((start-end).total_seconds()) > SOURCE_ORIGIN_HOURS*3600:
+            return f'Source origin times are {round(abs((start-end).total_seconds())/3600, 1)} hours apart'
+    return None

@@ -42,3 +42,22 @@ def test_humset_time_is_publication_not_event():
 def test_malformed_line_is_explicit():
     with pytest.raises(ValueError, match='line 2'):
         list(parse_records(b'{"text":"Flood"}\nnot-json\n', 'x.jsonl', 'generic'))
+
+
+def test_decimal_numbers_do_not_split_sentences():
+    from ncrisis.nlp import extract
+    text = 'Green M 4.6 Earthquake in Mariana Islands Region. A flood displaced 1.5 people.'
+    mentions = extract(text)
+    assert mentions[0]['evidence'] == 'Green M 4.6 Earthquake in Mariana Islands Region.'
+    assert mentions[0]['locations'][0]['value'] == 'Mariana Islands Region'
+    assert mentions[1]['evidence'] == 'A flood displaced 1.5 people.'
+
+
+def test_structured_sources_hours_apart_are_different_events():
+    from ncrisis.nlp import source_difference
+    usgs = {'source_namespace': 'usgs', 'source_id': 'us1', 'lat': -20.0, 'lon': -68.0, 'event_time': '2026-12-13T00:32:25+00:00'}
+    gdacs = {'source_namespace': 'gdacs', 'source_id': 'EQ-1', 'lat': -20.5, 'lon': -68.3, 'event_time': '2026-12-13T05:10:00'}
+    assert 'hours apart' in source_difference(usgs, gdacs)
+    assert source_difference(usgs, {**gdacs, 'event_time': '2026-12-13T00:32:25'}) is None
+    manual = {'source_namespace': 'manual', 'source_id': 'm1', 'lat': -20.0, 'lon': -68.0, 'event_time': '2026-12-14'}
+    assert source_difference(usgs, manual) is None  # report dates are not origin times

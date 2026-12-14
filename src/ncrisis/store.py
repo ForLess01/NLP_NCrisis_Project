@@ -6,7 +6,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from .nlp import extract, score_candidate
+from .nlp import DISTINCT_EVENT_SOURCES, SOURCE_DISTANCE_KM, extract, score_candidate, source_difference
 
 
 def now():
@@ -179,8 +179,17 @@ class Store:
                 for claim in event['claims']:
                     db.execute('INSERT INTO claims VALUES (?,?,?)', (uid(), identifier, json.dumps(claim)))
                 # Indexed type blocking, bounded latest candidates: no full-corpus quadratic sweep.
-                candidates = db.execute('SELECT * FROM mentions WHERE event_type=? AND document_id<>? AND rejected=0 ORDER BY rowid DESC LIMIT 100', (event['event_type'], document_id)).fetchall()
+                # Prefilter what source metadata already rules out, so it cannot crowd the bounded window.
+                candidates = db.execute(f'''SELECT m.*, d.source_namespace, d.source_id, d.lat, d.lon, d.event_time FROM mentions m JOIN documents d ON d.id=m.document_id
+                    WHERE m.event_type=? AND m.document_id<>? AND m.rejected=0
+                      AND NOT (d.source_namespace=? AND d.source_namespace IN ({",".join("?"*len(DISTINCT_EVENT_SOURCES))}) AND d.source_id<>?)
+                      AND (? IS NULL OR d.lat IS NULL OR abs(d.lat-?) <= ?)
+                    ORDER BY m.rowid DESC LIMIT 100''', (event['event_type'], document_id, document['source_namespace'], *DISTINCT_EVENT_SOURCES,
+                                                         document['source_id'], document['lat'], document['lat'], SOURCE_DISTANCE_KM/111)).fetchall()
                 for candidate in candidates:
+                    # Structured source metadata can rule a pair out; it never makes a pair the same incident.
+                    if source_difference(document, dict(candidate)):
+                        continue
                     score = score_candidate(event, json.loads(candidate['data']))
                     if score['decision'] == 'different':
                         continue
