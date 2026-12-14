@@ -1,0 +1,224 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{GoogleSans}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setsansfont{Montserrat}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\newfontfamily\subheadingfont{Raleway}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{microtype,titlesec,needspace}
+\usepackage[a4paper,margin=2.15cm,headheight=15pt]{geometry}
+\usepackage{xcolor,graphicx,booktabs,tabularx,array,amsmath,enumitem,fancyhdr,float,hyperref}
+\definecolor{Ink}{HTML}{18323D}
+\definecolor{Accent}{HTML}{176653}
+\definecolor{Muted}{HTML}{53636B}
+\titleformat{\section}{\sffamily\bfseries\large\color{Ink}}{\thesection.}{.65em}{}
+\titleformat{\subsection}{\subheadingfont\bfseries\normalsize\color{Ink}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{17pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\hypersetup{colorlinks=true,urlcolor=Accent,linkcolor=Ink,pdftitle={NCrisis: informe final de proyecto},pdfauthor={Rendo Alfonte Tarqui}}
+\graphicspath{{assets/}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{Ink}{NCrisis | Informe final}}
+\fancyhead[R]{\small Procesamiento de Lenguaje Natural}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\clubpenalty=10000\widowpenalty=10000
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\raggedbottom
+\newcommand{\figura}[3]{\begin{figure}[H]\centering\includegraphics[width=#2\linewidth,height=.34\textheight,keepaspectratio]{#1}\caption{#3}\end{figure}}
+\begin{document}
+\begin{titlepage}
+\color{Ink}
+\vspace*{1cm}
+{\sffamily\large\bfseries PROCESAMIENTO DE LENGUAJE NATURAL\par}
+\vspace{.3cm}\textcolor{Accent}{\rule{\linewidth}{1.5pt}}
+\vspace{1.4cm}
+{\sffamily\fontsize{34}{40}\selectfont\bfseries NCrisis\par}
+\vspace{.5cm}
+{\subheadingfont\LARGE Sistema de extracción, vinculación y consolidación de reportes de emergencias\par}
+\vspace{.6cm}
+{\large Informe final del proyecto\par}
+\vspace{1.7cm}
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}Y@{}}
+\textbf{Asignatura} & Procesamiento de Lenguaje Natural\\[8pt]
+\textbf{Docente} & Ing. Ubaldo Allca Mamani\\[8pt]
+\textbf{Estudiante} & Rendo Alfonte Tarqui\\[8pt]
+\textbf{Ámbito} & Reportes internacionales; procesamiento base en inglés y español\\[8pt]
+\textbf{Fecha} & Octubre de 2026\\[8pt]
+\textbf{Repositorio remoto} & \url{https://github.com/ForLess01/NLP_NCrisis_Project}\\
+\end{tabularx}
+\vfill
+\textcolor{Muted}{Aplicación web local con evidencia trazable, revisión humana e integración de decisiones probabilísticas mediante Jev.}
+\end{titlepage}
+
+\section{Resumen}
+NCrisis transforma reportes textuales de emergencias en observaciones estructuradas, candidatos de vinculación e incidentes consultables. Su finalidad es reducir la dispersión de información sin perder la procedencia de cada afirmación. El sistema diferencia la mención de un evento, el documento que la contiene y el incidente al que podría pertenecer.
+
+Se implementó una aplicación web local con FastAPI, SQLite e interfaz adaptable. Incluye importación CSV/JSONL, extracción con evidencia textual, procesamiento por trabajos, revisión humana, conservación de discrepancias y exportación. La integración de Jev admite TypeSafe directo y Vercel AI Gateway mediante destinos autorizados y credenciales separadas.
+
+La verificación actual registra \textbf{100 pruebas de backend aprobadas y cinco recorridos de navegador aprobados}. Una solicitud real a Jev a través de la aplicación devolvió una probabilidad de 0,87. Como no superó el umbral de aceptación de 0,90, se conservó como abstención. Este resultado verifica el canal de integración y su política de incertidumbre; no demuestra exactitud científica general.
+
+\section{Problema, objetivos y alcance}
+Durante una emergencia, distintas fuentes pueden repetir información, describir hechos relacionados o presentar balances que cambian con el tiempo. La similitud textual por sí sola no permite decidir que dos mensajes describen la misma ocurrencia.
+
+\textbf{Objetivo general.} Implementar un sistema de PLN que preserve los reportes originales, extraiga información observable, proponga vínculos entre eventos y consolide evidencia para revisión humana.
+
+\textbf{Objetivos específicos.} Identificar menciones y atributos; conservar evidencia mediante offsets; combinar tipo, texto, lugar y tiempo en la generación de candidatos; registrar decisiones humanas; mantener valores incompatibles sin sumarlos; y evaluar de forma reproducible los componentes implementados.
+
+El alcance es internacional, no exclusivamente peruano. El extractor base admite inglés y español; un idioma declarado no soportado se conserva como estado explícito. La aplicación no realiza despacho de recursos, verificación exhaustiva de desinformación, geocodificación automática ni inferencia causal validada. Su prioridad es la trazabilidad, no la automatización irreversible.
+
+\section{Arquitectura y procedimiento}
+La solución separa ingreso, procesamiento lingüístico, proveedores, persistencia, trabajos e interfaz. SQLite utiliza un registro de documentos y versiones, menciones, afirmaciones, relaciones, decisiones y trazas de procesamiento. La interfaz y la API se sirven desde un mismo origen local.
+
+El entorno utilizado para la verificación corresponde a Python 3.11.7, FastAPI 0.141.1, Pydantic 2.13.4 y Uvicorn 0.40.0. La interfaz utiliza HTML, CSS y JavaScript; la persistencia se gestiona mediante SQLite. Estas versiones describen el entorno comprobado, no una instalación independiente adicional.
+\figura{architecture.png}{1}{Arquitectura de los módulos implementados. Las conexiones representan flujo de datos, no servicios distribuidos.}
+
+\begin{tabularx}{\linewidth}{@{}p{3cm}Y@{}}\toprule
+\textbf{Etapa} & \textbf{Procedimiento implementado}\\\midrule
+Ingreso & Validación de texto, tipos, formato, tamaño y versiones; importación genérica o adaptada a HumSet.\\
+Extracción & Segmentación, disparadores de evento y atributos con posiciones sobre el texto original.\\
+Clasificación & Baseline determinista o selección de candidatos mediante un proveedor configurado.\\
+Vinculación & Generación acotada de pares y puntaje de compatibilidad textual, espacial y temporal.\\
+Consolidación & Agrupación de evidencia sin eliminar fuentes ni sumar cantidades incompatibles.\\
+Revisión & Decisiones versionadas; una actualización obsoleta se rechaza para impedir sobrescrituras.\\
+Evaluación & Diagnósticos reproducibles, métricas y separación entre datos reales y ejemplos sintéticos.\\\bottomrule
+\end{tabularx}
+
+\section{Datos y normalización}
+\subsection{Fuente real verificada}
+Se inspeccionaron y recuperaron diez filas reales de \textbf{HumSet}, configuración \texttt{1.0.0}, partición \texttt{train}, mediante su API pública. El servicio informa 117\,435 filas en dicha partición; esta cifra procede de metadatos y no de un recorrido completo realizado en este proyecto. Las diez filas se importaron por la API de NCrisis, preservando identificadores y etiquetas.
+
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}Y@{}}\toprule
+\textbf{Tipo observado} & \textbf{Columnas reales}\\\midrule
+Cadenas & \texttt{entry\_id}, \texttt{lead\_id}, \texttt{project\_id}, \texttt{lang}, \texttt{project\_title}, \texttt{created\_at}, \texttt{document}, \texttt{excerpt}.\\
+Entero & \texttt{n\_tokens}.\\
+Listas & \texttt{sectors}, \texttt{pillars\_1d}, \texttt{pillars\_2d}, \texttt{subpillars\_1d}, \texttt{subpillars\_2d}.\\\bottomrule
+\end{tabularx}
+
+Cada fila es un extracto, no necesariamente un documento completo ni un evento atómico. Las etiquetas humanitarias se almacenan como metadatos de origen: no se convierten en identidad de incidentes. Tampoco se interpreta \texttt{created\_at} como fecha del desastre. Los derechos de los textos originales requieren revisión antes de redistribuir un corpus derivado.
+
+\subsection{Esquema del sistema}
+El registro normalizado conserva texto, espacio de nombres de la fuente, identificador, versión, idioma, hash y metadatos. Se distinguen publicación, ingreso y tiempo del evento. Las coordenadas y el país son opcionales: si la fuente no los proporciona, permanecen desconocidos.
+
+La unión entre datasets no se realiza por número de fila ni por coincidencia de país y fecha. Esos atributos pueden generar candidatos, pero no prueban identidad. La muestra importada demuestra compatibilidad de esquema; no representa integración de millones de documentos ni un conjunto de referencia de coreferencia.
+\figura{report-source-humset.png}{.95}{Ficha pública de HumSet capturada durante la verificación. Sirve como contexto de procedencia; no sustituye la inspección de filas ni una evaluación anotada.}
+
+\section{Núcleo de procesamiento de lenguaje natural}
+\subsection{Extracción con evidencia}
+El baseline emplea vocabulario y patrones explícitos para inundaciones, incendios, sismos, tormentas, deslizamientos y sequías. Cada coincidencia conserva el disparador, el fragmento de contexto y sus offsets. Las ubicaciones se obtienen mediante patrones restringidos; las cantidades mantienen su unidad; las necesidades y expresiones temporales se registran cuando aparecen literalmente.
+
+Un documento puede producir varias menciones. Si una oración contiene tipos distintos de evento, se marca ambigüedad. No se convierte un número de familias en personas ni se transforma automáticamente una expresión relativa en una fecha absoluta. Estos procedimientos constituyen extracción basada en reglas, \textbf{no NER general aprendido ni embeddings semánticos}.
+
+\subsection{Ejemplo verificable de entrada y salida}
+Para el texto sintético \emph{Flood in Lima damaged 12 homes.}, una ejecución directa del extractor produjo los siguientes campos. Los intervalos son semiabiertos: incluyen el inicio y excluyen el extremo final.
+
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}Yp{2.4cm}@{}}\toprule
+\textbf{Campo} & \textbf{Valor observado} & \textbf{Intervalo}\\\midrule
+Tipo y disparador & \texttt{flood}; evidencia: \texttt{Flood} & $[0,5)$\\
+Mención contextual & Oración original completa & $[0,31)$\\
+Ubicación & \texttt{Lima} & $[9,13)$\\
+Cantidad y unidad & \texttt{12 homes}; sin conversión a personas & $[22,30)$\\
+Tiempo del evento & Desconocido; no existe fecha explícita & No aplicable\\\bottomrule
+\end{tabularx}
+
+Este ejemplo demuestra correspondencia entre texto y estructura; no constituye una evaluación independiente de exactitud.
+
+\subsection{Vinculación y abstención}
+Para tipos compatibles se calcula el puntaje:
+\[
+S(A,B)=0{,}20+0{,}30\,S_{texto}+0{,}30\,I_{lugar}+0{,}20\,I_{tiempo}.
+\]
+\(S_{texto}\) procede de \texttt{SequenceMatcher}; los indicadores representan coincidencias observadas de lugar y tiempo. El puntaje es una regla de compatibilidad, no una probabilidad calibrada. Lugares explícitamente diferentes reducen la compatibilidad; tipos diferentes se descartan. La comparación se limita a los cien candidatos recientes del mismo tipo.
+
+Un puntaje de al menos 0,86, sin conflicto temporal ni ambigüedad, produce una recomendación fuerte. Los demás casos compatibles quedan inciertos. La decisión humana se conserva con versión y justificación. La similitud o la proximidad no autorizan afirmar causalidad entre incidentes.
+
+\subsection{Consolidación}
+Las observaciones conservan evidencia y procedencia. Por ejemplo, 12 y 15 viviendas no se suman como 27: se muestran como valores discrepantes o posible actualización. La consolidación no verifica por sí sola cuál balance es verdadero.
+\figura{report-conflict.png}{1}{Conflicto conservado en la demostración sintética: 12 y 15 viviendas permanecen como observaciones separadas.}
+
+\section{Integración de Jev y prueba real}
+Jev clasifica candidatos previamente extraídos. No genera libremente nombres o nuevos spans. El adaptador admite dos rutas HTTPS exactas: TypeSafe directo y el endpoint compatible de Vercel AI Gateway. Cada destino utiliza su credencial correspondiente; no hay sustitución automática de claves entre proveedores ni destinos arbitrarios.
+
+La ejecución actual utiliza \texttt{typesafe-ai/jev} mediante el endpoint compatible de Vercel AI Gateway:
+
+\noindent\url{https://ai-gateway.vercel.sh/typesafe/v1/systemone}
+
+Las claves permanecen en configuración local no versionada y no se muestran en el navegador ni en este informe.
+
+\begin{tabularx}{\linewidth}{@{}p{4cm}Y@{}}\toprule
+\textbf{Comprobación real} & \textbf{Resultado observado}\\\midrule
+Solicitud & Una generación autorizada a través del flujo de la aplicación.\\
+Modelo devuelto & \texttt{typesafe-ai/jev}.\\
+Respuesta & Éxito HTTP; respuesta numérica \texttt{noul = 0.87}.\\
+Uso informado & 320 tokens de entrada y 22 de salida.\\
+Política de decisión & Aceptación desde 0,90; rechazo hasta 0,10; intervalo intermedio: abstención.\\
+Resultado de dominio & \texttt{provider\_uncertain}; no se consolidaron menciones como si fueran ciertas.\\
+Coste de esta respuesta & No suministrado por la respuesta; importe facturado no verificado.\\\bottomrule
+\end{tabularx}
+
+La abstención no es un fallo del canal de integración. Distingue una solicitud HTTP correcta de una decisión que el sistema no considera suficientemente segura. No se modificaron los umbrales para forzar una aceptación ni se repitió la generación para obtener un resultado favorable.
+\begin{figure}[H]\centering
+\includegraphics[width=.95\linewidth,trim=248bp 150bp 249bp 350bp,clip]{app-t07-jev-probability-desktop.png}
+\caption{Detalle de la captura real de Jev: probabilidad 0,87, umbrales, ruta y uso de tokens. Se conserva la decisión de abstención.}
+\end{figure}
+
+Ollama se verificó en una fase anterior con \texttt{qwen3:4b-instruct-2507-q4\_K\_M}. Dos documentos de prueba en inglés y español completaron el flujo. Una prueba directa también evidenció una confusión entre familias y personas; por ello, no se atribuye exactitud general al modelo. La experimentación posterior se concentró en Jev; el proveedor local permanece deshabilitado por configuración.
+
+\section{Interfaz web y seguridad local}
+La aplicación ofrece vistas de resumen, ingreso, documentos, incidentes, revisión humana, evaluación, proveedores y auditoría de datasets. Incluye búsqueda, paginación, exportación, estados vacíos y mensajes de error. Las ayudas de formulario se asocian mediante descripciones accesibles, sin alterar el nombre del campo.
+
+\begin{figure}[H]\centering
+\begin{minipage}{.74\linewidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio,trim=278bp 235bp 450bp 350bp,clip]{app-t07-providers-desktop.png}\end{minipage}\hfill
+\begin{minipage}{.22\linewidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio,trim=0bp 900bp 0bp 180bp,clip]{app-t07-providers-mobile-375.png}\end{minipage}
+\caption{Detalles de las capturas de proveedores en escritorio y móvil: Jev configurado mediante Gateway y proveedor local deshabilitado.}
+\end{figure}
+
+La API se limita a loopback y valida origen, host, tamaño de solicitudes y credencial local de mutación. Los textos se representan literalmente para evitar ejecución de HTML de las fuentes. Las revisiones usan control de versión y rechazan decisiones obsoletas. Este modelo protege un entorno local de usuario único; no constituye autenticación multiusuario ni una certificación de seguridad para exposición pública.
+
+Los reportes pueden contener información personal o sensible. La conservación del texto original exige restringir el acceso, minimizar los datos compartidos y revisar las condiciones de cada fuente antes de redistribuirla. No se implementó anonimización automática; por ello, la aplicación no debe considerarse un mecanismo de publicación segura de datos personales.
+
+\Needspace{19\baselineskip}
+\section{Evaluación y resultados}
+\subsection{Verificación funcional}
+\begin{tabularx}{\linewidth}{@{}p{4.2cm}p{2.4cm}Y@{}}\toprule
+\textbf{Comprobación} & \textbf{Resultado} & \textbf{Alcance}\\\midrule
+Backend y API & 100 aprobadas & Dominio, importación, persistencia, contratos, seguridad y errores.\\
+Navegador Playwright & 5 aprobados & Flujos, HTML hostil, accesibilidad, adaptación y paginación.\\
+Comprobación de fuentes & Aprobada & Compilación Python, sintaxis JavaScript y revisión de espacios.\\
+HumSet real & 10/10 filas & Esquema y procedencia; no exactitud de extracción.\\
+Jev mediante aplicación & HTTP correcto & Una respuesta real y abstención trazable.\\
+Protección de clave & Sin coincidencias & Respuestas inspeccionadas y superficies de código/documentación verificadas.\\\bottomrule
+\end{tabularx}
+
+Las verificaciones detectaron y corrigieron nombres accesibles de campos, selección no determinista de un caso de conflicto y paginación de una última página completa. El contrato \texttt{noul} se validó como número finito entre cero y uno, excluyendo booleanos. También se verificaron destinos permitidos, separación de credenciales y deshabilitación de Ollama sin llamadas de salud.
+
+\subsection{Diagnóstico lingüístico}
+El conjunto sintético contiene ocho registros y quince pares. El diagnóstico obtuvo F1 de 1,0 para relevancia, spans y clasificación por pares; la cobertura fue 13/15, equivalente a 86,7\%, con dos abstenciones y cero falsas recomendaciones de fusión observadas. Los spans del conjunto incorporado se generan con el propio extractor: \textbf{su coincidencia es un control de consistencia, no un benchmark independiente ni una estimación de exactitud sobre HumSet}. La puntuación por pares utiliza la primera mención de cada registro emparejado.
+
+Las métricas emplean precisión $P=TP/(TP+FP)$, exhaustividad $R=TP/(TP+FN)$ y $F_1=2TP/(2TP+FP+FN)$. En spans se exige coincidencia de inicio, fin y tipo de evento; en relevancia se compara la presencia de menciones con la etiqueta binaria. La cobertura es la proporción de pares considerados que reciben una decisión distinta de incierta. Cuando un denominador no permite definir una métrica, se conserva como no disponible, no como cero.
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth,height=.25\textheight,keepaspectratio]{synthetic-diagnostics.png}
+\caption{Diagnóstico sintético del baseline. Sus valores no deben extrapolarse a un corpus real ni interpretarse como superioridad frente a Jev o un LLM.}
+\end{figure}
+
+Una evaluación científica posterior requiere anotadores independientes, acuerdo entre anotadores, particiones por incidente y control de duplicados. Debe comparar texto solo frente a texto con lugar y tiempo, medir errores de extracción propagados a la vinculación y estudiar cobertura frente a precisión de abstención.
+
+\section{Revisión arquitectónica y conclusiones}
+La separación entre evidencia, clasificación y decisión humana permite explicar los resultados y corregir agrupaciones sin eliminar el historial. Los adaptadores de proveedor mantienen un contrato común, pero sus capacidades y evidencias no se consideran equivalentes. El control de destinos reduce el riesgo de enviar credenciales a un host arbitrario; la ausencia de consultas facturadas de salud evita consumo involuntario.
+
+Persisten límites concretos: vocabulario y patrones restringidos, ausencia de geocodificación y detección lingüística general, búsqueda acotada de candidatos, falta de calibración en crisis reales y ausencia de un benchmark de millones de registros. La instalación limpia de dependencias no quedó demostrada debido a un fallo de resolución de red; las pruebas documentadas utilizaron el entorno Python disponible. No se afirma rendimiento de gran escala ni validez causal.
+
+NCrisis entrega un sistema funcional de PLN con interfaz web, persistencia, evidencia verificable e integración real de Jev. Su principal contribución es distinguir observación, compatibilidad, incertidumbre y consolidación, evitando presentar inferencias o demostraciones sintéticas como hechos confirmados. La expansión del corpus y la evaluación independiente constituyen la siguiente etapa científica, no resultados ya obtenidos.
+
+\section*{Referencias}
+\begin{enumerate}[label={[\arabic*]}]
+\item Fekih, S. et al. \emph{HumSet: Dataset of Multilingual Information Extraction and Classification for Humanitarian Crises Response}. Findings of EMNLP, 2022.\\\url{https://aclanthology.org/2022.findings-emnlp.321/}
+\item DEEP. \emph{HumSet, configuración 1.0.0}.\\\url{https://huggingface.co/datasets/nlp-thedeep/humset}
+\item TypeSafe AI. \emph{API y primitivas de System One}.\\\url{https://docs.typesafe.ai/api}
+\item Vercel. \emph{TypeSafe API with AI Gateway}.\\\url{https://vercel.com/docs/ai-gateway/sdks-and-apis/typesafe}
+\item Ollama. \emph{Qwen3 4B Instruct 2507, Q4\_K\_M}.\\\url{https://ollama.com/library/qwen3:4b-instruct-2507-q4_K_M}
+\end{enumerate}
+\vspace{5pt}\textcolor{Muted}{\small Evidencia del proyecto: \texttt{reports/evidence/verification.json} y capturas originales en \texttt{reports/assets/}. Las capturas corresponden a verificaciones registradas en octubre de 2026; no representan un corpus de evaluación.}
+\end{document}

@@ -1,0 +1,14 @@
+{
+  "status": "pass",
+  "pages": 12,
+  "compile": "two XeLaTeX passes",
+  "visual": "all slides rendered; dark-cover contrast corrected",
+  "fonts": [
+    "Google Sans",
+    "Montserrat",
+    "Raleway"
+  ],
+  "provider_calls": 0,
+  "ollama_access": false,
+  "portable_archive": "source, PDF, script, fonts, licenses and used images included; independent rebuild not executed"
+}

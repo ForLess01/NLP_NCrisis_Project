@@ -1,0 +1,98 @@
+[
+  {
+    "family": "Google Sans",
+    "style": "italic",
+    "weight": 400,
+    "file": "GoogleSans-Italic.ttf",
+    "source": "https://fonts.gstatic.com/s/googlesans/v71/4Ua9rENHsxJlGDuGo1OIlL3L2JB874GPhFI9_IqmuRqGpjeaLi42kO8QvnQOs5beU3yksanMY0Ehpyw.ttf",
+    "sha256": "28d07bcf3a7166d06afaba4c70ef56303110620d800858c706c50b1831abb130"
+  },
+  {
+    "family": "Google Sans",
+    "style": "italic",
+    "weight": 700,
+    "file": "GoogleSans-BoldItalic.ttf",
+    "source": "https://fonts.gstatic.com/s/googlesans/v71/4Ua9rENHsxJlGDuGo1OIlL3L2JB874GPhFI9_IqmuRqGpjeaLi42kO8QvnQOs5beU3yksanMY6Ympyw.ttf",
+    "sha256": "f8d738bfad489513b6eb3a500a5a36ee2cfaed4c4bf03fae6e8d6b4bb0437ba9"
+  },
+  {
+    "family": "Google Sans",
+    "style": "normal",
+    "weight": 400,
+    "file": "GoogleSans-Regular.ttf",
+    "source": "https://fonts.gstatic.com/s/googlesans/v71/4Ua_rENHsxJlGDuGo1OIlJfC6l_24rlCK1Yo_Iqcsih3SAyH6cAwhX9RFD48TE63OOYKtrwEIKli.ttf",
+    "sha256": "03db9870a5505f83d81c828768642b816bef24ac615501856de5b2ff1038c0f0"
+  },
+  {
+    "family": "Google Sans",
+    "style": "normal",
+    "weight": 700,
+    "file": "GoogleSans-Bold.ttf",
+    "source": "https://fonts.gstatic.com/s/googlesans/v71/4Ua_rENHsxJlGDuGo1OIlJfC6l_24rlCK1Yo_Iqcsih3SAyH6cAwhX9RFD48TE63OOYKtrzjJ6li.ttf",
+    "sha256": "380ac194dd12a1290f9091b5178381e42b2f834e5d7d1b4f729df7c459cc9baf"
+  },
+  {
+    "family": "Montserrat",
+    "style": "italic",
+    "weight": 400,
+    "file": "Montserrat-Italic.ttf",
+    "source": "https://fonts.gstatic.com/s/montserrat/v31/JTUFjIg1_i6t8kCHKm459Wx7xQYXK0vOoz6jq6R9aX8.ttf",
+    "sha256": "afb8986a68a0d5189122bd11ed236bd4087abb2b4415b5df1e2bc2579f5d1241"
+  },
+  {
+    "family": "Montserrat",
+    "style": "italic",
+    "weight": 700,
+    "file": "Montserrat-BoldItalic.ttf",
+    "source": "https://fonts.gstatic.com/s/montserrat/v31/JTUFjIg1_i6t8kCHKm459Wx7xQYXK0vOoz6jq0N6aX8.ttf",
+    "sha256": "24ffadc3cd172e73f8205c11b3136baf8daec40b97855eb710c8c5074747eb1b"
+  },
+  {
+    "family": "Montserrat",
+    "style": "normal",
+    "weight": 400,
+    "file": "Montserrat-Regular.ttf",
+    "source": "https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCtr6Ew-.ttf",
+    "sha256": "84f3d3275dfb159dd311c61828fd754a82ec31c377120518e2cd3e7d34394e96"
+  },
+  {
+    "family": "Montserrat",
+    "style": "normal",
+    "weight": 700,
+    "file": "Montserrat-Bold.ttf",
+    "source": "https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCuM70w-.ttf",
+    "sha256": "247f052d2f5b84a5bbe7831c3b08a71ca391ff54f1dfb9be88a3d3da569e3a38"
+  },
+  {
+    "family": "Raleway",
+    "style": "italic",
+    "weight": 400,
+    "file": "Raleway-Italic.ttf",
+    "source": "https://fonts.gstatic.com/s/raleway/v37/1Pt_g8zYS_SKggPNyCgSQamb1W0lwk4S4WjMPrQ.ttf",
+    "sha256": "947194506dcf722728b84075659c60350c6a730d1ef8bbfe03acb4980e0b165a"
+  },
+  {
+    "family": "Raleway",
+    "style": "italic",
+    "weight": 700,
+    "file": "Raleway-BoldItalic.ttf",
+    "source": "https://fonts.gstatic.com/s/raleway/v37/1Pt_g8zYS_SKggPNyCgSQamb1W0lwk4S4Y_LPrQ.ttf",
+    "sha256": "4f8f9bad6e888d63aea502d11b85db15ac6b751bacb1198fb4ca5b722b1fbc68"
+  },
+  {
+    "family": "Raleway",
+    "style": "normal",
+    "weight": 400,
+    "file": "Raleway-Regular.ttf",
+    "source": "https://fonts.gstatic.com/s/raleway/v37/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVvaooCP.ttf",
+    "sha256": "943300b002516feaf028c27aceaa2f473f2e1c0229ed913652a406d43277d9ba"
+  },
+  {
+    "family": "Raleway",
+    "style": "normal",
+    "weight": 700,
+    "file": "Raleway-Bold.ttf",
+    "source": "https://fonts.gstatic.com/s/raleway/v37/1Ptxg8zYS_SKggPN4iEgvnHyvveLxVs9pYCP.ttf",
+    "sha256": "6cd34aa42be80b5ae85cc8c816f241d46a6d77a3a3277a6a20962b134b567cea"
+  }
+]

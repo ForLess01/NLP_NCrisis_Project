@@ -1,0 +1,93 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec,graphicx,booktabs}
+\defaultfontfeatures{Ligatures=TeX}
+\setsansfont{GoogleSans}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\newfontfamily\headingfont{Montserrat}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold]
+\newfontfamily\accentfont{Raleway}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold]
+\definecolor{ink}{HTML}{112B35}\definecolor{teal}{HTML}{007F79}\definecolor{muted}{HTML}{51646B}
+\setbeamercolor{normal text}{fg=ink,bg=white}\setbeamercolor{frametitle}{fg=ink}\setbeamercolor{structure}{fg=teal}
+\setbeamerfont{frametitle}{family=\headingfont,series=\bfseries,size=\Large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\textcolor{muted}{\scriptsize NCrisis · PLN\quad\insertframenumber/\inserttotalframenumber}\hspace{5mm}\vspace{3mm}}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\newcommand{\smallnote}[1]{\par\vspace{2mm}{\scriptsize\color{muted}#1}}
+\begin{document}
+{\setbeamercolor{normal text}{fg=white,bg=ink}\begin{frame}[plain]\color{white}
+{\headingfont\bfseries\fontsize{38}{42}\selectfont NCrisis}\par\vspace{5mm}
+{\accentfont\Large Del reporte disperso a la evidencia trazable}\par\vspace{5mm}
+PLN para identificar, vincular y revisar información de crisis.\par\vspace{7mm}
+\small Rendo Alfonte Tarqui\\Procesamiento de Lenguaje Natural\\Docente: Ing. Ubaldo Allca Mamani\par\vspace{4mm}
+\scriptsize Octubre de 2026 · Alcance internacional\\\url{https://github.com/ForLess01/NLP_NCrisis_Project}
+\end{frame}}
+\begin{frame}{Misma palabra no significa mismo incidente}
+{\Large Dos reportes pueden describir una actualización,\\una contradicción o emergencias distintas.}\par\vspace{6mm}
+\begin{tabular}{@{}ll@{}}\toprule
+Reporte A & Inundación en Lima: 12 viviendas dañadas.\\[3mm]
+Reporte B & Inundación en Lima: 15 viviendas dañadas.\\\bottomrule\end{tabular}
+\vspace{6mm}\par\textcolor{teal}{\Large El sistema no debe inventar 27 viviendas.}
+\smallnote{Ejemplo sintético. Coincidir en tipo y ciudad genera candidatos; no prueba identidad.}
+\end{frame}
+\begin{frame}{Una arquitectura centrada en evidencia}
+\begin{columns}[c]\column{.48\textwidth}\includegraphics[width=\linewidth,height=.62\textheight,keepaspectratio]{assets/architecture.png}
+\column{.48\textwidth}\textbf{Ingresar → extraer → vincular → revisar}\par\vspace{4mm}
+Texto original y versiones.\par\vspace{3mm}Menciones con posiciones verificables.\par\vspace{3mm}Relaciones y decisiones humanas.\par\vspace{3mm}Trazas del proveedor y conflictos.
+\end{columns}\smallnote{Aplicación local: FastAPI, SQLite y una interfaz web. Las conexiones son flujo de datos.}
+\end{frame}
+\begin{frame}{El núcleo es PLN, no una ventana de chat}
+{\Large ``Flood in Lima damaged 12 homes.''}\par\vspace{5mm}
+\begin{tabular}{@{}lll@{}}\toprule Campo & Evidencia literal & Intervalo\\\midrule
+Tipo de evento & Flood & [0, 5)\\
+Lugar & Lima & [9, 13)\\
+Cantidad y unidad & 12 homes & [22, 30)\\
+Tiempo del evento & No informado & Desconocido\\\bottomrule\end{tabular}
+\vspace{5mm}\par\textbf{Inglés y español · reglas y patrones explícitos.}
+\smallnote{Ejemplo sintético; offsets semiabiertos. No es NER general aprendido ni embeddings. Familias y personas mantienen unidades diferentes.}
+\end{frame}
+\begin{frame}{Datos reales, alcance declarado}
+\begin{columns}[c]\column{.53\textwidth}\includegraphics[width=\linewidth,height=.57\textheight,keepaspectratio]{assets/report-source-humset.png}
+\column{.43\textwidth}{\headingfont\Huge\color{teal}10}\par filas reales de HumSet importadas.\par\vspace{4mm}
+\texttt{entry\_id, lang, document, excerpt}\par\vspace{3mm}Identificadores, texto y etiquetas preservados.
+\end{columns}
+\smallnote{117\,435 filas train: cifra de metadatos, NO corpus descargado o evaluado. Las etiquetas humanitarias no son un gold de incidentes. Fuente: \url{https://huggingface.co/datasets/nlp-thedeep/humset}.}
+\end{frame}
+\begin{frame}{Vincular sin borrar la incertidumbre}
+{\Large Tipo + similitud textual + lugar + tiempo}\par\vspace{6mm}
+\textbf{1.} Se generan candidatos acotados del mismo tipo.\par\vspace{4mm}
+\textbf{2.} Un puntaje combina compatibilidad y similitud léxica.\par\vspace{4mm}
+\textbf{3.} Los casos ambiguos permanecen para revisión humana.
+\vspace{6mm}\par\textcolor{teal}{\large Una recomendación no reemplaza la evidencia.}
+\smallnote{SequenceMatcher; hasta 100 menciones recientes del mismo tipo. No es búsqueda semántica global ni prueba de escalabilidad masiva.}
+\end{frame}
+\begin{frame}{Conservar el conflicto es una decisión correcta}
+\centering\includegraphics[width=.91\linewidth,height=.62\textheight,keepaspectratio]{assets/report-conflict.png}
+\smallnote{Captura real de la aplicación con datos sintéticos: 12 y 15 viviendas se conservan como afirmaciones incompatibles; no se suman.}
+\end{frame}
+\begin{frame}{Jev respondió. El sistema decidió abstenerse.}
+\begin{columns}[c]\column{.52\textwidth}\includegraphics[width=\linewidth,trim=248bp 150bp 249bp 350bp,clip]{assets/app-t07-jev-probability-desktop.png}
+\column{.44\textwidth}{\headingfont\Huge\color{teal}0.87 < 0.90}\par\vspace{4mm}
+HTTP correcto.\par\vspace{2mm}\textbf{Decisión de dominio: incierta.}\par\vspace{2mm}Abstención atómica: cero menciones.\par\vspace{3mm}\small 320 tokens de entrada · 22 de salida.\\Costo real: no informado.
+\end{columns}
+\smallnote{Una llamada real mediante Vercel AI Gateway, modelo typesafe-ai/jev. Umbrales: aceptar ≥ 0.90; rechazar ≤ 0.10. Los proveedores filtran candidatos léxicos, no extraen libremente todo el documento.}
+\end{frame}
+\begin{frame}{Una interfaz para inspeccionar, no solo observar}
+\begin{columns}[c]\column{.74\textwidth}\includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio,trim=0bp 650bp 0bp 0bp,clip]{assets/app-t07-overview-desktop.png}
+\column{.22\textwidth}\includegraphics[width=\linewidth,height=.64\textheight,keepaspectratio,trim=0bp 900bp 0bp 180bp,clip]{assets/app-t07-providers-mobile-375.png}
+\end{columns}\smallnote{Capturas reales: documentos, incidentes, revisión, evaluación y proveedores. Los contadores del entorno mezclan ejemplos y pruebas; no representan tamaño del corpus evaluado.}
+\end{frame}
+\begin{frame}{Qué está demostrado y qué no}
+\begin{columns}[t]\column{.47\textwidth}{\headingfont\Huge\color{teal}100}\par pruebas backend/API aprobadas.\par\vspace{4mm}{\headingfont\Huge\color{teal}5}\par recorridos web aprobados.
+\column{.49\textwidth}\textbf{Demostrado}\par Ingreso, extracción trazable, revisión, conflictos e integración Jev.\par\vspace{5mm}\textbf{No demostrado}\par Generalización sobre un gold independiente, rendimiento masivo y calibración del umbral.
+\end{columns}\smallnote{Evidencia registrada: reports/evidence/verification.json. Diagnóstico sintético: 8 documentos y 15 pares; no es una medición independiente de exactitud científica. No se repitieron inferencias para esta presentación.}
+\end{frame}
+\begin{frame}{Un sistema funcional; una evaluación por ampliar}
+\textbf{Entrega funcional local}\par Aplicación web, dos rutas de proveedor, pruebas, informe y evidencia visual.\par\vspace{5mm}
+\textbf{Siguiente etapa científica}\par Anotación independiente, corpus mayor, análisis de errores y calibración.\par\vspace{5mm}
+\textbf{Límite operativo}\par Uso local de un usuario; no es un servicio público de respuesta a emergencias.
+\smallnote{Ollama permanece deshabilitado. No se han publicado ni certificado una versión de producción. La integración de un proveedor no garantiza su precisión.}
+\end{frame}
+{\setbeamercolor{normal text}{fg=white,bg=ink}\begin{frame}[plain]\color{white}
+{\headingfont\bfseries\fontsize{28}{34}\selectfont No convertir incertidumbre\\en hechos.}\par\vspace{7mm}
+{\accentfont\Large Extraer con evidencia.\\Vincular con cautela.\\Revisar con trazabilidad.}\par\vspace{7mm}
+\small NCrisis · Preguntas\\\url{https://github.com/ForLess01/NLP_NCrisis_Project}
+\end{frame}}
+\end{document}

@@ -1,0 +1,28 @@
+{
+  "scope": "document content, bundled typography, compilation and visual layout; not application certification",
+  "pages": 10,
+  "figures": 4,
+  "image_files": 7,
+  "primary_fonts": [
+    "Google Sans",
+    "Montserrat",
+    "Raleway"
+  ],
+  "font_faces_bundled": 12,
+  "fonts_embedded": true,
+  "font_hashes_verified": true,
+  "cover_fields_verified": true,
+  "remote_repository": "https://github.com/ForLess01/NLP_NCrisis_Project",
+  "sections": 9,
+  "missing_images": [],
+  "layout_or_font_errors": [],
+  "visual_inspection": "All pages reviewed as contact sheet; cover, extraction table and real Jev evidence inspected at page resolution",
+  "added_completeness_details": [
+    "Verified runtime versions",
+    "Reproducible input/output extraction example with offsets",
+    "Metric definitions and non-independent synthetic span caveat",
+    "Personal-data handling limitation"
+  ],
+  "ollama_accessed": false,
+  "pdf_sha256": "196c0e564e0a41a451f2c50225cea07b3ee196aecb2342218abf1f2cdb5e1f45"
+}
