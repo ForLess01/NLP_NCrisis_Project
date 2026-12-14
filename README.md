@@ -144,21 +144,17 @@ No corpus-wide metrics or million-row integration are claimed. Synthetic test fi
 
 See [architecture](docs/architecture.md), [operations](docs/operations.md), and [dataset audit](docs/datasets.md).
 
-## Prior verified candidate report
+## Report and slides
 
-The existing report describes the earlier verified candidate, including historical Ollama checks and Jev-unconfigured state. Vercel integration proof and a refreshed report are pending; do not treat those earlier provider states as current.
+- [Report (PDF, Spanish)](reports/NCrisis-Final-Report.pdf), with its [LaTeX source](reports/NCrisis-Final-Report.tex) and a [Markdown version](reports/NCrisis-Final-Report.md).
+- [Slides (PDF, Spanish)](reports/NCrisis-Presentacion.pdf), with their [Beamer source](reports/NCrisis-Presentacion.tex).
+- The numbers and captures come from [`reports/evidence/v2-evidence.json`](reports/evidence/v2-evidence.json), recorded from a live USGS/GDACS session on 2026-12-14.
 
-- [Spanish prior-candidate report (PDF)](reports/NCrisis-Final-Report.pdf)
-- [Matching Markdown report](reports/NCrisis-Final-Report.md)
-- [Verification ledger and screenshot provenance](reports/evidence/verification.json)
-
-Rebuild without network requests, tests or model inference:
+Rebuild offline with XeLaTeX and the bundled fonts:
 
 ```sh
-sh scripts/build-report.sh
-python3 -m py_compile scripts/build-report.py
-pdfinfo reports/NCrisis-Final-Report.pdf
-pdftoppm -png reports/NCrisis-Final-Report.pdf /tmp/ncrisis-report-page
+sh scripts/build-latex-report.sh
+sh scripts/build-latex-slides.sh
 ```
 
-The renderer uses ReportLab/Pillow from `NCRISIS_REPORT_PYTHON`, a compatible system Python, or the existing Codex bundled Python. It verifies the eleven original screenshot hashes before rendering; Markdown/PDF share one content definition. Fonts default to macOS Arial TTF; other hosts can set `NCRISIS_REPORT_FONT_REGULAR` and `NCRISIS_REPORT_FONT_BOLD` to compatible TTF files. PDF metadata and narrative dates are pinned to the evidence cutoff for reproducibility. This is a rendering workflow, not a fresh experiment or a claim that a clean installation was proved.
+The Unit I report, which covered the Jev/Ollama provider work, is in git history (commit `bd7d7e7`). `reports/evidence/verification.json` keeps its historical ledger.

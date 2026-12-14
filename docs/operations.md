@@ -41,9 +41,9 @@ If `uv sync` cannot reach PyPI, it fails explicitly. Existing compatible Python 
 
 No source-mutating normalizer is configured. `sh scripts/check-source.sh` is deterministic check-only compilation, JavaScript syntax and Git whitespace verification; execute it before freezing a candidate.
 
-## Render the verified report
+## Build the report and slides
 
-`sh scripts/build-report.sh` reads `reports/evidence/verification.json` and the existing screenshot files, checks their SHA-256 values and renders matching Spanish Markdown/PDF. It never imports source datasets, runs tests, changes services or invokes providers. PDF generation requires ReportLab/Pillow and TTF fonts; the wrapper supports a configured, system or existing bundled Python interpreter. See the README for font overrides and Poppler rendering commands. Visual inspection of the rendered pages remains required after changes.
+`sh scripts/build-latex-report.sh` and `sh scripts/build-latex-slides.sh` compile `reports/*.tex` twice with XeLaTeX and the bundled fonts. Neither script imports data, runs tests or calls providers. Render the pages and inspect them after any change.
 
 ## Current provider routing policy
 
