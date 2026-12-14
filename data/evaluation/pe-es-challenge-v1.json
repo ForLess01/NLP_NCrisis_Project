@@ -1,0 +1,31 @@
+{
+  "name": "Synthetic · Peru ES · Context challenge v1",
+  "synthetic": true,
+  "description": "Hand-specified diagnostic cases, not real reports or a held-out corpus. Positive means an asserted emergency, not a denial, drill, forecast or unrelated use. Spans cover the full sentence. No incident linkage labels.",
+  "records": [
+    {"id":"explicit-01","language":"es","text":"Una inundación en Puno afectó a 20 viviendas.","relevant":true,"event_types":["flood"],"spans":[{"start":0,"end":45,"event_type":"flood"}]},
+    {"id":"explicit-02","language":"es","text":"Un incendio en Cusco destruyó dos viviendas.","relevant":true,"event_types":["fire"],"spans":[{"start":0,"end":44,"event_type":"fire"}]},
+    {"id":"explicit-03","language":"es","text":"Un sismo sacudió Arequipa esta mañana.","relevant":true,"event_types":["earthquake"],"spans":[{"start":0,"end":38,"event_type":"earthquake"}]},
+    {"id":"explicit-04","language":"es","text":"Una tormenta en Piura dañó 12 casas.","relevant":true,"event_types":["storm"],"spans":[{"start":0,"end":36,"event_type":"storm"}]},
+    {"id":"explicit-05","language":"es","text":"Un deslizamiento bloqueó la carretera a Sandia.","relevant":true,"event_types":["landslide"],"spans":[{"start":0,"end":47,"event_type":"landslide"}]},
+    {"id":"explicit-06","language":"es","text":"La sequía en Puno arruinó las cosechas.","relevant":true,"event_types":["drought"],"spans":[{"start":0,"end":39,"event_type":"drought"}]},
+    {"id":"implicit-01","language":"es","text":"El río se desbordó en Juliaca y anegó 20 viviendas.","relevant":true,"event_types":["flood"],"spans":[{"start":0,"end":51,"event_type":"flood"}]},
+    {"id":"implicit-02","language":"es","text":"Las llamas consumieron el almacén de Ilave.","relevant":true,"event_types":["fire"],"spans":[{"start":0,"end":43,"event_type":"fire"}]},
+    {"id":"implicit-03","language":"es","text":"Un movimiento telúrico sacudió Tacna.","relevant":true,"event_types":["earthquake"],"spans":[{"start":0,"end":37,"event_type":"earthquake"}]},
+    {"id":"implicit-04","language":"es","text":"Un temporal con rayos y granizo azotó Juliaca.","relevant":true,"event_types":["storm"],"spans":[{"start":0,"end":46,"event_type":"storm"}]},
+    {"id":"implicit-05","language":"es","text":"Una masa de tierra se deslizó por la ladera y sepultó la vía.","relevant":true,"event_types":["landslide"],"spans":[{"start":0,"end":61,"event_type":"landslide"}]},
+    {"id":"implicit-06","language":"es","text":"Tras ocho meses sin lluvias, los pastizales de Azángaro se secaron.","relevant":true,"event_types":["drought"],"spans":[{"start":0,"end":67,"event_type":"drought"}]},
+    {"id":"context-01","language":"es","text":"No hubo inundación en Puno.","relevant":false,"event_types":[],"spans":[]},
+    {"id":"context-02","language":"es","text":"Los bomberos descartaron un incendio en el mercado.","relevant":false,"event_types":[],"spans":[]},
+    {"id":"context-03","language":"es","text":"Se realizará un simulacro de sismo en Puno.","relevant":false,"event_types":[],"spans":[]},
+    {"id":"context-04","language":"es","text":"Se pronostica una posible tormenta para mañana.","relevant":false,"event_types":[],"spans":[]},
+    {"id":"context-05","language":"es","text":"El mapa indica qué rutas evitar en caso de deslizamiento.","relevant":false,"event_types":[],"spans":[]},
+    {"id":"context-06","language":"es","text":"El delantero terminó su sequía de goles.","relevant":false,"event_types":[],"spans":[]},
+    {"id":"neutral-01","language":"es","text":"La biblioteca de Puno abre a las nueve.","relevant":false,"event_types":[],"spans":[]},
+    {"id":"neutral-02","language":"es","text":"En Juliaca se inauguraron 20 viviendas.","relevant":false,"event_types":[],"spans":[]},
+    {"id":"neutral-03","language":"es","text":"El río mantiene su nivel habitual.","relevant":false,"event_types":[],"spans":[]},
+    {"id":"neutral-04","language":"es","text":"La estación meteorológica publicó su boletín mensual.","relevant":false,"event_types":[],"spans":[]},
+    {"id":"neutral-05","language":"es","text":"La carretera a Sandia está abierta al tránsito.","relevant":false,"event_types":[],"spans":[]},
+    {"id":"neutral-06","language":"es","text":"Las familias de Azángaro participaron en la feria agrícola.","relevant":false,"event_types":[],"spans":[]}
+  ]
+}
