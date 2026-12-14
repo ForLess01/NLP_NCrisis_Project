@@ -43,6 +43,9 @@ CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, kind TEXT NOT NULL, provid
  failed INTEGER NOT NULL DEFAULT 0, duplicates INTEGER NOT NULL DEFAULT 0,
  error TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS evaluations (id TEXT PRIMARY KEY, data TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS source_syncs (id TEXT PRIMARY KEY, source TEXT NOT NULL, status TEXT NOT NULL,
+ fetched INTEGER NOT NULL DEFAULT 0, inserted INTEGER NOT NULL DEFAULT 0, duplicates INTEGER NOT NULL DEFAULT 0,
+ rejected INTEGER NOT NULL DEFAULT 0, error TEXT, created_at TEXT NOT NULL);
 '''
 
 
@@ -91,6 +94,16 @@ class Store:
         identifier = uid()
         db.execute('INSERT INTO documents (id,source_namespace,source_id,version,hash,text,language,metadata,published_at,ingested_at,event_time,country,lat,lon) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)', (identifier, row['source_namespace'], row['source_id'], row['version'], digest, row['text'], row['language'], json.dumps(row['metadata']), row['published_at'], now(), row['event_time'], row['country'], row['lat'], row['lon']))
         return identifier, 'inserted'
+
+    def record_sync(self, source, status, fetched=0, inserted=0, duplicates=0, rejected=0, error=None):
+        with self.connection() as db:
+            db.execute('INSERT INTO source_syncs VALUES (?,?,?,?,?,?,?,?,?)', (uid(), source, status, fetched, inserted, duplicates, rejected, error, now()))
+
+    def last_syncs(self):
+        with self.connection() as db:
+            rows = db.execute('SELECT * FROM source_syncs WHERE rowid IN (SELECT max(rowid) FROM source_syncs GROUP BY source)').fetchall()
+            totals = dict(db.execute('SELECT source_namespace, count(*) FROM documents GROUP BY source_namespace').fetchall())
+            return {row['source']: dict(row) for row in rows}, totals
 
     def import_records(self, records):
         inserted, duplicates = [], 0

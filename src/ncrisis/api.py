@@ -19,6 +19,7 @@ from .ingestion import MAX_BYTES, normalize, parse_records
 from .evaluation import validate_gold
 from .assistant import ask
 from .field_demo import load_field_demo
+from .sources import SourceError, Sources
 from . import neural
 
 
@@ -56,6 +57,10 @@ class Evaluation(StrictModel):
     gold: dict | None = None
 
 
+class SourceSync(StrictModel):
+    analyze: bool = True
+
+
 class Question(StrictModel):
     question: str = Field(min_length=1, max_length=500)
     context: list[str] = Field(default_factory=list, max_length=6)
@@ -64,10 +69,11 @@ class Question(StrictModel):
     generate: bool = False
 
 
-def create_app(db_path=None, providers=None):
+def create_app(db_path=None, providers=None, source_transport=None):
     store = Store(db_path or os.getenv('NCRISIS_DB', 'runtime/ncrisis.sqlite'))
     providers = providers or Providers()
     jobs = Jobs(store, providers)
+    sources = Sources(store, transport=source_transport)
     token = secrets.token_urlsafe(32)
 
     @asynccontextmanager
@@ -139,6 +145,23 @@ def create_app(db_path=None, providers=None):
     @app.post('/api/field-demo', status_code=201)
     def field_demo():
         return load_field_demo(store)
+
+    @app.get('/api/sources')
+    def source_list():
+        return {'items':sources.list()}
+
+    @app.post('/api/sources/{name}/sync')
+    def source_sync(name:str, body:SourceSync|None=None):
+        try:
+            result = sources.sync(name)
+        except ValueError as exc:
+            raise HTTPException(404,'Unknown source') from exc
+        except SourceError as exc:
+            if str(exc) == 'reliefweb_unconfigured':
+                raise HTTPException(409,'ReliefWeb needs an approved appname in NCRISIS_RELIEFWEB_APPNAME; no request was sent') from exc
+            raise HTTPException(502,f'{name} could not be fetched ({exc}); nothing was imported') from exc
+        result['job_id'] = jobs.submit_analysis(result['document_ids'], 'baseline') if (body is None or body.analyze) and result['document_ids'] else None
+        return result
 
     @app.get('/api/providers')
     def provider_health():
