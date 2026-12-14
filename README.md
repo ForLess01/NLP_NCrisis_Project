@@ -2,36 +2,47 @@
 
 A local-first emergency-report NLP application. Import sources, extract bilingual evidence, compare candidate incidents, preserve conflicting claims, review decisions, and export the evidence ledger. A deterministic baseline works without models or API keys.
 
-## Run the EV4 demo
+## Start
 
-From the repository root, run `sh scripts/demo.sh` and open [the assistant](http://127.0.0.1:8076/#assistant). The demo uses a separate persistent database (`runtime/ncrisis-ev4.sqlite`), offline inference and no provider keys. Stop with Ctrl+C.
+From the repository root, run `sh scripts/start.sh` and open <http://127.0.0.1:8076>. It uses `runtime/workspace.sqlite` (override with `NCRISIS_DB`) and starts empty: the app ships no demo or sample records. Stop with Ctrl+C.
 
-On a new machine, install the optional dependencies and download the pinned weights **once** before launching:
+On a new machine, install the optional dependencies and download the pinned weights **once**:
 
 ```sh
 uv sync --extra neural
 .venv/bin/python scripts/prepare-models.py --with-generator
 ```
 
-1. Choose **Overview → Load field demo**. The eight bilingual examples, including dates and city-center coordinates, are synthetic. Repeating the action does not add duplicates.
-2. Ask **¿Qué pasó en Puno?** and **¿Qué necesitan?**. Open both citations. The reports mention 120 and 135 families; neither a sum nor a confirmed count is justified.
-3. In **Assistant → Settings**, enable **Draft answer with Qwen** and ask **¿Qué sucedió en Quito?**. Compare the Spanish translation to the original English sentence. Try **¿Qué se reportó en París?** to demonstrate missing evidence.
-4. Open **Evaluation → Compare models**. This compares the lexicon against a hybrid of MiniLM, hand-written context exclusions and semantic prototypes on the same 24 synthetic cases. This is a development diagnostic, not an independent test set or a measure of chatbot accuracy.
+## Getting data in
 
-For a separate real-event example, import `data/usgs-sample.jsonl` as generic JSONL and analyze pending reports. These are English/Spanish adaptations of three [USGS event records](https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson), not verbatim articles. Each record retains the original title, event ID and permalink in metadata. The offline map uses [Natural Earth](https://www.naturalearthdata.com/) public-domain 1:110m country boundaries.
+There are two real paths, and both end in the same SQLite ledger:
+
+1. **Live public sources.** In **Sources**, choose **Fetch latest**. Nothing is fetched at startup or in the background.
+   - [USGS earthquakes](https://earthquake.usgs.gov/earthquakes/feed/): magnitude 4.5+ worldwide, past 7 days. No key.
+   - [GDACS](https://www.gdacs.org/): current earthquake, cyclone, flood, volcano, drought and wildfire alerts. No key.
+   - [ReliefWeb](https://reliefweb.int/): latest 25 humanitarian reports in full text. Since 1 November 2025 the API only answers requests carrying an **approved** appname ([API docs](https://apidoc.reliefweb.int/)). Request one, then start the server with `NCRISIS_RELIEFWEB_APPNAME=<your-approved-appname>`. Without it, ReliefWeb is shown as unconfigured and no request is sent.
+2. **Your own reports.** Paste a report, or upload CSV/JSONL (see the schema below).
+
+How source records are stored:
+
+- Text is taken verbatim from source fields: the USGS title plus its event type, the GDACS alert description without HTML, and the ReliefWeb title plus body.
+- Coordinates, event time and country reported by the source are stored as source metadata (`metadata.source_fields`), not as NLP extraction. Each record keeps its original URL.
+- Every fetch is bounded to fixed HTTPS hosts, 8 MiB and 20 seconds, with no proxy or redirects. A failed fetch imports nothing and records the error. There is no fallback data.
+- Re-fetching is idempotent. An updated source event becomes a new version, and the map shows the latest version only.
 
 ### What the assistant does
 
 - Searches up to 500 recent active, analyzed mentions and returns up to six distinct, cited sentences. Rejected mentions are excluded on each request. The browser keeps 30 turns in memory and sends only previous citation IDs for follow-ups. Reload to clear history.
-- The semantic engine uses [multilingual MiniLM](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2) with cosine similarity and explicit filters. The separate keyword mode works without model files. Only new or pending documents can be analyzed; use a new source version to replace a completed analysis.
-- The factual summary comes from extracted fields. Optional [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) drafts from the top retrieved excerpt, translating when languages differ. Checks for event names, places and numbers cannot verify every statement. Inspect the original quote. Similarity is not confidence. Different counts for the same event type, place, day and unit suppress the draft.
-- The map shows up to 250 recent geotagged documents, including pending ones. It does not guess missing coordinates. Counts refer to separate source versions.
+- The semantic engine uses [multilingual MiniLM](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2) with cosine similarity and explicit filters. The separate keyword mode works without model files.
+- The factual summary comes from extracted fields. Optional [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) drafts from the top retrieved excerpt, translating when languages differ. Checks on event names, places and numbers cannot verify every statement, so inspect the original quote. Similarity is not confidence. Different counts for the same event type, place, day and unit suppress the draft.
+- The map shows up to 250 recent geotagged records. It does not guess missing coordinates. The base map uses [Natural Earth](https://www.naturalearthdata.com/) public-domain 1:110m boundaries.
 
-Run the comparison without the browser:
+### Evaluation
+
+There is no built-in gold. An evaluation needs annotated JSON that you supply (`name`, `records[]` with `id`, `text`, `relevant`, `spans[]`, `event_types[]`, optional `incident`, and `synthetic: true` when invented). Results apply only to that gold.
 
 ```sh
-PYTHONPATH=src .venv/bin/python -m ncrisis evaluate --provider baseline --gold data/evaluation/pe-es-challenge-v1.json
-PYTHONPATH=src .venv/bin/python -m ncrisis evaluate --provider minilm --gold data/evaluation/pe-es-challenge-v1.json
+uv run python -m ncrisis evaluate --provider baseline --gold path/to/gold.json
 ```
 
 ## Baseline-only workspace
@@ -42,15 +53,15 @@ uv run python -m ncrisis serve --port 8000
 # Open http://127.0.0.1:8000
 ```
 
-The service binds **127.0.0.1 only**. Defaults write SQLite to `runtime/ncrisis.sqlite`. The initial workspace is empty; **Load synthetic demo** is an explicit optional action. No external dataset or inference request runs at startup.
+The service binds **127.0.0.1 only**. It writes SQLite to `runtime/ncrisis.sqlite` by default and starts empty. No external dataset or inference request runs at startup.
 
 ```sh
-uv run python -m ncrisis seed           # explicit synthetic demo + baseline analysis
-uv run python -m ncrisis evaluate      # fixed synthetic diagnostic JSON
 uv run pytest -q
 uv run python -m compileall -q src
 node --check src/ncrisis/static/app.js
 ```
+
+Synthetic records exist only as test fixtures (`tests/fixtures.py`, `tests/data/`).
 
 If a resolver cannot access PyPI, `uv sync` fails; this is not a successful installation. The implementation can also run using an existing Python environment with FastAPI, Pydantic 2, Uvicorn and pytest: `PYTHONPATH=src python3 -m ncrisis serve`. HTTP transport uses the standard library; tests distinguish real HTTP integration from injected provider fixtures.
 
@@ -60,7 +71,7 @@ If a resolver cannot access PyPI, `uv sync` fails; this is not a successful inst
 2. **Analyze pending reports**, selecting an available provider. See actual success/partial/failure counters in Overview.
 3. Inspect Documents and Incidents. Each sentence mention and claim retains source offsets. Multiple event types in one sentence are marked ambiguous.
 4. **Human review** compares two observations: same incident, separate incidents, or reject the left mention. A rationale and optimistic version are mandatory.
-5. Export JSON, or run an evaluation against fixed synthetic data / independently annotated gold.
+5. Export JSON, or evaluate against annotated gold you supply.
 
 ### Generic source schema
 
@@ -128,7 +139,7 @@ The baseline explicitly supports declared `en` / `es` (including regional varian
 
 This is a **single-user local workbench, not a production multi-user service**. Trusted Host, same-origin + per-process token mutation protection, fixed provider destinations, literal DOM rendering, bounded input/output and CSP reduce browser attack surfaces. Local users/processes can access the ledger. Do not expose it to LAN/public interfaces or import sensitive data without authorization.
 
-No corpus-wide metrics or million-row integration are claimed. Synthetic fixtures are explicitly labeled and lexicon-aligned. Similarity is not causal proof; unknown event time/location stays unknown. Candidate comparison is capped at 100 recent same-type mentions, so older matches may be missed. Different damage counts remain observations/conflicts, never a summed total.
+No corpus-wide metrics or million-row integration are claimed. Synthetic test fixtures are explicitly labeled and lexicon-aligned. Similarity is not causal proof; unknown event time/location stays unknown. Candidate comparison is capped at 100 recent same-type mentions, so older matches may be missed. Different damage counts remain observations/conflicts, never a summed total.
 
 See [architecture](docs/architecture.md), [operations](docs/operations.md), and [dataset audit](docs/datasets.md).
 
@@ -150,5 +161,3 @@ pdftoppm -png reports/NCrisis-Final-Report.pdf /tmp/ncrisis-report-page
 ```
 
 The renderer uses ReportLab/Pillow from `NCRISIS_REPORT_PYTHON`, a compatible system Python, or the existing Codex bundled Python. It verifies the eleven original screenshot hashes before rendering; Markdown/PDF share one content definition. Fonts default to macOS Arial TTF; other hosts can set `NCRISIS_REPORT_FONT_REGULAR` and `NCRISIS_REPORT_FONT_BOLD` to compatible TTF files. PDF metadata and narrative dates are pinned to the evidence cutoff for reproducibility. This is a rendering workflow, not a fresh experiment or a claim that a clean installation was proved.
-
-The session preview was verified at `http://127.0.0.1:8076`; its process lifetime is session-scoped. Use the normal serve command to start your own local workspace later.

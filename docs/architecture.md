@@ -11,7 +11,8 @@ NCrisis separates source versions, atomic mentions, claims, candidate relations,
 | `store.py` | WAL SQLite, source identity, provenance, claims, relations, version-guarded review history |
 | `providers.py` | Baseline, disabled-by-user Ollama and allowlisted TypeSafe/Vercel SystemOne REST |
 | `jobs.py` | Two workers / four active-or-queued jobs, persisted truthful counters |
-| `evaluation.py` | Fixed synthetic gold and uploaded-gold reproducible metrics |
+| `evaluation.py` | Reproducible metrics against user-supplied gold (no built-in gold) |
+| `sources.py` | On-demand USGS, GDACS and ReliefWeb connectors with bounded fixed-host HTTP |
 | `api.py` | Loopback/same-origin boundary, API schemas, atomic import, static serving |
 | `static/` | Accessible responsive workbench; no third-party runtime/CDN dependency |
 

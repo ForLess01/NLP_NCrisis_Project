@@ -6,7 +6,10 @@ No large real corpus is bundled or silently downloaded. NCrisis accepts audited 
 
 | Source | Verified schema / purpose | Current integration boundary |
 |---|---|---|
-| Built-in synthetic | Eight fixed English/Spanish reports, known spans, incident pair annotations | Diagnostic fixture only; lexical gold is intentionally aligned and optimistic |
+| USGS earthquakes (live, on demand) | M4.5+ past 7 days GeoJSON; title, type, time, coordinates | Public domain; text is a short title, so location/time come from the source, not NLP |
+| GDACS alerts (live, on demand) | Current multi-hazard alerts GeoJSON; description, alert level, country, centroid | GDACS terms; short formulaic descriptions |
+| ReliefWeb reports (live, needs approved appname) | Latest 25 reports, title + Markdown body, primary country, language | Per-report source terms; no coordinates |
+| Test-only synthetic | `tests/fixtures.py`, `tests/data/pe-es-challenge-v1.json` | Never loaded by the app; lexicon-aligned, checks plumbing only |
 | [HumSet official dataset](https://huggingface.co/datasets/nlp-thedeep/humset) | `entry_id`, `lead_id`, `project_id`, `excerpt`, `document`, `lang`, `n_tokens`, `project_title`, `created_at`, `sectors`, `pillars_1d`, `pillars_2d`, `subpillars_1d`, `subpillars_2d` | Local schema adapter; sector/pillar labels remain metadata, not event/incident gold |
 | User generic CSV/JSONL | Required text; stable namespace/source ID/version; optional language/timestamps/country/coordinates/metadata | Source rights and independent gold quality remain user's responsibility |
 

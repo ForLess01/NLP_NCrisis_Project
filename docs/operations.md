@@ -7,7 +7,8 @@ Use one local NCrisis process per database. Keep sensitive ledger files private.
 | Action | Command / behavior |
 |---|---|
 | Serve | `uv run python -m ncrisis serve --port 8000 --db runtime/ncrisis.sqlite` |
-| Synthetic seed | `uv run python -m ncrisis seed --db runtime/ncrisis.sqlite` |
+| Start workspace | `sh scripts/start.sh` (DB `runtime/workspace.sqlite`, port 8076) |
+| ReliefWeb source | set `NCRISIS_RELIEFWEB_APPNAME` to an approved appname before starting |
 | Diagnostic | `uv run python -m ncrisis evaluate --provider baseline` |
 | Export | UI **Export evidence** or `GET /api/export` |
 | Provider inventory | Providers view; Disabled Ollama: no request. Jev: public route/model and matching-key presence only |
@@ -17,7 +18,7 @@ The app does not load `.env` automatically. Export desired `.env.example` settin
 
 ## Restart and backups
 
-Graceful shutdown waits for queued local workers. A crash leaves pending/running jobs in SQLite; next startup marks them `interrupted` with an explicit recovery message. Re-submit a job; the system is not a durable distributed queue. Completed source analysis is idempotent and preserves reviewed history. To compare providers, use the same gold evaluation fixture rather than relabeling already analyzed documents.
+Graceful shutdown waits for queued local workers. A crash leaves pending/running jobs in SQLite; next startup marks them `interrupted` with an explicit recovery message. Re-submit a job; the system is not a durable distributed queue. Completed source analysis is idempotent and preserves reviewed history. To compare providers, run each against the same user-supplied gold rather than relabeling already analyzed documents. A failed source fetch is recorded in `source_syncs` and imports nothing; fetch again deliberately.
 
 For a consistent backup use SQLite's backup API, or stop the server before copying database files. Do not copy only the main database while active WAL writes are occurring. JSON export is an evidence interchange format, not a backup restore command.
 
