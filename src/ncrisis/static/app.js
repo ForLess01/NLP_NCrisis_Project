@@ -385,11 +385,16 @@ async function showDocument(id) {
     },[['Language',d.language],['Source version',d.version],['Published',d.published_at||'Unknown'],['Event time',d.event_time||'Unknown'],['Ingested',d.ingested_at],['Country',d.country||'Unknown'],['Coordinates',d.lat===null?'Unknown (no geocoding)':`${d.lat}, ${d.lon}${d.metadata?.source_url?' (from source)':''}`],['SHA-256',d.hash]].map(([k,v])=>[el('dt',{},k),el('dd',{},v)]));
     const original=externalLink(d.metadata?.source_url,'Open original');
     const sourceFields=d.metadata?.source_fields;
-    const fromSource=sourceFields&&typeof sourceFields==='object'&&Object.keys(sourceFields).length?
+    // source_fields lists document fields whose values the source reported (sources.py); lat/lon render as one pair.
+    const sourceRows=Array.isArray(sourceFields)?sourceFields.filter(name=>name!=='lon').map(name=>{
+      if(name==='lat') return ['Coordinates',d.lat===null?'Unknown':`${d.lat}, ${d.lon}`];
+      const label={text:'Text',country:'Country',event_time:'Event time',published_at:'Published'}[name]||name;
+      return [label,d[name]??'Unknown'];
+    }):[];
+    const fromSource=sourceRows.length?
       el('section',{class:'section'},el('h3',{},'From source'),
         el('p',{class:'hint'},'Reported by the source, not extracted by NLP.'),
-        el('dl',{class:'metadata'},Object.entries(sourceFields).map(([k,v])=>[el('dt',{},k),
-          el('dd',{},v!==null&&typeof v==='object'?JSON.stringify(v):String(v))]))):null;
+        el('dl',{class:'metadata'},sourceRows.map(([k,v])=>[el('dt',{},k),el('dd',{},String(v))]))):null;
     const mentions=el('div',{
       class:'stack section'
     },el('h3',{},'Atomic mentions and claims'),d.mentions.length?d.mentions.map(m=>el('section',{

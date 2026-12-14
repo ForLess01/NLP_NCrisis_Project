@@ -144,8 +144,9 @@ test('datasets view is computed from the API and has an empty state', async ({pa
 
 test('document detail links the original and separates fields reported by the source', async ({page}) => {
   const doc = {id:'src-1',source_namespace:'usgs',source_id:'us1',version:'1',language:'en',text:'M 6.1 - 10 km N of Somewhere',published_at:'2026-01-01T00:00:00Z',event_time:'2026-01-01T00:00:00Z',
-    ingested_at:'2026-01-02T00:00:00Z',country:null,lat:1.5,lon:2.5,hash:'abc',mentions:[],traces:[],
-    metadata:{source_url:'https://earthquake.usgs.gov/earthquakes/eventpage/us1',source_fields:{magnitude:6.1,place:'10 km N of Somewhere'}}};
+    ingested_at:'2026-01-02T00:00:00Z',country:'10 km N of Somewhere',lat:1.5,lon:2.5,hash:'abc',mentions:[],traces:[],
+    // Same shape sources.py stores: a list of field names, values live on the document.
+    metadata:{source_url:'https://earthquake.usgs.gov/earthquakes/eventpage/us1',magnitude:6.1,source_fields:['text','country','event_time','lat','lon']}};
   await page.route(/\/api\/documents\?/, route => route.fulfill({json:{items:[{...doc,preview:doc.text,analysis_status:'complete'}],total:1,page:1,limit:25}}));
   await page.route(/\/api\/documents\/src-1$/, route => route.fulfill({json:doc}));
   await page.goto(base+'/#documents');
@@ -154,8 +155,9 @@ test('document detail links the original and separates fields reported by the so
   await expect(dialog.getByRole('link', {name:'Open original'})).toHaveAttribute('href','https://earthquake.usgs.gov/earthquakes/eventpage/us1');
   await expect(dialog.getByRole('link', {name:'Open original'})).toHaveAttribute('rel','noopener noreferrer');
   await expect(dialog.getByRole('heading', {name:'From source'})).toBeVisible();
-  await expect(dialog).toContainText('magnitude');
-  await expect(dialog).toContainText('6.1');
+  const fromSource = dialog.locator('section', {has: page.getByRole('heading', {name:'From source'})});
+  await expect(fromSource.locator('dt')).toHaveText(['Text','Country','Event time','Coordinates']);
+  await expect(fromSource.locator('dd')).toHaveText(['M 6.1 - 10 km N of Somewhere','10 km N of Somewhere','2026-01-01T00:00:00Z','1.5, 2.5']);
 });
 
 test('literal hostile content and invalid import remain safe', async ({page}) => {
