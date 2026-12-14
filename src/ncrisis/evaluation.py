@@ -1,23 +1,8 @@
-"""Versioned synthetic diagnostic fixtures, not scientific corpus performance."""
+"""Diagnostic metrics against user-supplied annotated gold. There is no built-in gold."""
 import hashlib
 import json
 
 from .nlp import extract, score_candidate
-
-FIXTURE_VERSION = 'synthetic-bilingual-v1'
-FIXTURES = [
-    {'id':'f1','text':'Flood in Lima damaged 12 homes.','relevant':True,'event_types':['flood'],'incident':'flood-lima','event_time':'2024-02-01'},
-    {'id':'f2','text':'Flood in Lima damaged 15 homes.','relevant':True,'event_types':['flood'],'incident':'flood-lima','event_time':'2024-02-01'},
-    {'id':'f3','text':'Un incendio en Cusco dejó 3 heridos.','relevant':True,'event_types':['fire'],'incident':'fire-cusco','event_time':'2024-03-02'},
-    {'id':'f4','text':'Incendio en Cusco dejó 4 heridos.','relevant':True,'event_types':['fire'],'incident':'fire-cusco','event_time':'2024-03-02'},
-    {'id':'f5','text':'An earthquake in Quito damaged 20 homes.','relevant':True,'event_types':['earthquake'],'incident':'quake-quito','event_time':'2024-04-03'},
-    {'id':'f6','text':'A flood damaged homes.','relevant':True,'event_types':['flood'],'incident':'unknown-flood','event_time':None},
-    {'id':'f7','text':'The library opens at nine.','relevant':False,'event_types':[],'incident':None,'event_time':None},
-    {'id':'f8','text':'El museo presenta una exposición.','relevant':False,'event_types':[],'incident':None,'event_time':None},
-]
-for fixture in FIXTURES:
-    fixture['spans'] = [{'start': e['start'], 'end': e['end'], 'event_type': e['event_type']} for e in extract(fixture['text'])]
-
 
 def validate_gold(data):
     if not isinstance(data, dict) or not isinstance(data.get('records'), list) or not 1 <= len(data['records']) <= 500:
@@ -50,8 +35,10 @@ def metric(tp, fp, fn):
     return {'precision':precision,'recall':recall,'f1':f1,'tp':tp,'fp':fp,'fn':fn}
 
 
-def evaluate(providers, provider='baseline', gold=None):
-    rows = FIXTURES if gold is None else validate_gold(gold)['records']
+def evaluate(providers, provider, gold):
+    if gold is None:
+        raise ValueError('Annotated gold is required; NCrisis has no built-in evaluation data')
+    rows = validate_gold(gold)['records']
     predicted = []
     rel = [0, 0, 0]
     spans = [0, 0, 0]
@@ -88,11 +75,10 @@ def evaluate(providers, provider='baseline', gold=None):
             pair[1] += not truth and match
             pair[2] += truth and not match
             false_merges += not truth and match
-    synthetic = gold is None or gold.get('synthetic', False)
-    origin = ('Built-in gold is synthetic and lexicon-aligned.' if gold is None else
-              'Uploaded synthetic examples.' if synthetic else 'Uploaded annotations are not independently verified.')
+    synthetic = gold.get('synthetic', False)
+    origin = 'Uploaded synthetic examples.' if synthetic else 'Uploaded annotations are not independently verified.'
     return {
-        'name': FIXTURE_VERSION if gold is None else gold['name'],
+        'name': gold['name'],
         'records_hash': hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest(),
         'synthetic': synthetic, 'provider': provider, 'records': len(rows),
         'relevance': metric(*rel), 'spans': metric(*spans), 'pairs': metric(*pair),

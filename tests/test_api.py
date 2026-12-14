@@ -7,6 +7,7 @@ import sys
 import time
 from urllib import request, error
 import pytest
+from fixtures import SYNTHETIC_GOLD
 
 
 @pytest.fixture
@@ -92,16 +93,34 @@ def test_conversation_cites_sources_and_honors_review(server):
     assert len(ask('¿Y cuántas viviendas?', context)['sources']) == 1
 
 
-def test_field_demo_is_opt_in_and_idempotent(server):
-    assert call(server, '/api/overview')[1]['points'] == []
-    first = call(server, '/api/field-demo', {})[1]
-    assert first['inserted'] > 0
-    assert call(server, '/api/field-demo', {})[1]['inserted'] == 0
+def test_no_prepared_content_is_offered(server):
+    for path in ('/api/demo', '/api/field-demo'):
+        assert call(server, path, {})[0] == 404
+    assert call(server, '/api/challenge')[0] == 404
+    assert call(server, '/api/overview')[1]['counts']['documents'] == 0
+    assert call(server, '/api/evaluation', {'provider': 'baseline'})[0] == 422
+    assert call(server, '/api/datasets')[1] == {'items': [], 'total_documents': 0}
+
+
+def test_datasets_are_computed_from_stored_documents(server):
+    call(server, '/api/documents', {'text': 'Flood in Lima damaged 12 homes.', 'language': 'en', 'lat': -12.0, 'lon': -77.0})
+    call(server, '/api/documents', {'text': 'Inundación en Puno.', 'language': 'es'})
+    call(server, '/api/import', b'text\nFire in Quito.\n', {'X-Filename': 'r.csv', 'Content-Type': 'text/csv'}, True)
+    data = call(server, '/api/datasets')[1]
+    assert data['total_documents'] == 3
+    items = {item['source']: item for item in data['items']}
+    assert items['manual']['documents'] == 2 and items['manual']['mapped'] == 1
+    assert items['manual']['languages'] == {'en': 1, 'es': 1}
+    assert items['upload']['documents'] == 1 and items['upload']['pending'] == 1
+    assert wait_job(server, call(server, '/api/analysis', {'provider': 'baseline'})[1]['job_id'])['status'] == 'success'
+    assert {i['source']: i for i in call(server, '/api/datasets')[1]['items']}['manual']['analyzed'] == 2
+
+
+def test_map_shows_latest_version_of_each_source_record(server):
+    for version, lat in (('1', 10.0), ('2', 11.0)):
+        call(server, '/api/documents', {'text': f'Flood update {version}.', 'source_namespace': 'gdacs', 'source_id': 'FL-1', 'version': version, 'lat': lat, 'lon': 20.0})
     points = call(server, '/api/overview')[1]['points']
-    assert len(points) == first['inserted'] and all(p['synthetic'] for p in points)
-    answer = call(server, '/api/ask', {'question': 'What happened in Puno?', 'engine': 'lexical'})[1]
-    assert answer['status'] == 'different_counts'
-    assert all(s['synthetic'] for s in answer['sources'])
+    assert [p['lat'] for p in points] == [11.0]
 
 
 def test_full_import_analysis_review_export(server):
@@ -137,7 +156,7 @@ def test_security_and_atomic_validation(server):
 
 
 def test_evaluation_actual_metrics(server):
-    status,result = call(server,'/api/evaluation',{'provider':'baseline'})
+    status,result = call(server,'/api/evaluation',{'provider':'baseline','gold':SYNTHETIC_GOLD})
     assert status==202 and wait_job(server,result['job_id'])['status']=='success'
     metric = call(server,'/api/evaluation')[1]['items'][0]
     assert metric['synthetic'] is True and metric['records']==8

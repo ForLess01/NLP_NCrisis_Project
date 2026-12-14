@@ -18,7 +18,6 @@ from .jobs import Jobs
 from .ingestion import MAX_BYTES, normalize, parse_records
 from .evaluation import validate_gold
 from .assistant import ask
-from .field_demo import load_field_demo
 from .sources import SourceError, Sources
 from . import neural
 
@@ -54,7 +53,7 @@ class Review(StrictModel):
 
 class Evaluation(StrictModel):
     provider: str = 'baseline'
-    gold: dict | None = None
+    gold: dict
 
 
 class SourceSync(StrictModel):
@@ -142,9 +141,9 @@ def create_app(db_path=None, providers=None, source_transport=None):
         except neural.ModelUnavailable as exc:
             raise HTTPException(503, str(exc)) from exc
 
-    @app.post('/api/field-demo', status_code=201)
-    def field_demo():
-        return load_field_demo(store)
+    @app.get('/api/datasets')
+    def datasets():
+        return store.datasets()
 
     @app.get('/api/sources')
     def source_list():
@@ -249,26 +248,12 @@ def create_app(db_path=None, providers=None, source_transport=None):
     @app.post('/api/evaluation',status_code=202)
     def evaluation(body:Evaluation):
         validate_provider(body.provider)
-        if body.gold is not None:
-            validate_gold(body.gold)
+        validate_gold(body.gold)
         return {'job_id':jobs.submit_evaluation(body.provider,body.gold)}
 
     @app.get('/api/evaluation')
     def evaluations():
         return {'items':store.evaluations()}
-
-    @app.get('/api/challenge')
-    def challenge():
-        path = Path('data/evaluation/pe-es-challenge-v1.json')
-        if not path.is_file():
-            raise HTTPException(404, 'Launch NCrisis from the project root to use the context challenge.')
-        return validate_gold(json.loads(path.read_text(encoding='utf8')))
-
-    @app.post('/api/demo',status_code=201)
-    def demo():
-        from .evaluation import FIXTURES, FIXTURE_VERSION
-        ids, duplicates = store.import_records(normalize({'text':row['text'],'source_namespace':'synthetic-demo','source_id':row['id'],'language':'es' if row['id'] in ('f3','f4','f8') else 'en','event_time':row['event_time'],'metadata':{'synthetic':True,'fixture_version':FIXTURE_VERSION}}) for row in FIXTURES)
-        return {'inserted':len(ids),'duplicates':duplicates,'synthetic':True}
 
     static = Path(__file__).parent/'static'
     app.mount('/static',StaticFiles(directory=static),name='static')

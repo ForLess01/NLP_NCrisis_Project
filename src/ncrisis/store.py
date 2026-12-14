@@ -105,6 +105,20 @@ class Store:
             totals = dict(db.execute('SELECT source_namespace, count(*) FROM documents GROUP BY source_namespace').fetchall())
             return {row['source']: dict(row) for row in rows}, totals
 
+    def datasets(self):
+        with self.connection() as db:
+            rows = db.execute('''SELECT source_namespace AS source, count(*) AS documents,
+                    count(DISTINCT source_id) AS records, sum(lat IS NOT NULL) AS mapped,
+                    sum(analysis_status='pending') AS pending, sum(analysis_status='complete') AS analyzed,
+                    min(ingested_at) AS first_ingested, max(ingested_at) AS last_ingested,
+                    min(coalesce(event_time, published_at)) AS earliest_event, max(coalesce(event_time, published_at)) AS latest_event
+                FROM documents GROUP BY source_namespace ORDER BY documents DESC''').fetchall()
+            languages = {}
+            for row in db.execute('SELECT source_namespace, language, count(*) FROM documents GROUP BY source_namespace, language'):
+                languages.setdefault(row[0], {})[row[1]] = row[2]
+            items = [{**dict(row), 'languages': languages.get(row['source'], {})} for row in rows]
+            return {'items': items, 'total_documents': sum(item['documents'] for item in items)}
+
     def import_records(self, records):
         inserted, duplicates = [], 0
         # All records have already been validated. A conflicting source version rolls back this import.
@@ -284,7 +298,9 @@ class Store:
             points = [dict(r) for r in db.execute('''
                 SELECT id, lat, lon, source_id, country, event_time, substr(text,1,145) AS preview,
                        json_extract(metadata,'$.synthetic') IS 1 AS synthetic
-                FROM documents WHERE lat IS NOT NULL AND lon IS NOT NULL ORDER BY rowid DESC LIMIT 250''')]
+                FROM documents WHERE lat IS NOT NULL AND lon IS NOT NULL
+                  AND rowid IN (SELECT max(rowid) FROM documents GROUP BY source_namespace, source_id)
+                ORDER BY rowid DESC LIMIT 250''')]
             return {'counts': counts, 'event_types': kinds, 'languages': languages, 'updated_at': now(),
                     'points': points, 'mapped': db.execute('SELECT count(*) FROM documents WHERE lat IS NOT NULL').fetchone()[0]}
 

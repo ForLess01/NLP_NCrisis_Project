@@ -1,12 +1,12 @@
 from ncrisis import neural
 from ncrisis.assistant import ask
-from ncrisis.field_demo import load_field_demo
+from fixtures import load_reports
 from ncrisis.store import Store
 
 
 def test_semantic_expansion_does_not_override_specific_requests(tmp_path, monkeypatch):
     store = Store(tmp_path / 'evidence.sqlite')
-    load_field_demo(store)
+    load_reports(store)
 
     def misleading_neighbor(query, candidates):
         return [0.7 if 'prolongada' in text else 0.0 for text in candidates]
@@ -27,7 +27,7 @@ def test_semantic_expansion_does_not_override_specific_requests(tmp_path, monkey
 
 def test_followup_cannot_reintroduce_a_rejected_or_missing_source(tmp_path):
     store = Store(tmp_path / 'evidence.sqlite')
-    load_field_demo(store)
+    load_reports(store)
     answer = ask(store, '¿Qué necesitan?', ['missing'], 'lexical', 'es', False)
     assert not answer['sources']
     assert answer['status'] == 'no_evidence'
@@ -35,7 +35,7 @@ def test_followup_cannot_reintroduce_a_rejected_or_missing_source(tmp_path):
 
 def test_different_counts_block_generation(tmp_path, monkeypatch):
     store = Store(tmp_path / 'evidence.sqlite')
-    load_field_demo(store)
+    load_reports(store)
     def fail(*args):
         raise AssertionError('Do not generate a total from conflicting evidence')
     monkeypatch.setattr(neural, 'draft', fail)

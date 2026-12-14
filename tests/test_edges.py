@@ -1,5 +1,6 @@
 import json
 import pytest
+from fixtures import SYNTHETIC_GOLD
 from ncrisis.ingestion import parse_records, normalize, MAX_BYTES
 from ncrisis.store import Store
 from ncrisis.providers import Providers, ProviderError
@@ -64,9 +65,11 @@ def test_fixed_candidate_limit_avoids_unbounded_provider_requests(monkeypatch):
 
 def test_synthetic_metrics_reproducible_and_zero_denominator_unknown():
     p=Providers(transport=lambda *a:{})
-    assert evaluate(p)==evaluate(p)
+    assert evaluate(p,'baseline',SYNTHETIC_GOLD)==evaluate(p,'baseline',SYNTHETIC_GOLD)
+    with pytest.raises(ValueError,match='gold is required'):
+        evaluate(p,'baseline',None)
     gold={'name':'no-positive-gold','records':[{'id':'a','text':'Library is open.','relevant':False,'spans':[],'event_types':[],'incident':None}]}
-    result=evaluate(p,gold=gold)
+    result=evaluate(p,'baseline',gold)
     assert result['relevance']['precision'] is None
     assert result['pair_coverage'] is None
     assert result['synthetic'] is False
@@ -76,7 +79,7 @@ def test_uploaded_synthetic_examples_keep_their_provenance():
     gold = {'name': 'context challenge', 'synthetic': True, 'records': [
         {'id': 'denial', 'text': 'No hubo inundación.', 'relevant': False, 'spans': [], 'event_types': []}
     ]}
-    result = evaluate(Providers(), gold=gold)
+    result = evaluate(Providers(), 'baseline', gold)
     assert result['synthetic'] is True
     assert result['relevance']['fp'] == 1
     gold['synthetic'] = 'false'
@@ -91,3 +94,10 @@ def test_gold_offsets_and_duplicate_ids_validated():
     row['spans']=[]
     with pytest.raises(ValueError,match='unique'):
         validate_gold({'name':'bad','records':[row,row]})
+
+
+def test_bundled_context_challenge_is_valid_synthetic_gold():
+    import json
+    from pathlib import Path
+    gold = json.loads((Path(__file__).parent/'data'/'pe-es-challenge-v1.json').read_text(encoding='utf8'))
+    assert validate_gold(gold)['synthetic'] is True and len(gold['records']) == 24

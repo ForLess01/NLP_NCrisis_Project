@@ -3,6 +3,7 @@ import asyncio
 import json
 from ncrisis.api import create_app
 from ncrisis.providers import Providers
+from fixtures import SYNTHETIC_GOLD
 
 
 def invoke(app, path, method='GET', body=None, token='', host='127.0.0.1', origin=None):
@@ -61,7 +62,8 @@ def test_api_disabled_ollama_rejects_analysis_and_evaluation_before_network(monk
         token=invoke(app,'/api/session')[1]['token']
         assert invoke(app,'/api/providers')[0]==200
         for path in ['/api/analysis','/api/evaluation']:
-            status,data=invoke(app,path,'POST',{'provider':'ollama'},token)
+            body={'provider':'ollama','gold':SYNTHETIC_GOLD} if path=='/api/evaluation' else {'provider':'ollama'}
+            status,data=invoke(app,path,'POST',body,token)
             assert status==422 and 'disabled by user' in data['detail']
         assert app.state.store.jobs()==[]
     finally:

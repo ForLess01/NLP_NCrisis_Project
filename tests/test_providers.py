@@ -251,6 +251,7 @@ def test_jev_wrong_route_key_does_not_fallback(monkeypatch,url,present_key):
 
 def test_ollama_disabled_guards_health_analysis_and_evaluation(monkeypatch):
     from ncrisis.evaluation import evaluate
+    from fixtures import SYNTHETIC_GOLD
     monkeypatch.setenv('NCRISIS_OLLAMA_ENABLED','false')
     p=Providers(transport=lambda *a:pytest.fail('Ollama must never be contacted'))
     health=p.health()
@@ -258,7 +259,7 @@ def test_ollama_disabled_guards_health_analysis_and_evaluation(monkeypatch):
     with pytest.raises(ProviderError,match='disabled_by_user'):
         p.analyze('ollama','Flood in Lima.')
     with pytest.raises(ProviderError,match='disabled_by_user'):
-        evaluate(p,'ollama')
+        evaluate(p,'ollama',SYNTHETIC_GOLD)
 
 
 def test_jev_gateway_uncertainty_is_http_success_with_safe_usage(monkeypatch):
