@@ -20,9 +20,9 @@
     "v2-document-detail-desktop.png"
   ],
   "architecture_figure": "TikZ, no image file",
-  "visual_inspection": "every page rendered to PNG at 75 dpi and inspected; layout fixes applied (cropped screenshots, column widths, figure placement)",
+  "visual_inspection": "every page rendered to PNG and inspected; T8 fixes: page 1 filled (module table may break across pages), section 5.1 table kept on one page",
   "numbers_source": "reports/evidence/v2-evidence.json",
   "provider_calls": 0,
   "ollama_accessed": false,
-  "pdf_sha256": "b6fee522258f099a632a17f933ef3099c6ebdcdacd0cbab2f075afd8b8563c9b"
+  "pdf_sha256": "82790e3bb66b50f28ecbd7d570cc173249db28afb12cfc074ebc80d1fa0f635d"
 }

@@ -5,7 +5,7 @@
 \setsansfont{Montserrat}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
 \newfontfamily\subheadingfont{Raleway}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
 \usepackage[spanish,es-tabla]{babel}
-\usepackage{microtype,titlesec,needspace}
+\usepackage{microtype,titlesec,needspace,longtable}
 \usepackage[a4paper,margin=2.15cm,headheight=15pt]{geometry}
 \usepackage{xcolor,graphicx,booktabs,tabularx,array,amsmath,enumitem,fancyhdr,float,hyperref,tikz}
 \usetikzlibrary{positioning,arrows.meta,fit}
@@ -71,8 +71,20 @@ Durante una emergencia, distintas fuentes repiten información, describen hechos
 
 \textbf{Alcance.} Aplicación local de un solo usuario. No despacha recursos, no verifica desinformación, no geocodifica y no infiere causalidad. El lenguaje soportado es inglés y español; un idioma declarado distinto se conserva como estado explícito, no como resultado vacío exitoso.
 
-\Needspace{24\baselineskip}\section{Arquitectura}
+\section{Arquitectura}
 El sistema es un flujo único desde la fuente hasta la decisión humana; el asistente consulta las menciones ya analizadas.
+
+\begin{longtable}{@{}p{3.2cm}P{12.3cm}@{}}\toprule
+\textbf{Módulo} & \textbf{Responsabilidad}\\\midrule\endfirsthead
+\toprule\textbf{Módulo} & \textbf{Responsabilidad}\\\midrule\endhead
+\texttt{sources.py} & Conectores a demanda con hosts fijos, tamaño y tiempo acotados, sin proxy ni redirecciones.\\
+\texttt{ingestion.py} & Validación de CSV/JSONL y normalización de identidad de fuente y versión.\\
+\texttt{nlp.py} & Extracción léxica bilingüe, puntaje de candidatos y reglas de descarte por fuente.\\
+\texttt{store.py} & SQLite en modo WAL, procedencia, relaciones y revisiones con control de versión.\\
+\texttt{assistant.py}, \texttt{neural.py} & Recuperación citada, MiniLM multilingüe opcional y borrador Qwen opcional.\\
+\texttt{evaluation.py} & Métricas sobre anotaciones aportadas por el usuario; no existen datos anotados incluidos.\\\bottomrule
+\end{longtable}
+
 \begin{figure}[H]\centering
 \resizebox{.82\linewidth}{!}{\begin{tikzpicture}[font=\sffamily\footnotesize,
 box/.style={draw=Accent,rounded corners=3pt,fill=white,thick,align=center,minimum height=11mm,text width=2.9cm,inner sep=3pt},
@@ -93,16 +105,6 @@ arr/.style={-{Stealth[length=2.2mm]},thick,color=Muted}]
 \end{tikzpicture}}
 \caption{Flujo de datos. Las flechas indican datos, no servicios distribuidos. Todo el sistema se sirve desde un único origen local: FastAPI, SQLite y una interfaz web estática.}
 \end{figure}
-
-\begin{tabularx}{\linewidth}{@{}p{3.2cm}Y@{}}\toprule
-\textbf{Módulo} & \textbf{Responsabilidad}\\\midrule
-\texttt{sources.py} & Conectores a demanda con hosts fijos, tamaño y tiempo acotados, sin proxy ni redirecciones.\\
-\texttt{ingestion.py} & Validación de CSV/JSONL y normalización de identidad de fuente y versión.\\
-\texttt{nlp.py} & Extracción léxica bilingüe, puntaje de candidatos y reglas de descarte por fuente.\\
-\texttt{store.py} & SQLite en modo WAL, procedencia, relaciones y revisiones con control de versión.\\
-\texttt{assistant.py}, \texttt{neural.py} & Recuperación citada, MiniLM multilingüe opcional y borrador Qwen opcional.\\
-\texttt{evaluation.py} & Métricas sobre anotaciones aportadas por el usuario; no existen datos anotados incluidos.\\\bottomrule
-\end{tabularx}
 
 \section{Datos: dos vías reales y ninguna simulada}
 \textbf{Respuesta corta.} Toda la información que muestra la aplicación proviene de una fuente pública consultada por el usuario o de reportes que él mismo aporta. No se distribuye ningún dato de demostración y la base inicia vacía. Los datos sintéticos existen únicamente como fixtures de prueba y la aplicación nunca los carga.
