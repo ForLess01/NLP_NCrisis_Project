@@ -1,15 +1,5 @@
 'use strict';
 
-function fieldDemoButton() {
-  const load = button('Load field demo', async () => {
-    const result = await action(load, () => api('/api/field-demo', {}),
-      r => r.inserted?`${r.inserted} synthetic reports added.`:'Demo already loaded.');
-    if (result) await render();
-  }, true,'flask-2');
-  load.title = 'Add eight synthetic reports with illustrative coordinates to this workspace';
-  return load;
-}
-
 function fieldMap({points, mapped}) {
   const image = svgEl('svg', {viewBox:'0 0 360 180',class:'atlas', 'aria-label':'Report coordinates',role:'img'});
   image.append(svgEl('image',{href:'/static/land.svg',width:360,height:180}));
@@ -61,7 +51,7 @@ function fieldMap({points, mapped}) {
   minus.setAttribute('aria-label','Zoom out');
   picker.addEventListener('change',()=>choose(picker.value));
   if(points.length) choose(groups.keys().next().value);
-  else report.append(el('p',{},'Import coordinates or load the field demo.'));
+  else report.append(el('p',{},'Reports with coordinates appear here: USGS and GDACS provide them, or add lat and lon in your files.'));
   return panel('Report map',el('div',{class:'map-body'},
     el('div',{class:'map-canvas'},image,points.length?el('div',{class:'map-zoom'},plus,minus):null),
     report,mapped>points.length?el('small',{},`Showing ${points.length} of ${mapped} mapped reports`):null),
@@ -69,6 +59,14 @@ function fieldMap({points, mapped}) {
 }
 
 const conversation={turns:[],context:[],busy:false,engine:null,language:'auto',generate:false,draft:''};
+
+// Suggestions come only from stored data: top event types and countries of mapped reports.
+function dataPrompts({event_types:kinds=[],points=[]}) {
+  const countries=new Map();
+  for(const p of points)if(p.country)countries.set(p.country,(countries.get(p.country)||0)+1);
+  const top=[...countries].sort((a,b)=>b[1]-a[1]).slice(0,2).map(([c])=>`What happened in ${c}?`);
+  return [...kinds.slice(0,2).map(k=>`Where is ${k.event_type} reported?`),...top];
+}
 
 async function assistant() {
   const overview=await api('/api/overview');
@@ -93,9 +91,8 @@ async function assistant() {
   const reset=button('New conversation',()=>{
     conversation.context=[];conversation.turns=[];conversation.draft='';input.value='';paint();input.focus();
   },true,'message-plus');
-  const prompts=['¿Qué pasó en Puno?', '¿Dónde se necesita agua?', 'What happened in Quito?'];
   const suggest=q=>button(q,()=>{input.value=q;input.oninput();input.focus();},true,'arrow-up-right');
-  const follow=el('div',{class:'prompts'},['¿Y cuántas familias?', '¿Qué necesitan?'].map(suggest));
+  const prompts=dataPrompts(overview);
   function showLatest() {
     const latest=history.lastElementChild;
     if(!latest || !history.isConnected)return;
@@ -108,9 +105,9 @@ async function assistant() {
     history.replaceChildren();
     if(!conversation.turns.length) history.append(el('div',{class:'start-chat'},
       el('img',{src:'/static/ncrisis.svg',width:52,height:52,alt:''}),
-      el('h2',{},overview.counts.mentions?'Ask NCrisis':'Add reports to start'),
-      overview.counts.mentions?el('div',{class:'prompts'},prompts.map(suggest)):
-        el('div',{class:'prompts'},fieldDemoButton(),button('Manage reports',()=>location.hash='ingest',true,'files'))));
+      el('h2',{},overview.counts.mentions?'Ask NCrisis':overview.counts.documents?'Analyze reports to start':'Add reports to start'),
+      overview.counts.mentions?(prompts.length?el('div',{class:'prompts'},prompts.map(suggest)):null):
+        overview.counts.documents?el('div',{class:'prompts'},button('Analyze reports',()=>location.hash='ingest',false,'player-play')):startLinks()));
     for(const {question,result,error} of conversation.turns) {
       history.append(el('div',{class:'question'},question));
       if(error) history.append(el('div',{class:'error-state'},error,suggest(question)));
@@ -136,7 +133,6 @@ async function assistant() {
     reset.disabled=conversation.busy;
     input.disabled=conversation.busy;
     send.disabled=conversation.busy || !input.value.trim();
-    follow.hidden=conversation.busy||!conversation.context.length;
     showLatest();
   }
   async function submit(event) {
@@ -175,29 +171,5 @@ async function assistant() {
         el('small',{},local?.generator?'Uses the first source only.':'Qwen not installed.'))));
   return el('section',{class:'chat-box panel'},
     el('div',{class:'chat-tools'},settings,reset),
-    history,follow,form);
-}
-
-function comparisonPanel(items) {
-  const ready=state.providers.some(p=>p.id==='minilm'&&p.status==='ready');
-  const run=button('Compare models',async()=>{
-    const result=await action(run,async()=>{
-      const gold=await api('/api/challenge');
-      for(const provider of ['baseline','minilm']) await api('/api/evaluation',{gold,provider});
-      return true;
-    },'Comparison submitted. Both models use the same 24 synthetic reports.');
-    if(result)startPolling();
-  },false,'git-compare');
-  run.disabled=!ready;
-  const pairs=items.filter(a=>a.provider==='minilm'&&a.records_hash)
-    .map(a=>[items.find(b=>b.provider==='baseline'&&b.records_hash===a.records_hash),a]).filter(([b])=>b);
-  const pair=pairs[0];
-  return el('section',{class:'panel comparison'},el('div',{class:'panel-heading'},
-    el('h2',{},icon('chart-histogram'),'Model comparison'),run),
-    el('p',{class:'hint'},'Compare models on 24 synthetic cases from Peru. Results apply only to the sample.'),
-    !ready?el('p',{class:'hint'},'Prepare local MiniLM weights before running the comparison.'):null,
-    pair?el('div',{},el('h3',{},`${pair[1].name} · ${pair[1].records} records`),
-      dataTable(['Model','Precision','Recall','Relevance F1','Exact span F1'],pair.map(r=>[
-        r.provider==='minilm'?'Hybrid MiniLM':'Lexicon',percentage(r.relevance.precision),percentage(r.relevance.recall),
-        percentage(r.relevance.f1),percentage(r.spans.f1)]))):null);
+    history,form);
 }

@@ -208,3 +208,30 @@ dialog {border:0;box-shadow:0 6px 24px #0c292b24;border-radius:12px}
   .composer textarea {font-size:16px}
   .review-evidence {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Sources, first run and data-driven empty states */
+.start-links {display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.empty .start-links,.start-chat .start-links {justify-content:center}
+.first-run {max-width:640px}
+.first-run p {color:var(--muted);max-width:60ch}
+.source-options {display:flex;align-items:center}
+.check {display:flex;align-items:center;gap:10px;font-weight:550}
+.check input {width:20px;min-height:20px;height:20px;padding:0;flex:none}
+.source-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.source-card {display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:8px;background:var(--white);padding:20px;min-width:0}
+.source-top {display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.source-top .stored {font-size:.8125rem;color:var(--muted);font-weight:560;white-space:nowrap}
+.source-card p {margin:0}
+.sync-result,.source-note {font-size:.875rem;color:var(--ink);overflow-wrap:anywhere}
+.sync-result.error-text {color:var(--danger)}
+.source-actions {display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:auto;padding-top:6px}
+.source-actions a,.original-link a,.source-note a {display:inline-flex;align-items:center;gap:5px;color:var(--teal);font-weight:560}
+.source-actions a .icon,.original-link a .icon,.source-note a .icon {width:15px;height:15px}
+.original-link {margin:0 0 14px}
+.code-input {font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8125rem;min-height:160px}
+button[aria-busy=true] .icon {animation:spin 1s linear infinite}
+@keyframes spin {to {transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce) {
+  button[aria-busy=true] .icon {animation:none}
+}
+.first-run h2 {margin-bottom:10px}

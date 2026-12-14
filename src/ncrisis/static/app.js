@@ -1,18 +1,19 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const state = {
-  token: '', view: 'overview', page: 1, incidentPage: 1, providers: [], gold: null, query: '', language: '', source: '', load: 0
+  token: '', view: 'overview', page: 1, incidentPage: 1, providers: [], analyzeSync: true, query: '', language: '', source: '', load: 0
 };
 const views = {
   overview:['Overview','layout-dashboard'],
   assistant:['Assistant','messages'],
-  ingest:['Ingest reports','file-upload'],
+  sources:['Sources','database-import'],
+  ingest:['Add reports','file-upload'],
   documents:['Documents','files'],
   incidents:['Incidents','map-pin'],
   review:['Human review','clipboard-check'],
   evaluation:['Evaluation','chart-histogram'],
   providers:['Providers','cpu'],
-  datasets:['Dataset audit','database']
+  datasets:['Datasets','database']
 };
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -59,6 +60,17 @@ function panel(title, content, meta, glyph) {
   },el('div',{
     class:'panel-heading'
   },el('h2',{},glyph?icon(glyph):null,title),meta instanceof Node?meta:meta ? el('small',{},meta) : null),content);
+}
+const LIMITS={text:30000,bytes:32*1024*1024,rows:100000,gold:2*1024*1024};
+const RELIEFWEB_DOCS='https://apidoc.reliefweb.int/';
+function externalLink(url,text){
+  if(typeof url!=='string'||!url.startsWith('https://'))return null;
+  return el('a',{href:url,target:'_blank',rel:'noopener noreferrer'},text,icon('external-link'));
+}
+function startLinks() {
+  return el('div',{class:'start-links'},
+    el('a',{class:'button',href:'#sources'},icon('database-import'),'Fetch live sources'),
+    el('a',{class:'button secondary',href:'#ingest'},icon('file-upload'),'Add your own reports'));
 }
 let fieldSequence = 0;
 function label(text, control, hint) {
@@ -146,11 +158,15 @@ function metric(name,value,glyph,route) {
 async function overview() {
   const [data,jobs]=await Promise.all([api('/api/overview'),api('/api/jobs')]);
   const c=data.counts;
+  if(!c.documents)return el('section',{class:'panel first-run','aria-labelledby':'first-run-title'},
+    el('h2',{id:'first-run-title'},icon('info-circle'),'Get started'),
+    el('p',{},'No reports are stored yet. Everything shown here comes from reports you fetch or add.'),
+    startLinks());
   const metrics=el('div',{
     class:'metrics'
   },metric('Reports',c.documents,'files','documents'),metric('Mentions',c.mentions,'report-search','incidents'),
     metric('Incident groups',c.incidents,'stack','incidents'),metric('Awaiting review',c.uncertain,'clipboard-check','review'));
-  const intake=el('div',{class:'field-actions'},fieldDemoButton(),
+  const intake=el('div',{class:'field-actions'},
     button(c.pending?`Analyze pending (${c.pending})`:'Add reports',()=>location.hash='ingest',false,'plus'));
   return el('div',{},metrics,el('div',{class:'grid situation'},fieldMap(data),
     panel('Event types',eventChart(data.event_types),'Mentions','chart-bar')),
@@ -160,16 +176,80 @@ async function overview() {
 function jobTable(jobs) {
   if(!jobs.length)return el('div',{
     class:'panel'
-  },empty('No activity yet','Import a report or load the demo.'));
+  },empty('No activity yet','Fetch a live source or add a report.'));
   return dataTable(['Job / provider','Status','Processed','Outcome','Updated'],jobs.map(j=>[el('div',{},el('strong',{},j.kind),el('p',{
     class:'caption'
   },j.provider)),el('div',{},badge(j.status),j.error?el('p',{
     class:'caption'
   },j.error):null),`${j.processed} / ${j.total}`,`${j.succeeded} success · ${j.failed} failed`,new Date(j.updated_at).toLocaleTimeString()]));
 }
+function lastSyncText(sync) {
+  if(!sync)return 'Not fetched yet.';
+  const when=new Date(sync.created_at).toLocaleString();
+  const counts=`${sync.inserted} new · ${sync.duplicates} duplicates · ${sync.rejected} rejected`;
+  if(sync.status==='failed')return `Last fetch failed (${when}): ${sync.error||'unknown error'}`;
+  return `Last fetch ${sync.status} (${when}): ${sync.fetched} fetched · ${counts}`;
+}
+function storedText(count) {
+  return `${count} stored`;
+}
+async function sources() {
+  const data=await api('/api/sources');
+  const analyze=el('input',{type:'checkbox',id:'sync-analyze',checked:state.analyzeSync?'':undefined});
+  analyze.checked=state.analyzeSync;
+  analyze.addEventListener('change',()=>{state.analyzeSync=analyze.checked;});
+  const cards=new Map();
+  function card(item) {
+    const result=el('p',{class:'sync-result','aria-live':'polite'},lastSyncText(item.last_sync));
+    const stored=el('strong',{class:'stored'},storedText(item.documents));
+    const fetchButton=button('Fetch latest',async()=>{
+      fetchButton.disabled=true;
+      fetchButton.setAttribute('aria-busy','true');
+      fetchButton.replaceChildren(icon('refresh'),'Fetching…');
+      result.className='sync-result';
+      result.textContent=`Contacting ${item.label}…`;
+      try {
+        const r=await api(`/api/sources/${encodeURIComponent(item.name)}/sync`,{analyze:state.analyzeSync});
+        result.textContent=`Fetched ${r.fetched} · ${r.inserted} new · ${r.duplicates} duplicates · ${r.rejected} rejected.`+
+          (r.job_id?' Analysis started.':r.inserted&&!state.analyzeSync?' Analyze them from Add reports.':'');
+        if(r.job_id)startPolling();
+        refreshCounts();
+      } catch(error) {
+        result.className='sync-result error-text';
+        result.textContent=error.message;
+      } finally {
+        fetchButton.disabled=false;
+        fetchButton.removeAttribute('aria-busy');
+        fetchButton.replaceChildren(icon('refresh'),'Fetch latest');
+      }
+    },false,'refresh');
+    const unconfigured=item.status==='unconfigured';
+    if(unconfigured)fetchButton.disabled=true;
+    cards.set(item.name,stored);
+    return el('article',{class:'source-card','data-source':item.name},
+      el('div',{class:'source-top'},el('h3',{},item.label),stored),
+      el('p',{},item.description),
+      el('small',{},'License: '+item.license),
+      unconfigured?el('p',{class:'source-note'},
+        item.name==='reliefweb'?'ReliefWeb needs an approved appname. Set it in NCRISIS_RELIEFWEB_APPNAME on the server and restart. ':
+          'This source is not configured on the server. ',
+        item.name==='reliefweb'?externalLink(RELIEFWEB_DOCS,'ReliefWeb API documentation'):null):result,
+      el('div',{class:'source-actions'},fetchButton,externalLink(item.homepage,'Homepage')));
+  }
+  async function refreshCounts() {
+    try {
+      for(const item of (await api('/api/sources')).items)cards.get(item.name)?.replaceChildren(storedText(item.documents));
+    } catch(error) { /* counts refresh on the next visit */ }
+  }
+  if(!data.items.length)return panel('Sources',empty('No sources available','This server has no public sources enabled.'));
+  return el('div',{class:'stack'},
+    el('p',{class:'hint'},'Fetch public reports on demand. Nothing is imported until you click, and a failed fetch imports nothing.'),
+    el('div',{class:'source-options'},el('label',{class:'check',for:'sync-analyze'},analyze,'Analyze after import')),
+    el('div',{class:'source-grid'},data.items.map(card)));
+}
 async function ingest() {
   const text=el('textarea',{
-    id:'report-text',required:'',maxlength:'30000',placeholder:'Flood in Lima damaged 12 homes. Relief teams need water.'
+    id:'report-text',required:'',maxlength:String(LIMITS.text),placeholder:'Paste or type the report text'
   });
   const source=el('input',{
     id:'report-source',value:'manual',required:'',maxlength:'120'
@@ -187,13 +267,14 @@ async function ingest() {
   const form=el('form',{
     class:'form-grid',onsubmit:async event=>{
       event.preventDefault();
-      await action(submit,()=>api('/api/documents',{
+      const result=await action(submit,()=>api('/api/documents',{
         text:text.value,source_namespace:source.value,source_id:sourceId.value||null,language:language.value,event_time:eventTime.value||null
-      }),r=>`Source ${r.status}. Run analysis when you are ready.`);
+      }),r=>r.status==='duplicate'?'Already stored; nothing changed.':'Report saved. Analyze pending reports when you are ready.');
+      if(result&&result.status!=='duplicate'){text.value='';sourceId.value='';}
     }
   },el('div',{
     class:'full'
-  },label('Report text *',text)),label('Source namespace *',source),label('Source ID',sourceId),label('Language',language),label('Verified event date',eventTime),el('div',{
+  },label('Report text *',text,`Up to ${LIMITS.text.toLocaleString('en-US')} characters.`)),label('Source namespace *',source,'Where the report comes from, for example your organization.'),label('Source ID',sourceId,'Reusing an ID with the same text is detected as a duplicate.'),label('Language',language,'Language is not detected automatically.'),label('Verified event date',eventTime),el('div',{
     class:'full actions'
   },submit));
   const file=el('input',{
@@ -205,20 +286,21 @@ async function ingest() {
       note('Choose a CSV or JSONL file first.',true);
       return;
     }const f=file.files[0];
-    if(f.size>32*1024*1024){
+    if(f.size>LIMITS.bytes){
       note('Upload exceeds 32 MiB.',true);
       return;
-    }await action(importButton,async()=>api('/api/import?schema='+schema.value,await f.arrayBuffer(),{
+    }const result=await action(importButton,async()=>api('/api/import?schema='+schema.value,await f.arrayBuffer(),{
       headers:{
         'Content-Type':f.name.endsWith('.csv')?'text/csv':'application/jsonl','X-Filename':f.name
       }
-    }),r=>`${r.inserted} inserted · ${r.duplicates} duplicates.`);
+    }),r=>`${r.inserted} inserted · ${r.duplicates} duplicates. Analyze pending reports when you are ready.`);
+    if(result)file.value='';
   },false,'upload');
   const importPanel=el('div',{},label('Source mapping',schema),el('div',{
     class:'upload-zone'
-  },label('Choose CSV or JSONL',file),el('small',{},'UTF-8 · Up to 32 MiB or 100,000 records')),importButton,el('details',{
+  },label('Choose CSV or JSONL',file),el('small',{},`UTF-8 · Up to ${LIMITS.bytes/1024/1024} MiB or ${LIMITS.rows.toLocaleString('en-US')} records`)),importButton,el('details',{
     class:'prose section'
-  },el('summary',{},'File requirements'),el('p',{},'Generic: text. HumSet: excerpt and entry_id. A single invalid record cancels the import. Increment version for changed sources.')));
+  },el('summary',{},'File requirements'),el('p',{},`Generic: a text column or field per record; optional source_id, language, event_time, country, lat, lon. HumSet: excerpt and entry_id. Text up to ${LIMITS.text.toLocaleString('en-US')} characters. A single invalid record cancels the import. Increment version for changed sources.`)));
   const provider=providerSelect('analysis-provider');
   const run=button('Analyze pending reports',async()=>{
     const result=await action(run,()=>api('/api/analysis',{
@@ -226,7 +308,6 @@ async function ingest() {
     }),r=>'Analysis job submitted. Follow progress in Overview.');
     if(result)startPolling();
   },false,'player-play');
-  const demo=button('Load synthetic demo',async()=>action(demo,()=>api('/api/demo',{}),r=>`${r.inserted} synthetic documents added · ${r.duplicates} existing`),true,'flask-2');
   return el('div',{},el('div',{
     class:'grid'
   },panel('New report',form,null,'file-text'),panel('Import file',importPanel,null,'file-upload')),el('div',{
@@ -235,7 +316,7 @@ async function ingest() {
     class:'panel-heading'
   },el('h2',{},icon('cpu'),'Analysis')),el('div',{
     class:'toolbar'
-  },label('Analysis provider',provider),run,demo),el('p',{
+  },label('Analysis provider',provider),run),el('p',{
     class:'hint'
   },'Only pending reports are processed. Jev may incur charges.')));
 }
@@ -301,7 +382,14 @@ async function showDocument(id) {
     }text.append(document.createTextNode(d.text.slice(offset)));
     const metadata=el('dl',{
       class:'metadata'
-    },[['Language',d.language],['Source version',d.version],['Published',d.published_at||'Unknown'],['Event time',d.event_time||'Unknown'],['Ingested',d.ingested_at],['Country',d.country||'Unknown'],['Coordinates',d.lat===null?'Unknown (no geocoding)':`${d.lat}, ${d.lon}`],['SHA-256',d.hash]].map(([k,v])=>[el('dt',{},k),el('dd',{},v)]));
+    },[['Language',d.language],['Source version',d.version],['Published',d.published_at||'Unknown'],['Event time',d.event_time||'Unknown'],['Ingested',d.ingested_at],['Country',d.country||'Unknown'],['Coordinates',d.lat===null?'Unknown (no geocoding)':`${d.lat}, ${d.lon}${d.metadata?.source_url?' (from source)':''}`],['SHA-256',d.hash]].map(([k,v])=>[el('dt',{},k),el('dd',{},v)]));
+    const original=externalLink(d.metadata?.source_url,'Open original');
+    const sourceFields=d.metadata?.source_fields;
+    const fromSource=sourceFields&&typeof sourceFields==='object'&&Object.keys(sourceFields).length?
+      el('section',{class:'section'},el('h3',{},'From source'),
+        el('p',{class:'hint'},'Reported by the source, not extracted by NLP.'),
+        el('dl',{class:'metadata'},Object.entries(sourceFields).map(([k,v])=>[el('dt',{},k),
+          el('dd',{},v!==null&&typeof v==='object'?JSON.stringify(v):String(v))]))):null;
     const mentions=el('div',{
       class:'stack section'
     },el('h3',{},'Atomic mentions and claims'),d.mentions.length?d.mentions.map(m=>el('section',{
@@ -322,7 +410,7 @@ async function showDocument(id) {
         trace.error_code ? el('p', {class:'caption'}, trace.error_code) : null,
         Object.keys(trace.evidence || {}).length ? el('pre', {}, JSON.stringify(trace.evidence, null, 2)) : null)) :
         el('p', {class:'hint'}, 'No provider attempts recorded.'));
-    $('detail-content').replaceChildren(metadata,text,mentions,attempts,el('details',{
+    $('detail-content').replaceChildren(...[original?el('p',{class:'original-link'},original):null,metadata,fromSource,text,mentions,attempts].filter(Boolean),el('details',{
       class:'section'
     },el('summary',{},'Original source metadata'),el('pre',{},JSON.stringify(d.metadata,null,2))));
   }catch(error){
@@ -414,55 +502,64 @@ function percentage(value) {
 async function evaluation() {
   const results=await api('/api/evaluation');
   const provider=providerSelect('eval-provider');
+  const gold=el('textarea',{id:'gold-json',rows:'8',spellcheck:'false',class:'code-input',placeholder:'{ "name": "…", "records": [ … ] }'});
   const file=el('input',{
     type:'file',accept:'.json',id:'gold-file',onchange:async()=>{
-      state.gold=null;
-      try{
-        if(!file.files.length)return;
-        if(file.files[0].size>2*1024*1024)throw new Error('Gold file exceeds 2 MiB.');
-        state.gold=JSON.parse(await file.files[0].text());
-        goldStatus.textContent='Loaded gold: '+(state.gold.name||'unnamed')+' · server validation runs on submit';
-      }catch(error){
-        goldStatus.textContent='Invalid gold: '+error.message;
-        note(error.message,true);
+      if(!file.files.length)return;
+      if(file.files[0].size>LIMITS.gold){
+        note('Gold file exceeds 2 MiB.',true);
+        file.value='';
+        return;
       }
+      gold.value=await file.files[0].text();
+      note('Gold file loaded. Review it, then run the evaluation.');
     }
   });
-  const goldStatus=el('p',{
-    class:'gold-status'
-  },state.gold?'Gold loaded: '+state.gold.name:'Default: 8 synthetic examples');
   const run=button('Run evaluation',async()=>{
+    if(!gold.value.trim()){
+      note('Provide annotated gold: paste JSON or load a file. No gold, no score.',true);
+      gold.focus();
+      return;
+    }
+    let parsed;
+    try{
+      if(gold.value.length>LIMITS.gold)throw new Error('over 2 MiB');
+      parsed=JSON.parse(gold.value);
+    }catch(error){
+      note('Gold is not valid JSON: '+error.message,true);
+      gold.focus();
+      return;
+    }
     const result=await action(run,()=>api('/api/evaluation',{
-      provider:provider.value,gold:state.gold
+      provider:provider.value,gold:parsed
     }),'Evaluation submitted.');
     if(result)startPolling();
   },false,'player-play');
-  const reset=button('Use synthetic fixture',()=>{
-    state.gold=null;
-    file.value='';
-    goldStatus.textContent='Built-in synthetic-bilingual-v1 selected.';
-  },true);
-  const controls=panel('Single model',el('div',{},el('div',{
-    class:'toolbar'
-  },label('Provider',provider),run),goldStatus,el('details',{},el('summary',{},'Custom annotations'),label('Optional annotated gold JSON',file),reset,el('pre',{},JSON.stringify({
-    name:'human-annotated-sample',records:[{
-      id:'source-1',text:'Flood in Lima.',relevant:true,event_types:['flood'],incident:'incident-1',event_time:null,spans:[{
-        start:0,end:14,event_type:'flood'
+  const schemaHint=JSON.stringify({
+    name:'your-annotation-set',records:[{
+      id:'unique-id',text:'Report text',relevant:true,event_types:['flood'],incident:'your-incident-id',event_time:null,spans:[{
+        start:0,end:5,event_type:'flood'
       }]
     }]
-  },null,2)),el('p',{
-    class:'hint'
-  },'1–500 records with unique IDs.'))),'Jev may incur charges','cpu');
+  },null,2);
+  const controls=panel('Score a model on your annotations',el('div',{class:'stack'},
+    el('p',{},'No gold, no score. NCrisis measures a model only against annotations you provide; nothing is built in.'),
+    label('Annotated gold JSON',gold,`1–500 records with unique IDs, up to 2 MiB.`),
+    label('Or load a .json file',file),
+    el('div',{class:'toolbar'},label('Provider',provider),run),
+    el('details',{},el('summary',{},'Gold format'),
+      el('p',{class:'hint'},'Schema hint only. Replace every value with your own annotations; this is not data to run.'),
+      el('pre',{},schemaHint))),'Jev may incur charges','cpu');
   const resultNodes=results.items.map(r=>el('details',{class:'evaluation-result'},
     el('summary',{},el('strong',{},r.provider==='minilm'?'MiniLM':r.provider),` · ${r.name} · ${r.records} records`,
       el('span',{},`F1 ${percentage(r.relevance.f1)}`)),
-    el('p',{class:'caption'},`${new Date(r.created_at).toLocaleString()} · ${r.synthetic?'Synthetic':'Uploaded annotations'}`),
+    el('p',{class:'caption'},`${new Date(r.created_at).toLocaleString()} · ${r.synthetic?'Marked synthetic by its gold file':'User-supplied annotations'}`),
     dataTable(['Metric','Precision','Recall','F1','TP / FP / FN'],['relevance','spans','pairs'].map(k=>
       [k,percentage(r[k].precision),percentage(r[k].recall),percentage(r[k].f1),`${r[k].tp} / ${r[k].fp} / ${r[k].fn}`])),
     r.pair_count?el('p',{},`Pair coverage: ${percentage(r.pair_coverage)} · False merges: ${r.false_merges}`):null,
     el('p',{class:'caption'},r.limitations)));
-  return el('div',{class:'stack'},comparisonPanel(results.items),controls,
-    panel('Run history',resultNodes.length?resultNodes:empty('No results yet','Run an evaluation to compare results.'),null,'history'));
+  return el('div',{class:'stack'},controls,
+    panel('Run history',resultNodes.length?resultNodes:empty('No results yet','Run an evaluation on your gold to see scores here.'),null,'history'));
 }
 async function providers() {
   const data=await api('/api/providers');
@@ -477,18 +574,18 @@ async function providers() {
   )),'Server settings');
 }
 async function datasets() {
-  return dataTable(['Source','Contents','Use'],[
-    ['Field demo','8 synthetic reports','Map and assistant demo'],
-    ['Built-in diagnostic','8 synthetic reports','Lexicon checks only'],
-    ['Context challenge','24 synthetic cases','Compare models, not real-world accuracy'],
-    ['USGS sample','3 adapted event summaries','Original IDs and links in metadata'],
-    [el('a',{href:'https://huggingface.co/datasets/nlp-thedeep/humset',target:'_blank',rel:'noreferrer'},'HumSet'),
-      'Humanitarian excerpts','Sector labels are not incident IDs'],
-    ['User uploads','CSV or JSONL','Verify permissions and event dates before use']
-  ]);
+  const data=await api('/api/datasets');
+  if(!data.items.length)return panel('Datasets',empty('No data stored yet','Counts appear here once you fetch a source or add reports.',startLinks()));
+  const day=value=>value?String(value).slice(0,10):'—';
+  const rows=data.items.map(i=>[el('strong',{},i.source),i.documents,i.mapped,`${i.analyzed} analyzed · ${i.pending} pending`,
+    Object.entries(i.languages).map(([code,count])=>`${code} ${count}`).join(', ')||'—',
+    i.earliest_event||i.latest_event?`${day(i.earliest_event)} → ${day(i.latest_event)}`:'—',new Date(i.last_ingested).toLocaleString()]);
+  return el('div',{class:'stack'},
+    el('p',{class:'hint'},`${data.total_documents} stored versions across ${data.items.length} sources, counted from the local database.`),
+    dataTable(['Source','Reports','Mapped','Analysis','Languages','Event dates','Last ingested'],rows,'Stored datasets by source'));
 }
 const renderers={
-  overview,assistant,ingest,documents,incidents,review,evaluation,providers,datasets
+  overview,assistant,sources,ingest,documents,incidents,review,evaluation,providers,datasets
 };
 async function render() {
   const sequence=++state.load;
@@ -546,7 +643,7 @@ function toggleMenu(open) {
   $('menu').replaceChildren(icon(open?'x':'menu-2'));
 }
 async function init() {
-  const groups={overview:'Workspace',ingest:'Reports',evaluation:'Analysis'};
+  const groups={overview:'Workspace',sources:'Reports',evaluation:'Analysis'};
   for(const [key,[label,glyph]] of Object.entries(views)){
     if(groups[key])$('navigation').append(el('div',{class:'workspace-label'},groups[key]));
     $('navigation').append(el('a',{href:'#'+key},icon(glyph),label));
