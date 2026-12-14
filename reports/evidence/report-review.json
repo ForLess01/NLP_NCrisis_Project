@@ -1,0 +1,28 @@
+{
+  "scope": "NCrisis 2.0 report: content, bundled typography, compilation and visual layout; not application certification",
+  "pages": 11,
+  "compile": "two XeLaTeX passes (scripts/build-latex-report.sh)",
+  "primary_fonts": [
+    "Google Sans",
+    "Montserrat",
+    "Raleway"
+  ],
+  "fonts_embedded": true,
+  "images": [
+    "v2-sources-desktop.png",
+    "v2-review-pair-desktop.png",
+    "v2-assistant-desktop-crop.png",
+    "v2-assistant-conflict-desktop-crop.png",
+    "v2-first-run-desktop-crop.png",
+    "v2-datasets-desktop-crop.png",
+    "v2-overview-desktop.png",
+    "v2-overview-mobile-375.png",
+    "v2-document-detail-desktop.png"
+  ],
+  "architecture_figure": "TikZ, no image file",
+  "visual_inspection": "every page rendered to PNG and inspected; T8 fixes: page 1 filled (module table may break across pages), section 5.1 table kept on one page",
+  "numbers_source": "reports/evidence/v2-evidence.json",
+  "provider_calls": 0,
+  "ollama_accessed": false,
+  "pdf_sha256": "82790e3bb66b50f28ecbd7d570cc173249db28afb12cfc074ebc80d1fa0f635d"
+}

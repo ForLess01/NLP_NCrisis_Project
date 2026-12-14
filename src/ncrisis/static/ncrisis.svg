@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <title>NCrisis</title>
+  <path fill="#2fc6a4" d="M4 15a4 4 0 0 1 2-3.5L16 6v29L4 42V15Z"/>
+  <path fill="#05967c" d="M32 20l12-7v21a4 4 0 0 1-2 3.5L32 43V20Z"/>
+  <path fill="#72e9ca" d="M16 6l16 19v18L16 24z"/>
+  <circle cx="37.5" cy="7.5" r="5.5" fill="#ffac65"/>
+</svg>

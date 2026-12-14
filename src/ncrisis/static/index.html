@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NCrisis</title>
+  <link rel="icon" href="/static/ncrisis.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/field.css">
+  <script src="/static/field.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workbench</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="NCrisis overview">
+        <img src="/static/ncrisis.svg" alt="" width="38" height="38">NCrisis
+      </a>
+      <button id="menu" class="tool" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"></button>
+      <nav id="navigation" aria-label="Main navigation"></nav>
+      <div class="sidebar-note"><span id="connection">Connecting…</span><span>v2.0</span></div>
+    </aside>
+    <div class="workspace">
+      <main id="main" tabindex="-1">
+        <header class="page-heading">
+          <h1 id="title">Overview</h1>
+          <div class="page-actions">
+            <button id="refresh" class="tool" aria-label="Refresh workspace" title="Refresh"></button>
+            <a class="tool" id="export" href="/api/export" download aria-label="Export evidence" title="Export evidence"></a>
+            <a id="ask-link" class="button" href="#assistant">Ask NCrisis</a>
+          </div>
+        </header>
+        <div id="notice" role="status" aria-live="polite" hidden></div>
+        <div id="content" aria-busy="true"><p class="loading">Loading…</p></div>
+      </main>
+    </div>
+  </div>
+  <dialog id="detail">
+    <div class="dialog-top">
+      <h2 id="detail-title">Source evidence</h2>
+      <button id="close-detail" class="tool" aria-label="Close evidence panel" title="Close"></button>
+    </div>
+    <div id="detail-content"></div>
+  </dialog>
+</body>
+</html>

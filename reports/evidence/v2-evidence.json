@@ -1,0 +1,283 @@
+{
+ "schema_version": 1,
+ "purpose": "Evidence for the NCrisis 2.0 report and slides (task T6). Every number in reports/NCrisis-Final-Report.tex and reports/NCrisis-Presentacion.tex comes from this file, odd/tasks/ncrisis-real-data.md or commands listed here.",
+ "captured_date": "2026-12-14",
+ "captured_between_utc": [
+  "2026-12-14T19:11:00Z",
+  "2026-12-14T19:25:00Z"
+ ],
+ "app": {
+  "url": "http://127.0.0.1:8031",
+  "command": "uv run python -m ncrisis serve --port 8031 --db <scratch>/report.sqlite (fresh DB; port 8021 was occupied by another process, so 8031 was used)",
+  "providers": "baseline lexical; MiniLM retrieval engine; Ollama disabled; no Jev, no provider keys",
+  "viewport": "1280x800 desktop; 375x812 mobile"
+ },
+ "first_run": {
+  "datasets": {
+   "items": [],
+   "total_documents": 0
+  },
+  "overview": {
+   "counts": {
+    "documents": 0,
+    "mentions": 0,
+    "incidents": 0,
+    "reviews": 0,
+    "uncertain": 0,
+    "pending": 0
+   },
+   "event_types": [],
+   "languages": [],
+   "updated_at": "2026-12-14T19:12:16.896773+00:00",
+   "points": [],
+   "mapped": 0
+  }
+ },
+ "sync_results": {
+  "usgs": "Fetched 104 · 104 new · 0 duplicates · 0 rejected. Analysis started.",
+  "gdacs": "Fetched 100 · 100 new · 0 duplicates · 0 rejected. Analysis started.",
+  "reliefweb": "unconfigured (needs approved appname); not requested"
+ },
+ "sources_api": [
+  {
+   "name": "usgs",
+   "status": "available",
+   "documents": 104,
+   "last_sync": {
+    "id": "c2e3f23e2133447b9a58357ad3767e02",
+    "source": "usgs",
+    "status": "success",
+    "fetched": 104,
+    "inserted": 104,
+    "duplicates": 0,
+    "rejected": 0,
+    "error": null,
+    "created_at": "2026-12-14T19:12:19.220676+00:00"
+   }
+  },
+  {
+   "name": "gdacs",
+   "status": "available",
+   "documents": 100,
+   "last_sync": {
+    "id": "c86de672a6b048a5968a11bf73879bea",
+    "source": "gdacs",
+    "status": "success",
+    "fetched": 100,
+    "inserted": 100,
+    "duplicates": 0,
+    "rejected": 0,
+    "error": null,
+    "created_at": "2026-12-14T19:12:26.976821+00:00"
+   }
+  },
+  {
+   "name": "reliefweb",
+   "status": "unconfigured",
+   "documents": 0,
+   "last_sync": null
+  }
+ ],
+ "datasets_api_at_capture": {
+  "items": [
+   {
+    "source": "usgs",
+    "documents": 104,
+    "records": 104,
+    "mapped": 104,
+    "pending": 0,
+    "analyzed": 104,
+    "first_ingested": "2026-12-14T19:12:19.153313+00:00",
+    "last_ingested": "2026-12-14T19:12:19.220213+00:00",
+    "earliest_event": "2026-12-08T01:03:45.602000+00:00",
+    "latest_event": "2026-12-14T16:20:51.525000+00:00",
+    "languages": {
+     "en": 104
+    }
+   },
+   {
+    "source": "gdacs",
+    "documents": 100,
+    "records": 100,
+    "mapped": 100,
+    "pending": 0,
+    "analyzed": 100,
+    "first_ingested": "2026-12-14T19:12:26.903344+00:00",
+    "last_ingested": "2026-12-14T19:12:26.976141+00:00",
+    "earliest_event": "2026-11-29T00:00:00",
+    "latest_event": "2026-12-14T16:20:51",
+    "languages": {
+     "en": 100
+    }
+   },
+   {
+    "source": "walkthrough",
+    "documents": 2,
+    "records": 2,
+    "mapped": 0,
+    "pending": 0,
+    "analyzed": 2,
+    "first_ingested": "2026-12-14T19:12:29.391001+00:00",
+    "last_ingested": "2026-12-14T19:12:30.224146+00:00",
+    "earliest_event": "2026-12-10",
+    "latest_event": "2026-12-10",
+    "languages": {
+     "en": 1,
+     "es": 1
+    }
+   }
+  ],
+  "total_documents": 206
+ },
+ "overview_api_at_capture": {
+  "counts": {
+   "documents": 206,
+   "mentions": 204,
+   "incidents": 204,
+   "reviews": 0,
+   "uncertain": 31,
+   "pending": 0
+  },
+  "event_types": [
+   {
+    "event_type": "earthquake",
+    "count": 134
+   },
+   {
+    "event_type": "fire",
+    "count": 68
+   },
+   {
+    "event_type": "flood",
+    "count": 2
+   }
+  ],
+  "languages": [
+   {
+    "language": "en",
+    "count": 205
+   },
+   {
+    "language": "es",
+    "count": 1
+   }
+  ],
+  "updated_at": "2026-12-14T19:14:20.728595+00:00",
+  "mapped": 204,
+  "mapped_points_omitted": true
+ },
+ "walkthrough_reports": [
+  {
+   "namespace": "walkthrough",
+   "language": "en",
+   "event_date": "2026-12-10",
+   "text": "Flood in Lima damaged 12 homes. Families need water and shelter.",
+   "note": "Typed for the walkthrough; not a real event."
+  },
+  {
+   "namespace": "walkthrough",
+   "language": "es",
+   "event_date": "2026-12-10",
+   "text": "Inundación en Lima dañó 15 viviendas. Las familias necesitan agua.",
+   "note": "Typed for the walkthrough; not a real event."
+  }
+ ],
+ "uncertain_relations": {
+  "total": 31,
+  "usgs_gdacs_pairs": 30,
+  "walkthrough_pairs": 1,
+  "method": "GET /api/relations; source namespace of both documents of each relation resolved via GET /api/documents/{id}"
+ },
+ "assistant": {
+  "engine": "minilm",
+  "questions": [
+   "Where were earthquakes reported?",
+   "How many homes were damaged by the flood in Lima?",
+   "What earthquake was reported in Chile?"
+  ],
+  "results": "Chile question: 4 cited sources (2 USGS, 2 GDACS), Qwen draft enabled but withheld (\"could not verify it against the source\"). Lima question: status different_counts, 2 sources (12 and 15 homes), not summed."
+ },
+ "known_ui_defect": "In the document detail dialog, the \"From source\" block lists field names with index numbers (source_fields is a list of names, rendered as key/value); v2-document-detail-desktop.png is cropped above that block.",
+ "captures": [
+  {
+   "file": "v2-first-run-desktop.png",
+   "route": "#overview",
+   "at": "2026-12-14T19:12:17.474Z",
+   "full_page": false
+  },
+  {
+   "file": "v2-sources-desktop.png",
+   "route": "#sources",
+   "at": "2026-12-14T19:12:29.350Z",
+   "full_page": true
+  },
+  {
+   "file": "v2-overview-desktop.png",
+   "route": "#overview",
+   "at": "2026-12-14T19:12:35.117Z",
+   "full_page": true
+  },
+  {
+   "file": "v2-review-desktop.png",
+   "route": "#review",
+   "at": "2026-12-14T19:12:35.782Z",
+   "full_page": false
+  },
+  {
+   "file": "v2-assistant-desktop.png",
+   "route": "#assistant",
+   "at": "2026-12-14T19:12:41.927Z",
+   "full_page": false
+  },
+  {
+   "file": "v2-assistant-conflict-desktop.png",
+   "route": "#assistant",
+   "at": "2026-12-14T19:12:43.510Z",
+   "full_page": false
+  },
+  {
+   "file": "v2-datasets-desktop.png",
+   "route": "#datasets",
+   "at": "2026-12-14T19:12:44.056Z",
+   "full_page": false
+  },
+  {
+   "file": "v2-review-pair-desktop.png",
+   "route": "#review (card 2, USGS vs GDACS)",
+   "at": "2026-12-14T19:13:23.709Z"
+  },
+  {
+   "file": "v2-assistant-desktop.png",
+   "route": "#assistant (question: What earthquake was reported in Chile?)",
+   "at": "2026-12-14T19:13:30.362Z"
+  },
+  {
+   "file": "v2-document-detail-desktop.png",
+   "route": "#assistant -> citation [1] opens document detail dialog",
+   "at": "2026-12-14T19:13:31.016Z"
+  },
+  {
+   "file": "v2-overview-mobile-375.png",
+   "route": "#overview 375px",
+   "at": "2026-12-14T19:13:33.627Z"
+  }
+ ],
+ "pytest": {
+  "command": "uv run pytest -q",
+  "result": "125 passed in 3.89s",
+  "date": "2026-12-14"
+ },
+ "browser_journeys": "14 Playwright journeys reported passing in odd/tasks/ncrisis-real-data.md (L6); not re-run in this task.",
+ "prior_work_unit_I": "reports/evidence/verification.json (2026-10-15): 100 pytest passed, 5 browser journeys; one live Jev call through Vercel AI Gateway returned noul=0.87, below the 0.90 accept threshold, kept as abstention. Ollama verified earlier with qwen3:4b-instruct-2507-q4_K_M and disabled by user choice since.",
+ "source_aware_linking_measurement": {
+  "source": "odd/tasks/ncrisis-real-data.md T5",
+  "before": "104 USGS earthquakes -> 5350 uncertain review pairs",
+  "after": "live USGS+GDACS -> 30 cross-source duplicate pairs (reproduced here: 30)",
+  "rules": [
+   "distinct USGS/GDACS IDs are distinct events",
+   "source coordinates > 300 km apart",
+   "USGS/GDACS origin times > 1 h apart"
+  ],
+  "differential": "extraction output identical on 40 fixture texts before/after"
+ }
+}

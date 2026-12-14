@@ -1,0 +1,74 @@
+[
+  {
+    "file": "GoogleSans-Bold.ttf",
+    "copyright": "Copyright 2025 The Google Sans Project Authors (github.com/googlefonts/googlesans)",
+    "license": null,
+    "license_url": "https://openfontlicense.org"
+  },
+  {
+    "file": "GoogleSans-BoldItalic.ttf",
+    "copyright": "Copyright 2025 The Google Sans Project Authors (github.com/googlefonts/googlesans)",
+    "license": null,
+    "license_url": "https://openfontlicense.org"
+  },
+  {
+    "file": "GoogleSans-Italic.ttf",
+    "copyright": "Copyright 2025 The Google Sans Project Authors (github.com/googlefonts/googlesans)",
+    "license": null,
+    "license_url": "https://openfontlicense.org"
+  },
+  {
+    "file": "GoogleSans-Regular.ttf",
+    "copyright": "Copyright 2025 The Google Sans Project Authors (github.com/googlefonts/googlesans)",
+    "license": null,
+    "license_url": "https://openfontlicense.org"
+  },
+  {
+    "file": "Montserrat-Bold.ttf",
+    "copyright": "Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)",
+    "license": null,
+    "license_url": "https://openfontlicense.org"
+  },
+  {
+    "file": "Montserrat-BoldItalic.ttf",
+    "copyright": "Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)",
+    "license": null,
+    "license_url": "https://openfontlicense.org"
+  },
+  {
+    "file": "Montserrat-Italic.ttf",
+    "copyright": "Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)",
+    "license": null,
+    "license_url": "https://openfontlicense.org"
+  },
+  {
+    "file": "Montserrat-Regular.ttf",
+    "copyright": "Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)",
+    "license": null,
+    "license_url": "https://openfontlicense.org"
+  },
+  {
+    "file": "Raleway-Bold.ttf",
+    "copyright": "Copyright 2010 The Raleway Project Authors (impallari@gmail.com), with Reserved Font Name \"Raleway\".",
+    "license": null,
+    "license_url": "http://scripts.sil.org/OFL"
+  },
+  {
+    "file": "Raleway-BoldItalic.ttf",
+    "copyright": "Copyright 2010 The Raleway Project Authors (impallari@gmail.com), with Reserved Font Name \"Raleway\".",
+    "license": null,
+    "license_url": "http://scripts.sil.org/OFL"
+  },
+  {
+    "file": "Raleway-Italic.ttf",
+    "copyright": "Copyright 2010 The Raleway Project Authors (impallari@gmail.com), with Reserved Font Name \"Raleway\".",
+    "license": null,
+    "license_url": "http://scripts.sil.org/OFL"
+  },
+  {
+    "file": "Raleway-Regular.ttf",
+    "copyright": "Copyright 2010 The Raleway Project Authors (impallari@gmail.com), with Reserved Font Name \"Raleway\".",
+    "license": null,
+    "license_url": "http://scripts.sil.org/OFL"
+  }
+]

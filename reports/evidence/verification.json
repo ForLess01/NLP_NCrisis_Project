@@ -1,0 +1,570 @@
+{
+  "schema_version": 2,
+  "status": "pass",
+  "generated_at": "2026-10-15T04:43:36.355286Z",
+  "skill_resolution": "paths-injected",
+  "preview": {
+    "url": "http://127.0.0.1:8076",
+    "status": "running",
+    "owned": true,
+    "pid": 43067,
+    "session_id": 31548,
+    "database": "/private/tmp/ncrisis-browser/verification.sqlite",
+    "lifetime_note": "Session-scoped preview; not a deployment or indefinite-lifetime guarantee."
+  },
+  "environment": {
+    "branch": "feat/ncrisis-platform",
+    "python": "3.11.7",
+    "node": "24.14.1",
+    "playwright": "1.62.1",
+    "chromium": "151.0.7922.34"
+  },
+  "final_checks": [
+    {
+      "command": "credential-stripped, NCRISIS_OLLAMA_ENABLED=false python3 -m pytest -q",
+      "status": "pass",
+      "exit_code": 0,
+      "result": "100 passed in 2.45s",
+      "credentials_inherited": false
+    },
+    {
+      "command": "sh scripts/check-source.sh",
+      "status": "pass",
+      "exit_code": 0,
+      "result": "Python compile, application/browser JavaScript syntax, and git diff whitespace checks passed"
+    },
+    {
+      "command": "Five Playwright journeys on clean DB/port 8077 with credentials stripped and Ollama disabled",
+      "status": "pass",
+      "exit_code": 0,
+      "result": "5 passed in 4.4s",
+      "clean_database": "/private/tmp/ncrisis-browser/t07-browser-clean.sqlite",
+      "server_stopped_after_test": true
+    },
+    {
+      "command": "T07 Playwright screenshot capture on preview DB/port 8076",
+      "status": "pass",
+      "result": "5 app screenshots; zero page/console errors; no document overflow at 1280 or 375"
+    },
+    {
+      "command": "Secret absence comparison against API responses, export, static assets, source, tests, reports, README, docs and .env.example",
+      "status": "pass",
+      "result": "0 API matches; 0 file matches; secret value not emitted"
+    }
+  ],
+  "resolved_failure_history": [
+    {
+      "previous": "First relation was assumed to create quantity conflict",
+      "resolution": "Browser journey selects the explicit 12-vs-15 pair; final journey passed",
+      "evidence": "tests/browser/workbench.spec.cjs:22-28"
+    },
+    {
+      "previous": "Source ID exact accessible-name lookup timed out",
+      "resolution": "Helper text moved to aria-describedby while label stays exact; final hostile-content journey passed",
+      "evidence": "src/ncrisis/static/app.js:66-72,226"
+    },
+    {
+      "previous": "Incident exact-multiple pagination could expose an empty next page",
+      "resolution": "API returns active-group total/has_next and UI consumes it; exact-50 browser journey passed",
+      "evidence": "src/ncrisis/store.py:199-221; src/ncrisis/static/app.js:364-397"
+    }
+  ],
+  "actual_source_proof": {
+    "captured_at": "2026-10-15T01:42:00Z",
+    "rerun_in_final_round": false,
+    "adapter_import": {
+      "import": {
+        "inserted": 10,
+        "duplicates": 0,
+        "records": 10,
+        "document_ids": [
+          "2644b9ac12c84536bb12e56ae18e3c35",
+          "a33ab4d77e364395bad851c9ebd01f02",
+          "c8fa05fc38834c03af993ce5c203a0e8",
+          "e7aa7e349e8f46d8803adf0b1d51ac2c",
+          "6840b44cee6840f3a901456db5baeea0",
+          "ae7a2f517d6548adbd2e3f1e4bb10d82",
+          "5c2a2b31899642ecb21794aab0b7e9a5",
+          "f7cff45dbc5e4f569cd863a4d732aecd",
+          "e15cde30de0c44af8916279bea3fca45",
+          "fc66eb6e893f4e2d9af0d1acf40e0cf7"
+        ],
+        "policy": "Atomic: malformed records or source-version conflicts reject the entire upload"
+      },
+      "count": 10,
+      "source_ids": [
+        "244334",
+        "262880",
+        "104562",
+        "175221",
+        "56341",
+        "174331",
+        "300023",
+        "227074",
+        "353439",
+        "213864"
+      ],
+      "languages": [
+        "en",
+        "es",
+        "fr"
+      ],
+      "event_times_unknown": 10,
+      "labels_preserved": true,
+      "license_review_required": true,
+      "incident_gold_inferred": false
+    },
+    "source_text_tracked": false,
+    "interpretation": "10 actual HumSet rows were imported through the application. Labels remain source metadata, not incident gold; all event times remained unknown. License review is required before redistribution. No scientific accuracy or performance claim."
+  },
+  "unsupported_language_final_probe": {
+    "source_namespace": "humset",
+    "source_id": "213864",
+    "declared_language": "fr",
+    "analysis_status": "unsupported",
+    "job_status": "failed",
+    "job_failed": 1,
+    "trace": {
+      "provider": "baseline",
+      "model": "bilingual-lexicon-v1",
+      "status": "failed",
+      "error_code": "unsupported_language",
+      "evidence": {
+        "declared_language": "fr",
+        "supported_languages": [
+          "en",
+          "es"
+        ]
+      }
+    },
+    "text_omitted": true
+  },
+  "live_ollama_proof": {
+    "captured_at": "2026-10-15T01:44:00Z",
+    "rerun_in_final_round": false,
+    "current_health_after_restart": {
+      "status": "ready",
+      "model": "qwen3:4b-instruct-2507-q4_K_M"
+    },
+    "two_document_job": {
+      "provider_health": [
+        {
+          "id": "baseline",
+          "status": "ready",
+          "model": "bilingual-lexicon-v1",
+          "detail": "Deterministic English/Spanish evidence candidates"
+        },
+        {
+          "id": "ollama",
+          "status": "ready",
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "detail": "Exact model installed"
+        },
+        {
+          "id": "jev",
+          "status": "unconfigured",
+          "model": "jev-latest",
+          "detail": "Set TYPESAFE_API_KEY server-side; no key is stored in browser"
+        }
+      ],
+      "job": {
+        "id": "0bc0782e61be43ac992e867654deb432",
+        "kind": "analysis",
+        "provider": "ollama",
+        "status": "success",
+        "total": 2,
+        "processed": 2,
+        "succeeded": 2,
+        "failed": 0,
+        "duplicates": 0,
+        "error": null,
+        "created_at": "2026-10-15T01:43:32.624752+00:00",
+        "updated_at": "2026-10-15T01:44:00.395708+00:00"
+      },
+      "scenario_ids": [
+        "live-ollama-en",
+        "live-ollama-es"
+      ],
+      "trace_summary": [
+        {
+          "document_id": "21775c2519db4ba0bf4cb960e79e987e",
+          "provider": "ollama",
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "status": "success",
+          "error_code": null,
+          "duration_ms": 19451.47154200822
+        },
+        {
+          "document_id": "be502a70893e48378ae56319942ab14f",
+          "provider": "ollama",
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "status": "success",
+          "error_code": null,
+          "duration_ms": 8305.134999973234
+        }
+      ],
+      "mention_summary": [
+        {
+          "document_id": "21775c2519db4ba0bf4cb960e79e987e",
+          "event_type": "flood",
+          "provider": "ollama"
+        },
+        {
+          "document_id": "be502a70893e48378ae56319942ab14f",
+          "event_type": "fire",
+          "provider": "ollama"
+        }
+      ],
+      "no_mock_fallback": true
+    },
+    "neutral_zero_candidate": {
+      "job": {
+        "id": "78e04d0ed63449568a8b2450398f53e4",
+        "kind": "analysis",
+        "provider": "ollama",
+        "status": "success",
+        "total": 1,
+        "processed": 1,
+        "succeeded": 1,
+        "failed": 0,
+        "duplicates": 0,
+        "error": null,
+        "created_at": "2026-10-15T01:46:49.286902+00:00",
+        "updated_at": "2026-10-15T01:46:59.627555+00:00"
+      },
+      "trace": [
+        {
+          "provider": "ollama",
+          "model": "qwen3:4b-instruct-2507-q4_K_M",
+          "status": "success",
+          "error_code": null
+        }
+      ],
+      "expected_semantics": "Zero lexicon candidates should not be mislabeled as a malformed provider response."
+    },
+    "interpretation": "Historical application traces prove two actual English/Spanish Ollama successes without fallback. Final restart health independently confirmed the exact model remains ready."
+  },
+  "manual_review_proof": {
+    "first": [
+      200,
+      {
+        "id": "328855349e5543c08f5f13282826fdee",
+        "state": "same",
+        "version": 2
+      }
+    ],
+    "stale_repeat": [
+      409,
+      {
+        "detail": "Review is stale; reload evidence before deciding"
+      }
+    ],
+    "conflict_incidents": [
+      {
+        "event_type": "flood",
+        "conflicts": [
+          {
+            "unit": "homes",
+            "values": [
+              "12",
+              "15"
+            ],
+            "interpretation": "Conflicting observations or possible update; never summed"
+          }
+        ],
+        "mention_count": 3
+      }
+    ]
+  },
+  "synthetic_evaluation": {
+    "name": "synthetic-bilingual-v1",
+    "provider": "baseline",
+    "records": 8,
+    "relevance_f1": 1.0,
+    "exact_span_f1": 1.0,
+    "pair_f1": 1.0,
+    "pair_coverage": 0.8666666666666667,
+    "pair_count": 15,
+    "false_merges": 0,
+    "classification": "synthetic lexicon-aligned diagnostic",
+    "not_claimed": [
+      "corpus accuracy",
+      "general NER",
+      "causal proof",
+      "large-scale performance"
+    ]
+  },
+  "provider_contract": {
+    "ollama": {
+      "current_status": "disabled_by_user",
+      "enabled": false,
+      "transport_called_in_t07": false,
+      "detail": "Disabled configuration prevents inventory, health, warm-up, and inference requests."
+    },
+    "jev": {
+      "current_status": "configured_unverified before explicit job; verified by exactly one authorized job",
+      "route": "vercel_gateway",
+      "endpoint": "https://ai-gateway.vercel.sh/typesafe/v1/systemone",
+      "model": "typesafe-ai/jev",
+      "probabilities": "accept >=0.9, reject <=0.1, intermediate values abstain atomically",
+      "calibration_claimed": false
+    },
+    "baseline": {
+      "supported_declared_languages": [
+        "en",
+        "es"
+      ],
+      "unsupported_language": "explicit failed trace with retryable source status",
+      "unknown_language": "no automatic detection and zero candidates do not imply irrelevance"
+    }
+  },
+  "architecture_review": {
+    "status": "pass_with_documented_limits",
+    "confirmed": [
+      "loopback Host and same-origin/token mutation boundary",
+      "32 MiB body, 100000-row, 30000-character, bounded JSON metadata and query pagination limits",
+      "server-side fixed provider origins and no browser-visible key",
+      "original-text evidence offsets and text-node rendering",
+      "version-guarded manual review with stale 409",
+      "claim consolidation preserves units and conflicts without sums",
+      "active incident-group count aligns pagination metadata",
+      "synthetic fixture and uploaded gold are visibly distinguished"
+    ],
+    "limitations": [
+      "Single-user local trust model is not authentication.",
+      "Candidate linking inspects the latest 100 same-type mentions.",
+      "English/Spanish extraction is lexical; unsupported declared languages fail explicitly and unknown language is not detected.",
+      "Jev remains unconfigured and no live Jev inference was performed."
+    ]
+  },
+  "app_screenshots": {
+    "base": "http://127.0.0.1:8076",
+    "generated_at": "2026-10-15T02:51:42.082Z",
+    "screenshots": [
+      {
+        "route": "providers",
+        "file": "reports/assets/app-t07-providers-desktop.png",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "overflow": false,
+        "bytes": 173079,
+        "sha256": "d2022e4e52c807286ea3fb097d3d974db850cb0d4a49dd8180a4cbcbb53704c7",
+        "visually_inspected": true
+      },
+      {
+        "route": "overview",
+        "file": "reports/assets/app-t07-overview-desktop.png",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "overflow": false,
+        "bytes": 177610,
+        "sha256": "dc5f9903423f242793ea71ab7c5a878abdf7c22669b39de389afa80cad7c02af",
+        "visually_inspected": true
+      },
+      {
+        "route": "jev-evidence-detail",
+        "file": "reports/assets/app-t07-jev-evidence-desktop.png",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "overflow": false,
+        "bytes": 93855,
+        "sha256": "e1c512242f9b3da5308a126169e08bae5b937fdd02fcf015874bf9511cf8ce73",
+        "visually_inspected": true,
+        "note": "Recaptured after job detail loaded; shows HTTP success and policy abstention."
+      },
+      {
+        "route": "providers",
+        "file": "reports/assets/app-t07-providers-mobile-375.png",
+        "viewport": {
+          "width": 375,
+          "height": 812
+        },
+        "overflow": false,
+        "bytes": 137188,
+        "sha256": "7d463aefb546c69a47ccaeb07a8f265a4dadd3331ce7a421f376f621db3c0091",
+        "visually_inspected": true
+      },
+      {
+        "route": "jev-probability-evidence",
+        "file": "reports/assets/app-t07-jev-probability-desktop.png",
+        "viewport": {
+          "width": 1280,
+          "height": 900
+        },
+        "overflow": false,
+        "bytes": 131927,
+        "sha256": "66f04dfe6b4754aa141cfdc3351e23fc5ea7ba9c1c6f58734b924d92379ffb48",
+        "visually_inspected": true,
+        "note": "Shows 0.87 uncertain decision, 0.9/0.1 thresholds, HTTP success, gateway route, and 320/22 token usage."
+      }
+    ],
+    "unexpected_errors": []
+  },
+  "official_source_screenshots": [
+    {
+      "id": "humset",
+      "url": "https://huggingface.co/datasets/nlp-thedeep/humset",
+      "file": "reports/assets/source-humset.png",
+      "retrieved_at": "2026-10-15T02:07:20.171Z",
+      "status": 200,
+      "final_url": "https://huggingface.co/datasets/nlp-thedeep/humset",
+      "title": "nlp-thedeep/humset · Datasets at Hugging Face",
+      "success": true,
+      "body_excerpt": "Hugging Face Models Datasets Spaces Buckets NEW Docs Pricing Website Tasks HuggingChat Collections Languages Organizations Community Blog Posts Daily Papers Hardware Learn Discord Forum GitHub Solutions Team & Enterprise",
+      "bytes": 212581,
+      "sha256": "e73c4911f8910955fb4daf9b7c342a0bf80c32b97bdb858bfe2056a8f4d8f46d",
+      "visually_inspected": true
+    },
+    {
+      "id": "ollama",
+      "url": "https://ollama.com/library/qwen3%3A4b-instruct-2507-q4_K_M",
+      "file": "reports/assets/source-ollama-qwen3.png",
+      "retrieved_at": "2026-10-15T02:07:25.062Z",
+      "status": 200,
+      "final_url": "https://ollama.com/library/qwen3%3A4b-instruct-2507-q4_K_M",
+      "title": "qwen3:4b-instruct-2507-q4_K_M",
+      "success": true,
+      "body_excerpt": "GitHub 183.2K Download Models Docs Pricing Sign in qwen3:4b-instruct-2507-q4_K_M 40M Downloads Updated 1 year ago Qwen3 is the latest generation of large language models in Qwen series, offering a comprehensive suite of ",
+      "bytes": 95511,
+      "sha256": "486834b70bcca9463b9be889ebe1c82e9bc1eb49a7b934c0a25637e8bce62faa",
+      "visually_inspected": true
+    },
+    {
+      "id": "jev",
+      "url": "https://docs.typesafe.ai/primitives",
+      "file": "reports/assets/source-jev-primitives.png",
+      "retrieved_at": "2026-10-15T02:07:29.509Z",
+      "status": 200,
+      "final_url": "https://docs.typesafe.ai/primitives",
+      "title": "Primitives (Questions) - TypeSafe",
+      "success": true,
+      "body_excerpt": "Documentation Index Fetch the complete documentation index at: /llms.txt Use this file to discover all available pages before exploring further. Skip to main content TypeSafe home page Search... ⌘K TypeSafe console Docum",
+      "bytes": 260897,
+      "sha256": "f19307475c609d85258e180474ef03890f7de7de85b377d607a4d75d5f585d05",
+      "visually_inspected": true
+    },
+    {
+      "url": "https://vercel.com/docs/ai-gateway/sdks-and-apis/typesafe",
+      "final_url": "https://vercel.com/docs/ai-gateway/sdks-and-apis/typesafe",
+      "retrieved_at": "2026-10-15T02:51:37.413Z",
+      "status": 200,
+      "title": "TypeSafe API with AI Gateway",
+      "file": "reports/assets/source-jev-gateway.png",
+      "success": true,
+      "bytes": 186170,
+      "sha256": "e859aa2803f760e36cd96d5239ee0f02589ce95049adaea0ca01ba528a9727e4",
+      "id": "jev-gateway",
+      "visually_inspected": true,
+      "anonymous_public_page": true
+    }
+  ],
+  "visual_review": {
+    "status": "pass",
+    "inspected": true,
+    "notes": [
+      "Desktop provider state is legible and distinguishes Ollama disabled from Jev configured.",
+      "Mobile 375px provider view has no horizontal overflow.",
+      "Jev evidence explicitly shows HTTP success, abstention, probability, thresholds, route and usage.",
+      "Official Vercel TypeSafe documentation screenshot shows the public integration page without an authenticated session."
+    ]
+  },
+  "remaining_blockers": [],
+  "remaining_limitations": [
+    "The one live Jev result abstained at 0.87; it is not an accepted extraction.",
+    "The provider response omitted billed cost and currency, so actual charge remains unknown; the preflight forecast was below USD 0.000084 under the supplied price assumption.",
+    "No corpus-wide scientific-accuracy or provider-calibration claim is supported.",
+    "Historical Ollama proof remains historical only; T07 made no Ollama access.",
+    "Preview server lifetime is session-scoped, not a deployment guarantee."
+  ],
+  "verification_history": [
+    {
+      "phase": "pre-T07 final correction",
+      "status": "pass",
+      "backend": "65 passed",
+      "browser": "4 passed",
+      "note": "Historical proof retained separately; superseded by current 100-test and five-journey run."
+    }
+  ],
+  "live_jev_proof": {
+    "captured_at": "2026-10-15T02:50:55.220371+00:00",
+    "scenario": "Short fictional English flood report; no HUMSET or private text sent.",
+    "source_id": "live-jev-gateway-verification-v1",
+    "document_id": "8018789c5f8d486f86d45805cf40884e",
+    "job": {
+      "id": "4dd1f04e346a409c9dde27e6dc0139b0",
+      "provider": "jev",
+      "status": "failed",
+      "total": 1,
+      "processed": 1,
+      "succeeded": 0,
+      "failed": 1,
+      "error": "One or more documents were not completed; inspect provider attempts for HTTP errors or explicit abstention, then retry deliberately"
+    },
+    "document_status": "failed",
+    "mention_count": 0,
+    "trace": {
+      "provider": "jev",
+      "model": "typesafe-ai/jev",
+      "status": "uncertain",
+      "error_code": "provider_uncertain",
+      "duration_ms": null,
+      "http_request_status": "success",
+      "route": "vercel_gateway",
+      "endpoint": "https://ai-gateway.vercel.sh/typesafe/v1/systemone",
+      "answers": {
+        "event_0": {
+          "probability": 0.87,
+          "decision": "uncertain"
+        }
+      },
+      "thresholds": {
+        "accept": 0.9,
+        "reject": 0.1
+      },
+      "usage": {
+        "input_tokens": 320,
+        "output_tokens": 22
+      },
+      "cost": null,
+      "cost_source": null,
+      "cost_unit": null
+    },
+    "upstream_submission_count": 1,
+    "automatic_retry": false,
+    "request_body_retained": false,
+    "headers_retained": false,
+    "forecast": {
+      "input_tokens_less_than": 2000,
+      "estimated_cost_usd_less_than": 8.4e-05,
+      "actual_currency": "not_inferred"
+    },
+    "interpretation": "The sole upstream HTTP request succeeded, but probability 0.87 was below the 0.9 accept threshold, so the app correctly recorded an atomic abstention and no mention.",
+    "actual_billed_cost": "not provided by response",
+    "actual_currency": "unknown; not inferred",
+    "purchase_or_credit_balance_verified": false
+  },
+  "secret_absence": {
+    "status": "pass",
+    "api_response_matches": 0,
+    "file_matches": 0,
+    "surfaces": [
+      "/api/providers",
+      "/api/export",
+      "/static/app.js",
+      "/",
+      "src",
+      "tests",
+      "reports",
+      "README.md",
+      "docs",
+      ".env.example"
+    ],
+    "key_value_recorded": false
+  }
+}

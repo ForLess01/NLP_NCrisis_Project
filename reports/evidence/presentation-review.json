@@ -1,0 +1,16 @@
+{
+  "status": "pass",
+  "pages": 13,
+  "compile": "two XeLaTeX passes (scripts/build-latex-slides.sh)",
+  "visual": "all slides rendered at 80 dpi and inspected; spacing fixes applied",
+  "fonts": [
+    "Google Sans",
+    "Montserrat",
+    "Raleway"
+  ],
+  "numbers_source": "reports/evidence/v2-evidence.json",
+  "provider_calls": 0,
+  "ollama_accessed": false,
+  "talk": "13 slides; speaker script reports/NCrisis-Guion.md totals 534 s (8:54) at 130 words per minute, computed from word counts (not timed live)",
+  "portable_archive": "source, PDF, script, speaker script, fonts, licenses and used images included; offline rebuild verified by extraction"
+}

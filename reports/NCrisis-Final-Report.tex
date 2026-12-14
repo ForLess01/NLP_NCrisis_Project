@@ -1,0 +1,245 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{GoogleSans}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setsansfont{Montserrat}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\newfontfamily\subheadingfont{Raleway}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{microtype,titlesec,needspace,longtable}
+\usepackage[a4paper,margin=2.15cm,headheight=15pt]{geometry}
+\usepackage{xcolor,graphicx,booktabs,tabularx,array,amsmath,enumitem,fancyhdr,float,hyperref,tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\definecolor{Ink}{HTML}{18323D}
+\definecolor{Accent}{HTML}{176653}
+\definecolor{Muted}{HTML}{53636B}
+\titleformat{\section}{\sffamily\bfseries\large\color{Ink}}{\thesection.}{.65em}{}
+\titleformat{\subsection}{\subheadingfont\bfseries\normalsize\color{Ink}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{17pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{5pt}
+\hypersetup{colorlinks=true,urlcolor=Accent,linkcolor=Ink,pdftitle={NCrisis 2.0: informe final de proyecto},pdfauthor={Rendo Alfonte Tarqui}}
+\graphicspath{{assets/}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{Ink}{NCrisis | Informe final}}
+\fancyhead[R]{\small Procesamiento de Lenguaje Natural}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\clubpenalty=10000\widowpenalty=10000
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\raggedbottom
+\newcommand{\figura}[4][.34]{\begin{figure}[H]\centering\includegraphics[width=#3\linewidth,height=#1\textheight,keepaspectratio]{#2}\caption{#4}\end{figure}}
+\begin{document}
+\begin{titlepage}
+\color{Ink}
+\vspace*{1cm}
+{\sffamily\large\bfseries PROCESAMIENTO DE LENGUAJE NATURAL\par}
+\vspace{.3cm}\textcolor{Accent}{\rule{\linewidth}{1.5pt}}
+\vspace{1.4cm}
+{\sffamily\fontsize{34}{40}\selectfont\bfseries NCrisis 2.0\par}
+\vspace{.5cm}
+{\subheadingfont\LARGE De reportes reales de emergencia a evidencia citada y revisable\par}
+\vspace{.6cm}
+{\large Informe final del proyecto\par}
+\vspace{1.7cm}
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}Y@{}}
+\textbf{Asignatura} & Procesamiento de Lenguaje Natural\\[8pt]
+\textbf{Docente} & Ing. Ubaldo Allca Mamani\\[8pt]
+\textbf{Estudiante} & Rendo Alfonte Tarqui\\[8pt]
+\textbf{Ámbito} & Reportes internacionales de emergencia en inglés y español\\[8pt]
+\textbf{Fecha} & Diciembre de 2026\\[8pt]
+\textbf{Repositorio remoto} & \url{https://github.com/ForLess01/NLP_NCrisis_Project}\\
+\end{tabularx}
+\vfill
+\textcolor{Muted}{Aplicación web local con fuentes públicas en vivo, evidencia trazable, vinculación consciente de la fuente, revisión humana y un asistente que responde con citas.}
+\end{titlepage}
+
+\section{Resumen}
+\textbf{NCrisis 2.0 convierte reportes reales de emergencia en observaciones citadas y revisables, sin inventar datos.} La aplicación obtiene reportes públicos a demanda (USGS y GDACS) o recibe los del usuario (texto pegado, CSV o JSONL), extrae evidencia en inglés y español con posiciones exactas sobre el texto original, propone vínculos entre observaciones con abstención explícita y deja la decisión final a una persona. Un asistente responde preguntas con hasta seis frases citadas.
+
+\textbf{Resultado medido más relevante.} Con datos reales en vivo, 104 sismos de USGS generaron inicialmente 5\,350 pares inciertos para revisión humana, un volumen inutilizable. Tres reglas basadas en metadatos de la fuente, aplicadas en SQL, descartan pares que son eventos distintos. Con USGS y GDACS en conjunto, la cola quedó en 30 pares, y todos son la misma ocurrencia sísmica registrada en ambas fuentes. Las reglas nunca fusionan: solo descartan.
+
+\textbf{Verificación y límite.} La suite de backend pasó con \textbf{125 pruebas} (ejecución de esta entrega) y el registro del proyecto reporta \textbf{14 recorridos de navegador} aprobados. No se informa exactitud ni F1 sobre datos reales: el sistema no incluye datos anotados y la evaluación exige que el usuario aporte los suyos. Las cifras de esta entrega son conteos observados, no estimaciones de calidad.
+
+\section{Problema, objetivos y alcance}
+Durante una emergencia, distintas fuentes repiten información, describen hechos relacionados o publican balances que cambian. La similitud textual no basta para afirmar que dos mensajes describen la misma ocurrencia.
+
+\textbf{Objetivo general.} Construir un sistema de PLN que preserve el reporte original, extraiga información observable con evidencia, proponga vínculos con incertidumbre explícita y entregue evidencia citada a una persona que decide.
+
+\textbf{Objetivos específicos.} (1) Incorporar reportes reales por dos vías: fuentes públicas y archivos propios. (2) Extraer tipo de evento, lugares, cantidades, necesidades y expresiones temporales con offsets. (3) Vincular observaciones sin fusionar automáticamente. (4) Conservar cifras discrepantes sin sumarlas. (5) Responder preguntas citando las frases de origen. (6) Medir lo medible y declarar lo que no se midió.
+
+\textbf{Alcance.} Aplicación local de un solo usuario. No despacha recursos, no verifica desinformación, no geocodifica y no infiere causalidad. El lenguaje soportado es inglés y español; un idioma declarado distinto se conserva como estado explícito, no como resultado vacío exitoso.
+
+\section{Arquitectura}
+El sistema es un flujo único desde la fuente hasta la decisión humana; el asistente consulta las menciones ya analizadas.
+
+\begin{longtable}{@{}p{3.2cm}P{12.3cm}@{}}\toprule
+\textbf{Módulo} & \textbf{Responsabilidad}\\\midrule\endfirsthead
+\toprule\textbf{Módulo} & \textbf{Responsabilidad}\\\midrule\endhead
+\texttt{sources.py} & Conectores a demanda con hosts fijos, tamaño y tiempo acotados, sin proxy ni redirecciones.\\
+\texttt{ingestion.py} & Validación de CSV/JSONL y normalización de identidad de fuente y versión.\\
+\texttt{nlp.py} & Extracción léxica bilingüe, puntaje de candidatos y reglas de descarte por fuente.\\
+\texttt{store.py} & SQLite en modo WAL, procedencia, relaciones y revisiones con control de versión.\\
+\texttt{assistant.py}, \texttt{neural.py} & Recuperación citada, MiniLM multilingüe opcional y borrador Qwen opcional.\\
+\texttt{evaluation.py} & Métricas sobre anotaciones aportadas por el usuario; no existen datos anotados incluidos.\\\bottomrule
+\end{longtable}
+
+\begin{figure}[H]\centering
+\resizebox{.82\linewidth}{!}{\begin{tikzpicture}[font=\sffamily\footnotesize,
+box/.style={draw=Accent,rounded corners=3pt,fill=white,thick,align=center,minimum height=11mm,text width=2.9cm,inner sep=3pt},
+arr/.style={-{Stealth[length=2.2mm]},thick,color=Muted}]
+\node[box] (src) at (0,1.0) {\textbf{Fuentes}\\USGS · GDACS\\ReliefWeb (appname)};
+\node[box] (own) at (0,-1.0) {\textbf{Reportes propios}\\texto · CSV · JSONL};
+\node[box] (db) at (3.9,0) {\textbf{Registro SQLite}\\documentos, versiones, metadatos};
+\node[box] (nlp) at (7.8,0) {\textbf{Extracción léxica}\\menciones, afirmaciones, offsets};
+\node[box] (link) at (11.7,0) {\textbf{Vinculación}\\reglas de fuente, puntaje, abstención};
+\node[box] (ask) at (7.8,-2.5) {\textbf{Asistente}\\hasta 500 menciones, hasta 6 citas};
+\node[box] (rev) at (11.7,-2.5) {\textbf{Revisión humana}\\decisión versionada};
+\draw[arr] (src.east) -- ++(.45,0) |- (db.west);
+\draw[arr] (own.east) -- ++(.45,0) |- (db.west);
+\draw[arr] (db) -- (nlp);
+\draw[arr] (nlp) -- (link);
+\draw[arr] (link) -- (rev);
+\draw[arr] (nlp) -- (ask);
+\end{tikzpicture}}
+\caption{Flujo de datos. Las flechas indican datos, no servicios distribuidos. Todo el sistema se sirve desde un único origen local: FastAPI, SQLite y una interfaz web estática.}
+\end{figure}
+
+\section{Datos: dos vías reales y ninguna simulada}
+\textbf{Respuesta corta.} Toda la información que muestra la aplicación proviene de una fuente pública consultada por el usuario o de reportes que él mismo aporta. No se distribuye ningún dato de demostración y la base inicia vacía. Los datos sintéticos existen únicamente como fixtures de prueba y la aplicación nunca los carga.
+
+\begin{tabularx}{\linewidth}{@{}P{3cm}Y P{3.4cm}@{}}\toprule
+\textbf{Vía} & \textbf{Contenido} & \textbf{Estado}\\\midrule
+USGS & Sismos de magnitud 4,5 o mayor de los últimos 7 días (GeoJSON), sin clave. & Activa\\
+GDACS & Alertas actuales de sismo, ciclón, inundación, volcán, sequía e incendio forestal, sin clave. & Activa\\
+ReliefWeb & Últimos 25 reportes en texto completo. Desde el 1 de noviembre de 2025 exige un \emph{appname} aprobado. & Compatible, no activa: falta appname\\
+Reportes propios & Texto pegado o archivo CSV/JSONL (hasta 32 MiB y 100\,000 filas). & Activa\\\bottomrule
+\end{tabularx}
+
+\textbf{Metadatos de fuente frente a extracción.} El texto se toma literal de los campos de la fuente (título de USGS con su tipo de evento; descripción de GDACS sin HTML). Las coordenadas, la hora y el país que informa la fuente se guardan como \emph{metadatos de fuente}, no como resultado de PLN, y cada registro conserva su URL original. Cada descarga se limita a hosts HTTPS fijos, 8 MiB y 20 segundos. Si falla, no se importa nada y se registra el error; no existe respaldo de datos. Repetir la descarga es idempotente y una actualización de la fuente genera una nueva versión.
+
+\textbf{Descargas observadas.} En la ejecución documentada en este informe (14 de diciembre de 2026, base nueva) USGS devolvió 104 registros y GDACS 100, todos nuevos y ninguno rechazado. Tras el análisis la base contenía 206 documentos: 104 de USGS, 100 de GDACS y 2 reportes escritos por el autor para la demostración (sección~\ref{sec:interfaz}). Esos dos reportes son ficticios y se identifican con el espacio de nombres \texttt{walkthrough}.
+
+\figura[.36]{v2-sources-desktop.png}{.95}{Vista \emph{Sources} tras descargar USGS y GDACS. ReliefWeb aparece deshabilitada y explica por qué: necesita un appname aprobado configurado en el servidor.}
+
+\section{Núcleo de PLN}
+\subsection{Extracción con evidencia}
+El extractor es un \textbf{léxico bilingüe con patrones explícitos}, no un modelo general de NER. Reconoce seis tipos de evento (inundación, incendio, sismo, tormenta, deslizamiento, sequía), lugares tras marcadores como \emph{in}, \emph{near}, \emph{en} o \emph{cerca de}, cantidades con unidad, necesidades y expresiones temporales literales. Cada resultado conserva su disparador, su fragmento y los offsets de inicio y fin; los intervalos son semiabiertos.
+
+La división en oraciones respeta los decimales: el punto entre dos dígitos no termina una oración, de modo que ``M 4.5'' permanece íntegro. Las cantidades conservan su unidad; no se convierte un número de familias en personas ni una expresión relativa en una fecha absoluta.
+
+\begin{tabularx}{\linewidth}{@{}Y P{2.6cm} P{4.2cm}@{}}\toprule
+\textbf{Texto de entrada} & \textbf{Evento y intervalo} & \textbf{Campos extraídos}\\\midrule
+\emph{Flood in Lima damaged 12 homes.} (ejemplo escrito) & flood, $[0,31)$ & Lugar \texttt{Lima} $[9,13)$; cantidad \texttt{12 homes} $[22,30)$\\
+\emph{Green M 4.5 Earthquake in Chile at: 13 Dec 2026 00:32:25.} (GDACS real) & earthquake, $[0,57)$ & Lugar \texttt{Chile} $[26,31)$; sin expresión temporal reconocida\\
+\emph{M 4.5 - 36 km WNW of Ollagüe, Chile (earthquake)} (USGS real) & earthquake, $[0,48)$ & Sin lugar: el patrón exige \emph{in/near/en}\\\bottomrule
+\end{tabularx}
+
+La tabla muestra tanto un acierto como un límite. En USGS el lugar existe en el texto, pero el patrón no lo extrae; sí está disponible como metadato de fuente. Los ejemplos reales son salidas observadas del extractor, no una medición de exactitud.
+
+\subsection{Vinculación con abstención}
+Para dos menciones del mismo tipo el sistema calcula
+\[
+S(A,B)=0{,}20+0{,}30\,S_{texto}+0{,}30\,I_{lugar}+0{,}20\,I_{tiempo},
+\]
+donde $S_{texto}$ procede de \texttt{SequenceMatcher} e $I$ son indicadores de coincidencia observada. Lugares explícitamente distintos descartan el par. Un puntaje de al menos 0,86, sin conflicto temporal ni ambigüedad, produce una recomendación fuerte; los demás casos compatibles quedan como \emph{inciertos}. El puntaje es una regla de compatibilidad, no una probabilidad. La comparación se limita a los 100 candidatos recientes del mismo tipo.
+
+\subsection{Consolidación y revisión humana}
+Las observaciones conservan su evidencia. Dos cifras distintas para el mismo evento, lugar, día y unidad (por ejemplo 12 y 15 viviendas) permanecen como afirmaciones discrepantes y \textbf{no se suman}. Una persona decide entre ``mismo incidente'', ``incidentes separados'' o ``rechazar la mención izquierda''; la decisión exige una justificación y una versión, y una decisión obsoleta se rechaza.
+
+\section{Vinculación consciente de la fuente}
+\textbf{Problema observado.} Al descargar USGS por primera vez, 104 sismos produjeron 5\,350 pares inciertos en la cola de revisión. El texto de USGS es corto y formulaico, por lo que el puntaje textual no distingue sismos distintos; la cola se volvió inutilizable. Fue un defecto de usabilidad detectado al probar con datos reales.
+
+\textbf{Corrección.} Los metadatos de la fuente permiten demostrar que dos documentos \emph{no} son el mismo evento. Se añadieron tres reglas de descarte, evaluadas como prefiltro en SQL antes de generar candidatos:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item dos registros de USGS (o dos de GDACS) con identificadores distintos son eventos distintos;
+\item coordenadas de fuente separadas por más de 300 km indican eventos distintos;
+\item para pares USGS/GDACS, horas de origen separadas por más de 1 hora indican eventos distintos.
+\end{enumerate}
+Las reglas solo descartan; \textbf{nunca fusionan}. La fusión sigue siendo una decisión humana.
+
+\begin{tabularx}{\linewidth}{@{}P{7cm}Y@{}}\toprule
+\textbf{Situación (datos reales en vivo)} & \textbf{Pares inciertos para revisar}\\\midrule
+Solo USGS, 104 sismos, sin reglas de fuente & 5\,350\\
+USGS y GDACS con las tres reglas (ejecución del 14/12/2026) & 30 (más 1 par de los reportes de demostración)\\\bottomrule
+\end{tabularx}
+
+Los 30 pares restantes se verificaron por espacio de nombres de ambos documentos: todos enlazan un registro de USGS con uno de GDACS y corresponden al mismo sismo publicado por las dos fuentes. Es decir, la cola resultante contiene candidatos genuinos. Como control de regresión, la salida de extracción sobre 40 textos de prueba fue idéntica antes y después del cambio.
+
+\figura[.3]{v2-review-pair-desktop.png}{.9}{Par real de la cola de revisión: a la izquierda, una alerta de GDACS; a la derecha, el registro de USGS del mismo sismo en Chile. El puntaje de 0,291 es bajo porque los textos son distintos; la identidad la sugieren el tipo, el lugar y los metadatos, y la decide una persona.}
+
+\section{Asistente con citas}
+El asistente (módulo de preguntas de la Unidad II) recupera evidencia en lugar de generarla. El comportamiento descrito a continuación se verificó contra \texttt{assistant.py} y \texttt{neural.py}.
+\begin{itemize}
+\item \textbf{Recuperación.} Busca entre las hasta 500 menciones activas y analizadas más recientes y devuelve hasta 6 frases distintas, cada una con su cita. Filtra por tipo de evento, lugar literal, fecha, unidad y necesidades que aparezcan en la pregunta; un lugar nombrado debe coincidir literalmente.
+\item \textbf{Motor.} Similitud coseno con MiniLM multilingüe (local, sin red) o búsqueda léxica por palabras clave, que no requiere modelos.
+\item \textbf{Borrador opcional.} Qwen2.5-0.5B-Instruct redacta a partir del primer extracto recuperado (hasta 400 caracteres), traduciendo si el idioma difiere. Se descarta salvo que conserve los mismos números, incluya los lugares extraídos, mantenga el tipo de evento y no contenga lenguaje de negación o simulacro.
+\item \textbf{Cifras conflictivas.} Si las fuentes recuperadas dan cifras distintas para el mismo evento, lugar, día y unidad, el asistente lo declara y no genera borrador.
+\item \textbf{Seguimiento.} Las preguntas de continuación envían solo identificadores de citas previas; el navegador conserva 30 turnos en memoria.
+\end{itemize}
+
+\figura[.3]{v2-assistant-desktop-crop.png}{.88}{Pregunta sobre un sismo en Chile con cuatro citas reales (dos de USGS y dos de GDACS). El borrador de Qwen se activó y fue retenido porque no se pudo verificar contra la fuente.}
+\figura[.28]{v2-assistant-conflict-desktop-crop.png}{.88}{Pregunta sobre los dos reportes de demostración: el asistente señala cifras distintas (12 y 15 viviendas), las muestra por separado y no las suma ni redacta borrador.}
+
+Estas capturas son observaciones de una ejecución, no una evaluación de calidad de respuestas. La similitud no equivale a confianza y un borrador verificado automáticamente puede seguir siendo incorrecto, por lo que la interfaz mantiene la cita original a un clic.
+
+\section{Interfaz y seguridad local}\label{sec:interfaz}
+La interfaz guía a una persona nueva desde la base vacía hasta datos reales: una tarjeta de inicio ofrece ``Fetch live sources'' o ``Add your own reports''. Cada fuente muestra el resultado de su última descarga (obtenidos, nuevos, duplicados, rechazados) o el error. La vista \emph{Datasets} cuenta los registros desde la base de datos y las sugerencias del asistente salen de los datos almacenados. El mapa muestra hasta 250 registros recientes con coordenadas; no adivina coordenadas ausentes. El detalle de cada documento incluye el texto con la evidencia resaltada y un enlace ``Open original''.
+
+\figura[.2]{v2-first-run-desktop-crop.png}{.88}{Primer uso con base vacía, capturado antes de cualquier descarga: la interfaz ofrece obtener fuentes en vivo o agregar reportes propios.}
+\figura[.2]{v2-datasets-desktop-crop.png}{.88}{Vista \emph{Datasets} con los conteos de la base tras la demostración: 104 de USGS, 100 de GDACS y 2 de \texttt{walkthrough}.}
+
+\begin{figure}[H]\centering
+\begin{minipage}{.62\linewidth}\centering\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{v2-overview-desktop.png}\end{minipage}\hfill
+\begin{minipage}{.29\linewidth}\centering\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{v2-overview-mobile-375.png}\end{minipage}
+\caption{Resumen tras la demostración, a 1280 px y a 375 px: 206 reportes, 204 menciones, 204 grupos de incidentes y 31 pendientes de revisión; el mapa ubica 204 registros con coordenadas de fuente. Eventos detectados: sismo (134), incendio (68) e inundación (2).}
+\end{figure}
+
+\figura[.3]{v2-document-detail-desktop.png}{.95}{Detalle de un documento de USGS: enlace ``Open original'', coordenadas marcadas ``from source'' y metadatos de fuente (se muestra solo la parte superior del panel; debajo se resalta la evidencia en el texto).}
+
+\textbf{Seguridad local.} El servicio escucha solo en el bucle local; el \emph{Host} debe ser loopback, el \emph{Origin} de las mutaciones debe coincidir y cada mutación exige un token de sesión impredecible por proceso. La política CSP excluye scripts en línea y dependencias externas, y el texto de las fuentes entra en el DOM solo como texto. Este modelo protege un entorno de usuario único contra ataques de navegador entre orígenes; no es autenticación multiusuario ni protege frente a un proceso local hostil. Los reportes pueden contener datos personales: no se implementó anonimización y la aplicación no debe usarse para publicarlos.
+
+\section{Evaluación y verificación}
+\begin{tabularx}{\linewidth}{@{}P{3.9cm}P{3cm}Y@{}}\toprule
+\textbf{Comprobación} & \textbf{Resultado} & \textbf{Alcance y procedencia}\\\midrule
+Backend y API (\texttt{uv run pytest -q}) & 125 aprobadas (3,89 s) & Ejecutada para esta entrega el 14/12/2026. Incluye fuentes con transporte simulado, enlaces, asistente y seguridad.\\
+Navegador (Playwright) & 14 aprobados & Registrado en el diario de la tarea; no se volvió a ejecutar para este informe. Cubre primer uso, fuentes, carga, revisión, exportación y asistente.\\
+Descarga real USGS/GDACS & 104 y 100 registros & Observada por la aplicación en base nueva; ver sección de datos.\\
+Cola de revisión & 5\,350 $\to$ 30 pares & Medición sobre datos reales en vivo; ver sección anterior.\\
+Regresión de extracción & Idéntica en 40 textos & Comparación antes/después de las reglas de fuente.\\\bottomrule
+\end{tabularx}
+
+\textbf{No se informa exactitud ni F1 sobre datos reales.} La evaluación de NCrisis calcula relevancia, spans exactos y pares de incidente únicamente contra anotaciones que el usuario aporta; el sistema no incluye datos anotados, porque los que existían se generaban con el propio extractor y producían una métrica circular. Sin anotación independiente no hay puntaje, y la interfaz lo indica. Los valores de F1 de la versión anterior, calculados sobre un conjunto sintético, \textbf{no se reutilizan como resultado}.
+
+Una evaluación científica posterior requiere anotadores independientes, acuerdo entre ellos, particiones por incidente y control de duplicados, y debe comparar el rendimiento del extractor léxico con alternativas sobre el mismo corpus.
+
+\section{Limitaciones y siguientes pasos}
+\begin{tabularx}{\linewidth}{@{}P{4.5cm}Y@{}}\toprule
+\textbf{Limitación} & \textbf{Consecuencia y paso siguiente}\\\midrule
+Léxico, no NER general & Cobertura limitada a seis eventos y patrones de lugar fijos. Evaluar un modelo de NER sobre un corpus anotado.\\
+Texto corto y formulaico en USGS/GDACS & El texto aporta poca información; la identidad depende de metadatos de fuente.\\
+ReliefWeb sin appname aprobado & Es el único origen de texto largo de las tres fuentes; falta tramitar el appname.\\
+Sin datos anotados independientes & No hay exactitud medible. Construir un corpus con doble anotación.\\
+Ventana de 100 candidatos & Coincidencias más antiguas pueden omitirse; no hay búsqueda sobre todo el corpus.\\
+Borrador generativo pequeño & Qwen2.5-0.5B puede fallar aunque supere las verificaciones; se mantiene como opcional y citado.\\
+Uso local de un solo usuario & Sin autenticación multiusuario ni despliegue público.\\\bottomrule
+\end{tabularx}
+
+\section{Trabajo previo (Unidad I)}
+La primera versión integró proveedores de clasificación (Jev mediante Vercel AI Gateway y Ollama con \texttt{qwen3:4b-instruct-2507-q4\_K\_M}). Una llamada real a Jev devolvió una probabilidad de 0,87, por debajo del umbral de aceptación de 0,90, y se conservó como abstención. Ese trabajo está registrado en \texttt{reports/evidence/verification.json}; Ollama permanece deshabilitado por decisión del usuario y la versión anterior de este informe se recupera del commit \texttt{bd7d7e7}. NCrisis 2.0 no depende de ningún proveedor externo.
+
+\section{Conclusiones}
+NCrisis 2.0 cumple su propósito de trabajar con datos reales: no contiene datos preparados, obtiene reportes públicos bajo demanda, conserva la procedencia de cada afirmación y separa lo observado de lo inferido. Su aporte técnico medido es la vinculación consciente de la fuente, que redujo una cola de revisión inutilizable a 30 candidatos genuinos sin delegar la fusión a una regla. El asistente permite consultar la evidencia con citas y se abstiene ante cifras en conflicto. Lo que falta es evidencia científica de calidad: un corpus anotado de forma independiente. Esa es la siguiente etapa, no un resultado ya obtenido.
+
+\section*{Referencias}
+\begin{enumerate}[label={[\arabic*]}]
+\item USGS. \emph{Earthquake Hazards Program: GeoJSON summary feeds}.\\\url{https://earthquake.usgs.gov/earthquakes/feed/}
+\item GDACS. \emph{Global Disaster Alert and Coordination System}.\\\url{https://www.gdacs.org/}
+\item ReliefWeb. \emph{API documentation}.\\\url{https://apidoc.reliefweb.int/}
+\item Reimers, N. y Gurevych, I. \emph{paraphrase-multilingual-MiniLM-L12-v2}.\\{\small\url{https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}}
+\item Qwen Team. \emph{Qwen2.5-0.5B-Instruct}.\\\url{https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct}
+\item Natural Earth. \emph{Límites 1:110m de dominio público}.\\\url{https://www.naturalearthdata.com/}
+\end{enumerate}
+\vspace{5pt}\textcolor{Muted}{\small Evidencia del proyecto: \texttt{reports/evidence/v2-evidence.json} (conteos, descargas, pares y comandos) y capturas \texttt{reports/assets/v2-*.png} tomadas el 14 de diciembre de 2026 con la aplicación real. Los dos reportes \texttt{walkthrough} fueron escritos por el autor para la demostración y no describen eventos reales.}
+\end{document}
