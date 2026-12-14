@@ -1,28 +1,28 @@
 {
-  "scope": "document content, bundled typography, compilation and visual layout; not application certification",
-  "pages": 10,
-  "figures": 4,
-  "image_files": 7,
+  "scope": "NCrisis 2.0 report: content, bundled typography, compilation and visual layout; not application certification",
+  "pages": 11,
+  "compile": "two XeLaTeX passes (scripts/build-latex-report.sh)",
   "primary_fonts": [
     "Google Sans",
     "Montserrat",
     "Raleway"
   ],
-  "font_faces_bundled": 12,
   "fonts_embedded": true,
-  "font_hashes_verified": true,
-  "cover_fields_verified": true,
-  "remote_repository": "https://github.com/ForLess01/NLP_NCrisis_Project",
-  "sections": 9,
-  "missing_images": [],
-  "layout_or_font_errors": [],
-  "visual_inspection": "All pages reviewed as contact sheet; cover, extraction table and real Jev evidence inspected at page resolution",
-  "added_completeness_details": [
-    "Verified runtime versions",
-    "Reproducible input/output extraction example with offsets",
-    "Metric definitions and non-independent synthetic span caveat",
-    "Personal-data handling limitation"
+  "images": [
+    "v2-sources-desktop.png",
+    "v2-review-pair-desktop.png",
+    "v2-assistant-desktop-crop.png",
+    "v2-assistant-conflict-desktop-crop.png",
+    "v2-first-run-desktop-crop.png",
+    "v2-datasets-desktop-crop.png",
+    "v2-overview-desktop.png",
+    "v2-overview-mobile-375.png",
+    "v2-document-detail-desktop.png"
   ],
+  "architecture_figure": "TikZ, no image file",
+  "visual_inspection": "every page rendered to PNG at 75 dpi and inspected; layout fixes applied (cropped screenshots, column widths, figure placement)",
+  "numbers_source": "reports/evidence/v2-evidence.json",
+  "provider_calls": 0,
   "ollama_accessed": false,
-  "pdf_sha256": "196c0e564e0a41a451f2c50225cea07b3ee196aecb2342218abf1f2cdb5e1f45"
+  "pdf_sha256": "b6fee522258f099a632a17f933ef3099c6ebdcdacd0cbab2f075afd8b8563c9b"
 }

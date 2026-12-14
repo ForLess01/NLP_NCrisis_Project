@@ -1,14 +1,16 @@
 {
   "status": "pass",
-  "pages": 12,
-  "compile": "two XeLaTeX passes",
-  "visual": "all slides rendered; dark-cover contrast corrected",
+  "pages": 13,
+  "compile": "two XeLaTeX passes (scripts/build-latex-slides.sh)",
+  "visual": "all slides rendered at 80 dpi and inspected; spacing fixes applied",
   "fonts": [
     "Google Sans",
     "Montserrat",
     "Raleway"
   ],
+  "numbers_source": "reports/evidence/v2-evidence.json",
   "provider_calls": 0,
-  "ollama_access": false,
-  "portable_archive": "source, PDF, script, fonts, licenses and used images included; independent rebuild not executed"
+  "ollama_accessed": false,
+  "talk": "13 slides, about 40-45 s each for an 8-10 minute talk (estimate, not timed)",
+  "portable_archive": "source, PDF, script, fonts, licenses and used images included; offline rebuild verified by extraction"
 }
