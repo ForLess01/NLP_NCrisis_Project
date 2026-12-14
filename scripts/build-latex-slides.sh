@@ -9,4 +9,4 @@ for pass in 1 2; do
     || { tail -n 40 "$BUILD/build.log" >&2; exit 1; }
 done
 cp "$BUILD/NCrisis-Presentacion.pdf" "$ROOT/reports/NCrisis-Presentacion.pdf"
-printf 'Compiled reports/NCrisis-Presentacion.pdf\n'
+printf 'Compiled: reports/NCrisis-Presentacion.pdf\n'
