@@ -1,4 +1,4 @@
-from ncrisis.evaluation import indeci_extraction, indeci_gold
+from ncrisis.evaluation import indeci_extraction, indeci_gold, indeci_link_pairs, indeci_linking
 
 
 def report(title, description, context='', province='CANGALLO', district='TOTOS', department='AYACUCHO'):
@@ -43,3 +43,47 @@ def test_extra_types_on_a_correct_report_are_counted():
     item = report('INUNDACIÓN EN EL DISTRITO DE PIURA - PIURA', 'texto')
     fake = lambda text: [{'event_type': 'storm', 'locations': []}, {'event_type': 'flood', 'locations': []}]
     assert indeci_extraction([item], fake)['event_type']['correct_with_other_types'] == 1
+
+
+def chain_report(number, previous, title, description, event_time):
+    return {'number': number, 'previous': previous, 'title': title, 'description': description, 'context': '',
+            'event_time': event_time, 'location': {'department': None, 'province': None, 'district': None}}
+
+
+CHAIN = [
+    chain_report('100', [], 'INCENDIO FORESTAL EN EL DISTRITO DE TOTOS - AYACUCHO',
+                 'Se registró un incendio forestal en el distrito de Totos, provincia de Cangallo.', '2026-12-12T11:00:00-05:00'),
+    chain_report('101', [], 'LLUVIAS INTENSAS EN EL DISTRITO DE MANCOS - ÁNCASH',
+                 'Se registraron lluvias intensas en el distrito de Mancos, provincia de Yungay.', '2026-11-24T16:00:00-05:00'),
+    chain_report('102', ['100'], 'INCENDIO FORESTAL EN EL DISTRITO DE TOTOS - AYACUCHO',
+                 'Se registró un incendio forestal en el distrito de Totos, provincia de Cangallo.', '2026-12-12T11:00:00-05:00'),
+    chain_report('103', [], 'INCENDIO URBANO EN EL DISTRITO DE ATE - LIMA',
+                 'Se registró un incendio urbano en el distrito de Ate, provincia de Lima.', '2026-12-13T09:00:00-05:00'),
+    chain_report('104', ['102'], 'INCENDIO FORESTAL EN EL DISTRITO DE TOTOS - AYACUCHO',
+                 'Se registró un incendio forestal en el distrito de Totos, provincia de Cangallo.', '2026-12-12T11:00:00-05:00'),
+]
+
+
+def test_citations_label_pairs_transitively_and_only_earlier_reports_are_candidates():
+    pairs = indeci_link_pairs(CHAIN, source_time=True)
+    by_pair = {(p['query'], p['candidate']): p for p in pairs}
+    assert all(int(p['candidate']) < int(p['query']) for p in pairs) and len(pairs) == 10
+    # 104 cites 102, which cites 100: both earlier reports are the same incident.
+    assert by_pair[('104', '102')]['truth'] and by_pair[('104', '100')]['truth'] and by_pair[('102', '100')]['truth']
+    assert not by_pair[('104', '103')]['truth'] and not by_pair[('103', '100')]['truth']
+    # Different hazard types never reach review.
+    assert by_pair[('102', '101')]['score'] == 0.0 and not by_pair[('102', '101')]['eligible']
+
+
+def test_linking_report_ranks_the_cited_incident_first():
+    result = indeci_linking(CHAIN, source_time=True)
+    assert result['ranking'] == {'queries': 2, 'hits_at_1': 1.0, 'mrr': 1.0}
+    assert result['pairs'] == 10 and result['positives'] == 3
+    assert result['at_policy_threshold']['threshold'] == 0.86
+
+
+def test_reports_citing_the_same_absent_report_are_one_incident():
+    # 17251 and 17252 both cite 17170, which is outside the evaluated set.
+    left = chain_report('200', ['150'], 'LLUVIAS INTENSAS EN EL DISTRITO DE CHONGOYAPE - LAMBAYEQUE', 'Se registraron lluvias intensas.', None)
+    right = chain_report('201', ['150'], 'LLUVIAS INTENSAS EN EL DISTRITO DE CHONGOYAPE - LAMBAYEQUE', 'Se registraron lluvias intensas.', None)
+    assert [p['truth'] for p in indeci_link_pairs([left, right])] == [True]

@@ -88,9 +88,12 @@ uv run python scripts/link-calibration.py
 
 Extraction on real Spanish text is measured on COEN-INDECI reports from Peru. Labels come from each report itself: the hazard type from its title through a fixed table (`INDECI_HAZARDS`), and department, province and district from its tables; predictions use only the description and context. Patterns were written looking only at the newer half (reports 17321–17589); the older half (13001–17320, 120 reports) is held out. On it, the event type was found in 116 of 116 reports in the six-type taxonomy (47 before; 23 of them also carry a second type, usually the rain that caused a landslide or flood), the district in 91.6% (0% before) and the province in 93.8% (0% before). The department reached 23.5% because narratives rarely name it. These are distant labels and recall only: extra places such as sector names are not penalized. Parsed reports are cached under `runtime/datasets/indeci/`.
 
+Linking is measured on the same reports. The COEN numbers each emergency's reports ("Reporte N.º k") and every later report cites the earlier one, so reports connected by those citations are one incident. Each report is paired with every earlier report of its half and scored by the production linker with the source occurrence time. On the held-out half (7,140 pairs, 42 positive, 23 queries) the cited incident ranks first for 22 of 23 reports (Hits@1 0.957). At the 0.86 policy threshold, 31 pairs are strong recommendations and 5 contradict the citations; 4 of those link the Sapillica landslide reports to its first report while one of them cites an unrelated Chongoyape report, a copy error in the source, and 1 joins two districts of Pasco that share the province and the hour. The development half has only 18 positive pairs, too few to certify any threshold at a 5% error bound, so 0.86 remains uncalibrated policy for these reports.
+
 ```sh
 uv run python scripts/indeci-evaluation.py fetch --count 240
 uv run python scripts/indeci-evaluation.py evaluate --label after
+uv run python scripts/indeci-evaluation.py link
 ```
 
 ## Baseline-only workspace

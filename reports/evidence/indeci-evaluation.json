@@ -127,5 +127,93 @@
       }
     },
     "before_extractor": "src/ncrisis/nlp.py at dcb1365 (before the Spanish administrative patterns)"
+  },
+  "linking": {
+    "labels": "same incident when connected by the reports' own citations of earlier reports (transitively)",
+    "pairs": "each report with every earlier report of the same half",
+    "text": {
+      "test": {
+        "pairs": 7140,
+        "positives": 42,
+        "ranking": {
+          "queries": 23,
+          "hits_at_1": 0.957,
+          "mrr": 0.957
+        },
+        "at_policy_threshold": {
+          "threshold": 0.86,
+          "pairs": 7140,
+          "positives": 42,
+          "recommended": 0,
+          "wrong": 0,
+          "true_recommended": 0,
+          "recall": 0.0,
+          "upper_bound": 1.0
+        }
+      },
+      "development": {
+        "pairs": 7140,
+        "positives": 18,
+        "ranking": {
+          "queries": 14,
+          "hits_at_1": 1.0,
+          "mrr": 1.0
+        },
+        "at_policy_threshold": {
+          "threshold": 0.86,
+          "pairs": 7140,
+          "positives": 18,
+          "recommended": 0,
+          "wrong": 0,
+          "true_recommended": 0,
+          "recall": 0.0,
+          "upper_bound": 1.0
+        }
+      },
+      "chosen_on_development": null,
+      "test_at_chosen": null
+    },
+    "text_and_source_time": {
+      "test": {
+        "pairs": 7140,
+        "positives": 42,
+        "ranking": {
+          "queries": 23,
+          "hits_at_1": 0.957,
+          "mrr": 0.957
+        },
+        "at_policy_threshold": {
+          "threshold": 0.86,
+          "pairs": 7140,
+          "positives": 42,
+          "recommended": 31,
+          "wrong": 5,
+          "true_recommended": 26,
+          "recall": 0.6190476190476191,
+          "upper_bound": 0.30964351535764634
+        }
+      },
+      "development": {
+        "pairs": 7140,
+        "positives": 18,
+        "ranking": {
+          "queries": 14,
+          "hits_at_1": 1.0,
+          "mrr": 1.0
+        },
+        "at_policy_threshold": {
+          "threshold": 0.86,
+          "pairs": 7140,
+          "positives": 18,
+          "recommended": 16,
+          "wrong": 1,
+          "true_recommended": 15,
+          "recall": 0.8333333333333334,
+          "upper_bound": 0.2639573972885685
+        }
+      },
+      "chosen_on_development": null,
+      "test_at_chosen": null
+    }
   }
 }

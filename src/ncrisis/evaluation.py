@@ -312,3 +312,71 @@ def indeci_extraction(reports, extract_fn=extract):
         result[level] = {'labeled': counter['labeled'], 'found': counter['found'],
                          'recall': round(counter['found'] / counter['labeled'], 3) if counter['labeled'] else None}
     return result
+
+
+def _indeci_text(report):
+    """The document text production stores for a COEN-INDECI report."""
+    return '\n\n'.join(part for part in (report['title'], report['description'], report.get('context')) if part)
+
+
+def _incidents(reports):
+    """Report number -> incident root, joining reports through the COEN's own citations (transitively).
+
+    A cited report outside the evaluated set still joins the reports that cite it.
+    """
+    parent = {number: number for r in reports for number in (r['number'], *r.get('previous', []))}
+
+    def root(number):
+        while parent[number] != number:
+            parent[number] = parent[parent[number]]
+            number = parent[number]
+        return number
+    for report in reports:
+        for cited in report.get('previous', []):
+            parent[root(report['number'])] = root(cited)
+    return {number: root(number) for number in parent}
+
+
+def indeci_link_pairs(reports, source_time=True):
+    """Each report paired with every earlier report, as production would see them arrive: label from the
+    citations, score from the production linker (best mention pair), eligibility apart from the score."""
+    incident = _incidents(reports)
+    mentions = {}
+    for report in reports:
+        found = extract(_indeci_text(report))
+        for mention in found:
+            mention['event_time'] = report.get('event_time') if source_time else None
+        mentions[report['number']] = found
+    ordered = sorted(reports, key=lambda r: int(r['number']))
+    pairs = []
+    for i, query in enumerate(ordered):
+        for candidate in ordered[:i]:
+            best = None
+            for a in mentions[query['number']]:
+                for b in mentions[candidate['number']]:
+                    scored = score_candidate(a, b, threshold=0.0)
+                    if scored['decision'] != 'different' and (best is None or scored['score'] > best['score']):
+                        best = scored
+            pairs.append({'query': query['number'], 'candidate': candidate['number'],
+                          'truth': incident[query['number']] == incident[candidate['number']],
+                          'score': best['score'] if best else 0.0,
+                          'eligible': bool(best) and best['decision'] == 'same_candidate'})
+    return pairs
+
+
+def indeci_linking(reports, source_time=True, pairs=None):
+    """Ranking of each report's earlier reports, and the strong-recommendation policy threshold on the same pairs."""
+    pairs = indeci_link_pairs(reports, source_time) if pairs is None else pairs
+    by_query = collections.defaultdict(list)
+    for pair in pairs:
+        by_query[pair['query']].append(pair)
+    ranks = []
+    for candidates in by_query.values():
+        true_scores = [p['score'] for p in candidates if p['truth']]
+        if true_scores:
+            # Ties count against the true incident.
+            ranks.append(1 + sum(p['score'] >= max(true_scores) for p in candidates if not p['truth']))
+    return {'pairs': len(pairs), 'positives': sum(p['truth'] for p in pairs),
+            'ranking': {'queries': len(ranks), 'hits_at_1': round(sum(r == 1 for r in ranks) / len(ranks), 3) if ranks else None,
+                        'mrr': round(sum(1 / r for r in ranks) / len(ranks), 3) if ranks else None},
+            'at_policy_threshold': link_threshold_report(pairs, STRONG_LINK_THRESHOLD)}
