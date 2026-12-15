@@ -1,7 +1,7 @@
 {
   "scope": "NCrisis 2.0 report: content, bundled typography, compilation and visual layout; not application certification",
-  "pages": 13,
-  "compile": "two XeLaTeX passes (scripts/build-latex-report.sh)",
+  "pages": 15,
+  "compile": "Two offline XeLaTeX passes with shell escape disabled",
   "primary_fonts": [
     "Google Sans",
     "Montserrat",
@@ -20,8 +20,9 @@
     "v2-document-detail-desktop.png"
   ],
   "architecture_figure": "TikZ, no image file",
-  "visual_inspection": "every page rendered to PNG and inspected; T8 fixes: page 1 filled (module table may break across pages), section 5.1 table kept on one page; calibration update (sections 9.2 and 9.3): pages 9-11 rendered and inspected",
+  "visual_inspection": "All 15 pages rendered and inspected; checked Peru evaluation tables on page 6 and verification on page 12. No overfull boxes, missing characters or undefined references in the final log.",
   "numbers_source": [
+    "reports/evidence/indeci-evaluation.json",
     "reports/evidence/v2-evidence.json",
     "reports/evidence/linking-evaluation.json",
     "reports/evidence/link-calibration.json",
@@ -30,5 +31,5 @@
   ],
   "provider_calls": "0 while compiling; the calibration evidence it cites came from 5,045 recorded Jev calls",
   "ollama_accessed": false,
-  "pdf_sha256": "d6e9d421a7e73554ac11f90069daa4d0cebbd29afb96013af5a7d2ae7957783d"
+  "pdf_sha256": "8b95a52af9f227a603ca6c75923f7181ca4570202496d8b7948599b4a92929b0"
 }

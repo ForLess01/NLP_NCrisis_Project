@@ -9,11 +9,12 @@
 \usepackage[a4paper,margin=2.15cm,headheight=15pt]{geometry}
 \usepackage{xcolor,graphicx,booktabs,tabularx,array,amsmath,enumitem,fancyhdr,float,hyperref,tikz}
 \usetikzlibrary{positioning,arrows.meta,fit}
-\definecolor{Ink}{HTML}{18323D}
-\definecolor{Accent}{HTML}{176653}
-\definecolor{Muted}{HTML}{53636B}
+\definecolor{Ink}{HTML}{162D32}
+\definecolor{Accent}{HTML}{006E5B}
+\definecolor{Muted}{HTML}{52676C}
+\definecolor{Highlight}{HTML}{E0F4EF}
 \titleformat{\section}{\sffamily\bfseries\large\color{Ink}}{\thesection.}{.65em}{}
-\titleformat{\subsection}{\subheadingfont\bfseries\normalsize\color{Ink}}{\thesubsection}{.65em}{}
+\titleformat{\subsection}{\subheadingfont\bfseries\normalsize\color{Accent}}{\thesubsection}{.65em}{}
 \titlespacing*{\section}{0pt}{17pt}{8pt}
 \titlespacing*{\subsection}{0pt}{12pt}{5pt}
 \hypersetup{colorlinks=true,urlcolor=Accent,linkcolor=Ink,pdftitle={NCrisis 2.0: informe final de proyecto},pdfauthor={Rendo Alfonte Tarqui}}
@@ -23,6 +24,7 @@
 \fancyhead[R]{\small Procesamiento de Lenguaje Natural}
 \fancyfoot[C]{\small\thepage}
 \setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\intextsep}{8pt}
 \clubpenalty=10000\widowpenalty=10000
 \setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=3pt}
 \renewcommand{\arraystretch}{1.2}
@@ -39,7 +41,7 @@
 \vspace{1.4cm}
 {\sffamily\fontsize{34}{40}\selectfont\bfseries NCrisis 2.0\par}
 \vspace{.5cm}
-{\subheadingfont\LARGE De reportes reales de emergencia a evidencia citada y revisable\par}
+{\subheadingfont\LARGE\raggedright Extracción de información y vinculación\\de reportes de emergencia en el Perú\par}
 \vspace{.6cm}
 {\large Informe final del proyecto\par}
 \vspace{1.7cm}
@@ -47,38 +49,37 @@
 \textbf{Asignatura} & Procesamiento de Lenguaje Natural\\[8pt]
 \textbf{Docente} & Ing. Ubaldo Allca Mamani\\[8pt]
 \textbf{Estudiante} & Rendo Alfonte Tarqui\\[8pt]
-\textbf{Ámbito} & Reportes internacionales de emergencia en inglés y español\\[8pt]
+\textbf{Ámbito} & Reportes del COEN-INDECI en español y fuentes internacionales de contraste\\[8pt]
 \textbf{Fecha} & Diciembre de 2026\\[8pt]
-\textbf{Repositorio remoto} & \url{https://github.com/ForLess01/NLP_NCrisis_Project}\\
+\textbf{Repositorio} & \url{https://github.com/ForLess01/NLP_NCrisis_Project}\\
 \end{tabularx}
 \vfill
-\textcolor{Muted}{Aplicación web local con fuentes públicas en vivo, evidencia trazable, vinculación consciente de la fuente, revisión humana y un asistente que responde con citas.}
+\textcolor{Muted}{Estudio de 240 reportes complementarios del COEN-INDECI. La aplicación conserva las citas originales y somete los vínculos propuestos a revisión humana.}
 \end{titlepage}
 
 \section{Resumen}
-\textbf{NCrisis 2.0 convierte reportes reales de emergencia en observaciones citadas y revisables, sin inventar datos.} La aplicación obtiene reportes públicos a demanda (USGS y GDACS) o recibe los del usuario (texto pegado, CSV o JSONL), extrae evidencia en inglés y español con posiciones exactas sobre el texto original, propone vínculos entre observaciones con abstención explícita y deja la decisión final a una persona. Un asistente responde preguntas con hasta seis frases citadas.
+\textbf{¿Qué ocurrió, dónde y qué reporte anterior describe la misma emergencia?} NCrisis 2.0 aborda estas preguntas con los reportes complementarios que publica el Centro de Operaciones de Emergencia Nacional (COEN) del Instituto Nacional de Defensa Civil (INDECI) del Perú. El estudio utiliza 240 reportes en español: los 120 más recientes para desarrollar las reglas y los 120 anteriores para probarlas. Las referencias proceden de los propios documentos, no de anotadores independientes.
 
-\textbf{Resultado medido más relevante.} Con datos reales en vivo, 104 sismos de USGS generaron inicialmente 5\,350 pares inciertos para revisión humana, un volumen inutilizable. Tres reglas basadas en metadatos de la fuente, aplicadas en SQL, descartan pares que son eventos distintos. Con USGS y GDACS en conjunto, la cola quedó en 30 pares, y todos son la misma ocurrencia sísmica registrada en ambas fuentes. Las reglas nunca fusionan: solo descartan.
+\textbf{Extracción.} Sin leer el título, el sistema encontró el tipo de evento esperado en 116 de 116 reportes de prueba dentro de su taxonomía. En 23 también detectó otro tipo: el resultado mide cobertura, no precisión. Recuperó el nombre del distrito en el 91,6\,\% de los casos con etiqueta y el de la provincia en el 93,8\,\%, pero el del departamento solo en el 23,5\,\%.
 
-\textbf{Vinculación medida sin anotación manual.} Las coordenadas y horas de origen de la fuente etiquetan qué pares USGS/GDACS son el mismo sismo (24 de 2\,544 pares), y el puntaje basado en el texto se mide contra esas etiquetas. La medición expuso dos defectos: ningún registro de USGS tenía lugar extraído y la hora se comparaba como texto, de modo que el mismo instante contaba como conflicto. Tras corregirlos, el registro correcto de la otra fuente queda primero en \textbf{23 de 24 sismos} (Hits@1 0,958; antes 0,333).
+\textbf{Vinculación.} Al incluir el título, un antecedente del mismo incidente ocupó el primer lugar en \textbf{22 de 23 consultas} según las citas del COEN. La tarea de recomendar pares es distinta: con la hora de ocurrencia y un umbral de 0,86, \textbf{5 de 31 recomendaciones fuertes} discreparon de esas citas. No se pudo certificar un umbral para el Perú. Ninguna recomendación fusiona reportes automáticamente.
 
-\textbf{Umbrales calibrados en datos aparte.} El umbral de recomendación fuerte entre USGS y GDACS se eligió con el historial público de julio a septiembre de 2026 y se verificó con octubre y noviembre: con \textbf{0,46}, 7 de 878 recomendaciones de prueba fueron erróneas (cota superior del 95\,\%: 1,5\,\%), cuando el valor anterior de 0,86 no recomendaba ningún par. Jev se midió con 2\,645 tweets etiquetados por personas: su umbral de rechazo de 0,1 descartaba como irrelevantes 114 de 646 tweets relevantes, por lo que ahora nunca rechaza; su umbral de aceptación de 0,61 acertó 78 de 79 en prueba, pero la cota (5,9\,\%) no alcanza el objetivo del 5\,\% y se informa como no certificado.
-
-\textbf{Verificación y límite.} La suite de backend pasó con \textbf{179 pruebas} (15/12/2026) y el registro del proyecto reporta \textbf{14 recorridos de navegador} aprobados. Las etiquetas de vinculación provienen de metadatos de la fuente, no de anotación humana. No se informa exactitud ni F1 de extracción sobre datos reales: para eso hace falta un corpus anotado que el sistema no incluye.
+\textbf{Contraste internacional.} En un estudio separado de sismos de USGS y GDACS, el umbral de 0,46 produjo 7 recomendaciones erróneas de 878 en prueba. Este resultado solo se aplica a ese par de fuentes con hora de origen. La evaluación de Jev con mensajes de redes sociales mide relevancia, no extracción ni vinculación de reportes peruanos.
 
 \section{Problema, objetivos y alcance}
-Durante una emergencia, distintas fuentes repiten información, describen hechos relacionados o publican balances que cambian. La similitud textual no basta para afirmar que dos mensajes describen la misma ocurrencia.
+Cuando el COEN actualiza un balance de daños, sumar las cifras del primer reporte y su actualización puede duplicar el impacto. A la inversa, dos distritos de una misma provincia pueden sufrir emergencias distintas a la misma hora. La similitud textual no basta para decidir si se trata de la misma ocurrencia.
 
-\textbf{Objetivo general.} Construir un sistema de PLN que preserve el reporte original, extraiga información observable con evidencia, proponga vínculos con incertidumbre explícita y entregue evidencia citada a una persona que decide.
+\textbf{Objetivo general.} Extraer información verificable de reportes de emergencia en español del Perú y ayudar a identificar antecedentes sin sustituir el juicio de quien revisa los documentos.
 
-\textbf{Objetivos específicos.} (1) Incorporar reportes reales por dos vías: fuentes públicas y archivos propios. (2) Extraer tipo de evento, lugares, cantidades, necesidades y expresiones temporales con offsets. (3) Vincular observaciones sin fusionar automáticamente. (4) Conservar cifras discrepantes sin sumarlas. (5) Responder preguntas citando las frases de origen. (6) Medir lo medible y declarar lo que no se midió.
+\textbf{Objetivos específicos.} Incorporar fuentes públicas y reportes propios; localizar el tipo de evento, lugares, cantidades, necesidades y expresiones temporales en el texto; conservar cifras discrepantes sin sumarlas; y responder preguntas con citas. La evaluación contrasta las menciones y los vínculos propuestos con referencias documentales del COEN.
 
 \textbf{Alcance.} Aplicación local de un solo usuario. No despacha recursos, no verifica desinformación, no geocodifica y no infiere causalidad. El lenguaje soportado es inglés y español; un idioma declarado distinto se conserva como estado explícito, no como resultado vacío exitoso.
 
+\newpage
 \section{Arquitectura}
 El sistema es un flujo único desde la fuente hasta la decisión humana; el asistente consulta las menciones ya analizadas.
 
-\begin{longtable}{@{}p{3.2cm}P{12.3cm}@{}}\toprule
+\begin{longtable}{@{}P{3.2cm}P{12.3cm}@{}}\toprule
 \textbf{Módulo} & \textbf{Responsabilidad}\\\midrule\endfirsthead
 \toprule\textbf{Módulo} & \textbf{Responsabilidad}\\\midrule\endhead
 \texttt{sources.py} & Conectores a demanda con hosts fijos, tamaño y tiempo acotados, sin proxy ni redirecciones.\\
@@ -86,20 +87,20 @@ El sistema es un flujo único desde la fuente hasta la decisión humana; el asis
 \texttt{nlp.py} & Extracción léxica bilingüe, puntaje de candidatos y reglas de descarte por fuente.\\
 \texttt{store.py} & SQLite en modo WAL, procedencia, relaciones y revisiones con control de versión.\\
 \texttt{assistant.py}, \texttt{neural.py} & Recuperación citada, MiniLM multilingüe opcional y borrador Qwen opcional.\\
-\texttt{evaluation.py} & Métricas sobre anotaciones aportadas por el usuario; no existen datos anotados incluidos.\\\bottomrule
+\texttt{evaluation.py} & Evaluación con referencias del COEN-INDECI, metadatos sísmicos o anotaciones aportadas por el usuario.\\\bottomrule
 \end{longtable}
 
 \begin{figure}[H]\centering
-\resizebox{.82\linewidth}{!}{\begin{tikzpicture}[font=\sffamily\footnotesize,
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[font=\sffamily\footnotesize,
 box/.style={draw=Accent,rounded corners=3pt,fill=white,thick,align=center,minimum height=11mm,text width=2.9cm,inner sep=3pt},
 arr/.style={-{Stealth[length=2.2mm]},thick,color=Muted}]
-\node[box] (src) at (0,1.0) {\textbf{Fuentes}\\USGS · GDACS\\ReliefWeb (appname)};
-\node[box] (own) at (0,-1.0) {\textbf{Reportes propios}\\texto · CSV · JSONL};
-\node[box] (db) at (3.9,0) {\textbf{Registro SQLite}\\documentos, versiones, metadatos};
-\node[box] (nlp) at (7.8,0) {\textbf{Extracción léxica}\\menciones, afirmaciones, offsets};
-\node[box] (link) at (11.7,0) {\textbf{Vinculación}\\reglas de fuente, puntaje, abstención};
+\node[box,fill=Highlight] (src) at (0,1.0) {\textbf{COEN-INDECI}\\USGS · GDACS\\ReliefWeb};
+\node[box] (own) at (0,-1.0) {\textbf{Reportes propios}\\texto, CSV, JSONL};
+\node[box] (db) at (3.9,0) {\textbf{Registro SQLite}\\documentos\\y versiones};
+\node[box] (nlp) at (7.8,0) {\textbf{Extracción léxica}\\menciones\\y posiciones};
+\node[box] (link) at (11.7,0) {\textbf{Vinculación}\\puntaje\\y abstención};
 \node[box] (ask) at (7.8,-2.5) {\textbf{Asistente}\\hasta 500 menciones, hasta 6 citas};
-\node[box] (rev) at (11.7,-2.5) {\textbf{Revisión humana}\\decisión versionada};
+\node[box,fill=Highlight] (rev) at (11.7,-2.5) {\textbf{Revisión humana}\\decisión\\y justificación};
 \draw[arr] (src.east) -- ++(.45,0) |- (db.west);
 \draw[arr] (own.east) -- ++(.45,0) |- (db.west);
 \draw[arr] (db) -- (nlp);
@@ -110,52 +111,101 @@ arr/.style={-{Stealth[length=2.2mm]},thick,color=Muted}]
 \caption{Flujo de datos. Las flechas indican datos, no servicios distribuidos. Todo el sistema se sirve desde un único origen local: FastAPI, SQLite y una interfaz web estática.}
 \end{figure}
 
-\section{Datos: dos vías reales y ninguna simulada}
-\textbf{Respuesta corta.} Toda la información que muestra la aplicación proviene de una fuente pública consultada por el usuario o de reportes que él mismo aporta. No se distribuye ningún dato de demostración y la base inicia vacía. Los datos sintéticos existen únicamente como fixtures de prueba y la aplicación nunca los carga.
+\textbf{Del PDF a la evidencia.} El conector \texttt{indeci} consulta la API pública de medios de WordPress del portal del INDECI y lee los PDF del mismo sitio con \texttt{pypdf}. Separa el relato de los campos administrativos antes de almacenar el documento. Así, una persona puede contrastar un nombre detectado en la descripción con la ubicación que declara el COEN, sin confundir ambas fuentes de información.
+
+\newpage
+\section{Datos: fuentes públicas y reportes propios}
+La base comienza vacía. La aplicación consulta hasta 30 reportes peruanos por solicitud. El estudio de la sección 6 utilizó una muestra más amplia de 240 reportes.
 
 \begin{tabularx}{\linewidth}{@{}P{3cm}Y P{3.4cm}@{}}\toprule
 \textbf{Vía} & \textbf{Contenido} & \textbf{Estado}\\\midrule
+COEN-INDECI & Hasta 30 reportes complementarios recientes en español, sin clave. & Activa\\
 USGS & Sismos de magnitud 4,5 o mayor de los últimos 7 días (GeoJSON), sin clave. & Activa\\
 GDACS & Alertas actuales de sismo, ciclón, inundación, volcán, sequía e incendio forestal, sin clave. & Activa\\
 ReliefWeb & Últimos 25 reportes en texto completo. Desde el 1 de noviembre de 2025 exige un \emph{appname} aprobado. & Compatible, no activa: falta appname\\
 Reportes propios & Texto pegado o archivo CSV/JSONL (hasta 32 MiB y 100\,000 filas). & Activa\\\bottomrule
 \end{tabularx}
 
-\textbf{Metadatos de fuente frente a extracción.} El texto se toma literal de los campos de la fuente (título de USGS con su tipo de evento; descripción de GDACS sin HTML). Las coordenadas, la hora y el país que informa la fuente se guardan como \emph{metadatos de fuente}, no como resultado de PLN, y cada registro conserva su URL original. Cada descarga se limita a hosts HTTPS fijos, 8 MiB y 20 segundos. Si falla, no se importa nada y se registra el error; no existe respaldo de datos. Repetir la descarga es idempotente y una actualización de la fuente genera una nueva versión.
+\textbf{Texto y procedencia.} Del PDF se conservan el título, la descripción de los hechos y la información contextual en español. Se excluyen tablas, nombres del personal y elementos de página. El número, la secuencia («Reporte N.º k»), las citas, la hora de ocurrencia y la ubicación administrativa son metadatos de la fuente, no predicciones. Lo mismo ocurre con el país y las coordenadas cuando se suministran.
 
-\textbf{Descargas observadas.} En la ejecución documentada en este informe (14 de diciembre de 2026, base nueva) USGS devolvió 104 registros y GDACS 100, todos nuevos y ninguno rechazado. Tras el análisis la base contenía 206 documentos: 104 de USGS, 100 de GDACS y 2 reportes escritos por el autor para la demostración (sección~\ref{sec:interfaz}). Esos dos reportes son ficticios y se identifican con el espacio de nombres \texttt{walkthrough}.
+\textbf{Control de descarga.} Cada solicitud HTTPS admite hasta 8 MiB y 20 segundos. Si falla el listado, no se importa nada; un PDF ilegible se cuenta como rechazado, sin repararlo. Cada registro conserva su URL. Repetir la descarga no duplica documentos; las actualizaciones generan versiones.
 
-\figura[.36]{v2-sources-desktop.png}{.95}{Vista \emph{Sources} tras descargar USGS y GDACS. ReliefWeb aparece deshabilitada y explica por qué: necesita un appname aprobado configurado en el servidor.}
+\textbf{Capturas del 14 de diciembre de 2026.} Las figuras de la interfaz corresponden a una demostración anterior a la incorporación del COEN-INDECI. Se importaron 104 registros de USGS y 100 de GDACS, sin rechazos, más 2 reportes ficticios escritos por el autor (\texttt{walkthrough}). Estos 206 documentos no forman parte de la evaluación peruana.
 
+\figura[.25]{v2-sources-desktop.png}{.95}{Vista \emph{Sources} tras descargar USGS y GDACS. ReliefWeb aparece deshabilitada porque necesita un appname aprobado.}
+
+\newpage
 \section{Núcleo de PLN}
 \subsection{Extracción con evidencia}
-El extractor es un \textbf{léxico bilingüe con patrones explícitos}, no un modelo general de NER. Reconoce seis tipos de evento (inundación, incendio, sismo, tormenta, deslizamiento, sequía), lugares tras marcadores como \emph{in}, \emph{near}, \emph{en} o \emph{cerca de} y en frases de distancia y dirección como \emph{36 km WNW of Ollagüe, Chile} (el lugar y cada región separada por coma son evidencias distintas), cantidades con unidad, necesidades y expresiones temporales literales. Cada resultado conserva su disparador, su fragmento y los offsets de inicio y fin; los intervalos son semiabiertos.
+El \textbf{léxico bilingüe} reconoce inundación, incendio, sismo, tormenta, deslizamiento y sequía. Extrae lugares tras \emph{in}, \emph{near}, \emph{en}, \emph{cerca de} o expresiones de distancia y dirección, además de cantidades, necesidades y tiempos literales. Cada mención conserva el disparador, el fragmento y sus posiciones en un intervalo semiabierto.
 
-La división en oraciones respeta los decimales: el punto entre dos dígitos no termina una oración, de modo que ``M 4.5'' permanece íntegro. Las cantidades conservan su unidad; no se convierte un número de familias en personas ni una expresión relativa en una fecha absoluta.
+\textbf{Adaptación al español del Perú.} Los patrones reconocen nombres tras términos administrativos, como en \emph{distrito de Totos}, \emph{distrito y provincia de Piura} o \emph{los sectores de Coapata y Barrerías}. El léxico agrupa los huaicos con los deslizamientos y las lluvias intensas con las tormentas. Una descripción puede activar más de un tipo.
 
+La segmentación respeta decimales como «M 4.5». Se conservan las unidades y las fechas relativas sin convertir familias en personas ni inferir fechas absolutas.
+
+{\small
 \begin{tabularx}{\linewidth}{@{}Y P{2.6cm} P{4.2cm}@{}}\toprule
 \textbf{Texto de entrada} & \textbf{Evento y intervalo} & \textbf{Campos extraídos}\\\midrule
 \emph{Flood in Lima damaged 12 homes.} (ejemplo escrito) & flood, $[0,31)$ & Lugar \texttt{Lima} $[9,13)$; cantidad \texttt{12 homes} $[22,30)$\\
 \emph{Green M 4.5 Earthquake in Chile at: 13 Dec 2026 00:32:25.} (GDACS real) & earthquake, $[0,57)$ & Lugar \texttt{Chile} $[26,31)$; sin expresión temporal reconocida\\
 \emph{M 4.5 - 36 km WNW of Ollagüe, Chile (earthquake)} (USGS real) & earthquake, $[0,48)$ & Lugares \texttt{Ollagüe} $[21,28)$ y \texttt{Chile} $[30,35)$\\\bottomrule
-\end{tabularx}
+\end{tabularx}\par}
 
-En una versión anterior el patrón exigía \emph{in/near/en} y no extraía ningún lugar de los títulos de USGS; la evaluación de la sección~\ref{sec:evaluacion} lo detectó (0 de 106 registros con lugar) y la corrección elevó la cobertura a 108 de 130 documentos de sismo. Los ejemplos reales son salidas observadas del extractor, no una medición de exactitud.
+El patrón anterior no recuperaba lugares de ningún título de USGS (0 de 106). Al reconocer las frases de distancia se alcanzaron 108 de 130 documentos con lugar entre ambas fuentes (sección~\ref{sec:evaluacion}).
 
 \subsection{Vinculación con abstención}
 Para dos menciones del mismo tipo el sistema calcula
 \[
 S(A,B)=0{,}20+0{,}30\,S_{texto}+0{,}30\,I_{lugar}+0{,}20\,I_{tiempo},
 \]
-donde $S_{texto}$ procede de \texttt{SequenceMatcher} e $I$ son indicadores de coincidencia observada. Los lugares se comparan sin mayúsculas ni acentos (\texttt{México} y \texttt{Mexico} coinciden) y las horas como instantes, con una tolerancia de 60 segundos. Lugares distintos no descartan el par: las fuentes nombran una misma zona con distinta granularidad (\texttt{Alaska} y \texttt{United States}), por lo que el par pasa a revisión sin el término de lugar. Solo un tipo de evento distinto descarta el par. Sin conflicto temporal ni ambigüedad, un puntaje de al menos 0,46 produce una recomendación fuerte cuando ambos documentos son de USGS y GDACS con hora de origen de la fuente (umbral calibrado, sección~\ref{sec:evaluacion}); para los demás pares el umbral es 0,86, una política de la aplicación sin calibrar. Los demás casos compatibles quedan como \emph{inciertos}, y todo par pasa por revisión humana. El puntaje es una regla de compatibilidad, no una probabilidad. La comparación se limita a los 100 candidatos recientes del mismo tipo.
+donde $S_{texto}$ procede de \texttt{SequenceMatcher} y los indicadores $I$ señalan coincidencias. Se ignoran mayúsculas y acentos en los lugares y se toleran 60 segundos de diferencia entre horas. Dos lugares distintos pueden describir la misma zona a diferente escala (Alaska y Estados Unidos); el par sigue en revisión sin la bonificación por lugar.
+
+El puntaje no es una probabilidad. Sin conflicto temporal ni ambigüedad, la recomendación es fuerte a partir de 0,86 en el COEN-INDECI y los reportes propios. Solo para USGS y GDACS con hora de origen se aplica 0,46 (sección~\ref{sec:evaluacion}). Los demás pares compatibles quedan como inciertos. La aplicación compara hasta 100 candidatos recientes del mismo tipo.
 
 \subsection{Consolidación y revisión humana}
-Las observaciones conservan su evidencia. Dos cifras distintas para el mismo evento, lugar, día y unidad (por ejemplo 12 y 15 viviendas) permanecen como afirmaciones discrepantes y \textbf{no se suman}. Una persona decide entre ``mismo incidente'', ``incidentes separados'' o ``rechazar la mención izquierda''; la decisión exige una justificación y una versión, y una decisión obsoleta se rechaza.
+Las cifras discrepantes del mismo evento, lugar, día y unidad (12 y 15 viviendas) \textbf{no se suman}. Una persona decide si vincula, separa o rechaza la mención izquierda. Debe justificar su decisión e indicar la versión vigente; se rechazan decisiones obsoletas.
 
-\section{Vinculación consciente de la fuente}
+\newpage
+\section{Evaluación de reportes del COEN-INDECI}
+\textbf{Supervisión distante.} Los propios documentos proporcionan las etiquetas. De 240 reportes ordenados por número, los 120 más recientes (17321--17589) sirvieron para desarrollar los patrones y los 120 anteriores (13001--17320) se reservaron para la prueba.
+
+\subsection{Extracción: ¿aparece el dato esperado entre las menciones?}
+El extractor recibió \textbf{solo la descripción y el contexto, sin el título}. La referencia de tipo proviene de una tabla fija de peligros del título (\texttt{INDECI\_HAZARDS}). El distrito y el departamento se leen del título; la provincia, de la tabla de ubicación o, en su defecto, de la de daños si identifica una sola provincia. Si falta la etiqueta, el reporte no entra en el denominador de ese campo.
+
+\begin{tabularx}{\linewidth}{@{}Y r r r@{}}\toprule
+\textbf{Campo en prueba} & \textbf{Antes} & \textbf{Con patrones en español} & \textbf{Cobertura}\\\midrule
+Tipo esperado & 47/116 & 116/116 & 100\,\%\\
+Distrito & 0/119 & 109/119 & 91,6\,\%\\
+Provincia & 0/113 & 106/113 & 93,8\,\%\\
+Departamento & 0/119 & 28/119 & \textbf{23,5\,\%}\\\bottomrule
+\end{tabularx}
+
+Cuatro reportes quedaron fuera de las seis categorías de evento. En 23 de los 116 evaluables apareció además otro tipo, por ejemplo lluvia e inundación. La medición no penaliza tipos ni lugares adicionales: mide recuperación de etiquetas por reporte, \textbf{no precisión ni F1}. La brecha del departamento refleja que la narración rara vez lo nombra, aunque figure en el título.
+
+\subsection{Vinculación: ordenar antecedentes y recomendar pares}
+Las citas de la sección «Fuentes» conectan reportes de un mismo incidente, incluso por cadenas de citas. Estas conexiones sirven como referencia, no como entrada al puntaje. Se comparó cada reporte con todos los de número menor de su mitad, tomando el mejor par de menciones compatibles. Aquí el texto \textbf{sí incluye el título}, además de la descripción y el contexto.
+
+De los 7\,140 pares de prueba, 42 estaban conectados. En las 23 consultas con algún antecedente conectado, Hits@1 mide cuántas veces uno de ellos aparece primero y MRR promedia el inverso de su primera posición. En cambio, el umbral de 0,86 se aplica a cada par elegible, no solo al primer resultado.
+
+\begin{tabularx}{\linewidth}{@{}Y r r r r@{}}\toprule
+\textbf{Entrada de prueba} & \textbf{Hits@1} & \textbf{MRR} & \textbf{Pares fuertes} & \textbf{Discrepancias}\\\midrule
+Texto & 0,957 & 0,957 & 0 & ---\\
+Texto y hora de ocurrencia & 0,957 & 0,957 & 31 & 5\\\bottomrule
+\end{tabularx}
+
+\textbf{Interpretación.} El primer puesto coincidió en 22 de 23 consultas con ambas entradas. La hora aportada por el COEN permitió recomendar 26 de los 42 pares positivos. Cuatro discrepancias corresponden a Sapillica: un reporte cita otro de Chongoyape, posiblemente por un error de copia. La quinta une dos distritos de Pasco que comparten provincia y hora. Para determinar el origen de cada discrepancia es necesario revisar los reportes.
+
+\textbf{Sin umbral certificado.} Con solo 18 pares positivos en desarrollo, ningún umbral cumplió la cota superior unilateral de Clopper-Pearson del 95\,\% para un error máximo del 5\,\%. No hubo umbral elegido que verificar en prueba. El valor 0,86 sigue siendo una regla de revisión, no una autorización para fusionar.
+
+{\small\color{Muted}Evidencia: \texttt{reports/evidence/indeci-evaluation.json}. La evaluación se reprodujo con los 240 reportes guardados, sin volver a consultar el portal del COEN.\par}
+
+\newpage
+\subsection{Contraste histórico: revisión de sismos de USGS y GDACS}
+\textbf{Por qué cambia la regla.} Dos reportes distintos del COEN pueden actualizar el balance de la misma emergencia. En cambio, dentro de un catálogo de sismos como USGS, los identificadores distinguen eventos. Aplicar la regla del catálogo al COEN descartaría precisamente los antecedentes buscados.
+
 \textbf{Problema observado.} Al descargar USGS por primera vez, 104 sismos produjeron 5\,350 pares inciertos en la cola de revisión. El texto de USGS es corto y formulaico, por lo que el puntaje textual no distingue sismos distintos; la cola se volvió inutilizable. Fue un defecto de usabilidad detectado al probar con datos reales.
 
-\textbf{Corrección.} Los metadatos de la fuente permiten demostrar que dos documentos \emph{no} son el mismo evento. Se añadieron tres reglas de descarte, evaluadas como prefiltro en SQL antes de generar candidatos:
+\textbf{Corrección.} Se añadieron tres reglas de descarte basadas en metadatos de fuente, evaluadas como prefiltro en SQL antes de generar candidatos:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item dos registros de USGS (o dos de GDACS) con identificadores distintos son eventos distintos;
 \item coordenadas de fuente separadas por más de 300 km indican eventos distintos;
@@ -169,10 +219,11 @@ Solo USGS, 104 sismos, sin reglas de fuente & 5\,350\\
 USGS y GDACS con las tres reglas (ejecución del 14/12/2026) & 30 (más 1 par de los reportes de demostración)\\\bottomrule
 \end{tabularx}
 
-Los 30 pares restantes se verificaron por espacio de nombres de ambos documentos: todos enlazan un registro de USGS con uno de GDACS y corresponden al mismo sismo publicado por las dos fuentes. Es decir, la cola resultante contiene candidatos genuinos. Como control de regresión, la salida de extracción sobre 40 textos de prueba fue idéntica antes y después del cambio.
+Los 30 pares enlazan un registro de USGS con uno de GDACS. Como control de regresión, la extracción sobre 40 textos de prueba fue idéntica antes y después del cambio.
 
-\figura[.3]{v2-review-pair-desktop.png}{.9}{Par real de la cola de revisión: a la izquierda, una alerta de GDACS; a la derecha, el registro de USGS del mismo sismo en Chile. El puntaje de 0,291 es bajo porque los textos son distintos; la identidad la sugieren el tipo, el lugar y los metadatos, y la decide una persona.}
+\figura[.3]{v2-review-pair-desktop.png}{.9}{Sismo en Chile: alerta de GDACS a la izquierda y registro de USGS a la derecha. El puntaje es bajo (0,291); una persona revisa el lugar y los metadatos antes de decidir.}
 
+\newpage
 \section{Asistente con citas}
 El asistente (módulo de preguntas de la Unidad II) recupera evidencia en lugar de generarla. El comportamiento descrito a continuación se verificó contra \texttt{assistant.py} y \texttt{neural.py}.
 \begin{itemize}
@@ -189,7 +240,7 @@ El asistente (módulo de preguntas de la Unidad II) recupera evidencia en lugar 
 Estas capturas son observaciones de una ejecución, no una evaluación de calidad de respuestas. La similitud no equivale a confianza y un borrador verificado automáticamente puede seguir siendo incorrecto, por lo que la interfaz mantiene la cita original a un clic.
 
 \section{Interfaz y seguridad local}\label{sec:interfaz}
-La interfaz guía a una persona nueva desde la base vacía hasta datos reales: una tarjeta de inicio ofrece ``Fetch live sources'' o ``Add your own reports''. Cada fuente muestra el resultado de su última descarga (obtenidos, nuevos, duplicados, rechazados) o el error. La vista \emph{Datasets} cuenta los registros desde la base de datos y las sugerencias del asistente salen de los datos almacenados. El mapa muestra hasta 250 registros recientes con coordenadas; no adivina coordenadas ausentes. El detalle de cada documento incluye el texto con la evidencia resaltada y un enlace ``Open original''.
+En las capturas del 14/12/2026, una tarjeta de inicio ofrece ``Fetch live sources'' o ``Add your own reports''. Cada fuente muestra el resultado de su última descarga (obtenidos, nuevos, duplicados, rechazados) o el error. La vista \emph{Datasets} cuenta los registros desde la base de datos y las sugerencias del asistente salen de los datos almacenados. El mapa muestra hasta 250 registros recientes con coordenadas; no adivina coordenadas ausentes. El detalle de cada documento incluye el texto con la evidencia resaltada y un enlace ``Open original''.
 
 \figura[.2]{v2-first-run-desktop-crop.png}{.88}{Primer uso con base vacía, capturado antes de cualquier descarga: la interfaz ofrece obtener fuentes en vivo o agregar reportes propios.}
 \figura[.2]{v2-datasets-desktop-crop.png}{.88}{Vista \emph{Datasets} con los conteos de la base tras la demostración: 104 de USGS, 100 de GDACS y 2 de \texttt{walkthrough}.}
@@ -204,17 +255,21 @@ La interfaz guía a una persona nueva desde la base vacía hasta datos reales: u
 
 \textbf{Seguridad local.} El servicio escucha solo en el bucle local; el \emph{Host} debe ser loopback, el \emph{Origin} de las mutaciones debe coincidir y cada mutación exige un token de sesión impredecible por proceso. La política CSP excluye scripts en línea y dependencias externas, y el texto de las fuentes entra en el DOM solo como texto. Este modelo protege un entorno de usuario único contra ataques de navegador entre orígenes; no es autenticación multiusuario ni protege frente a un proceso local hostil. Los reportes pueden contener datos personales: no se implementó anonimización y la aplicación no debe usarse para publicarlos.
 
-\section{Evaluación y verificación}\label{sec:evaluacion}
+\newpage
+\section{Evaluaciones internacionales y verificación del sistema}\label{sec:evaluacion}
+El 15 de diciembre de 2026 se repitieron las pruebas de backend y API. Las demás comprobaciones de la tabla corresponden a registros previos del 14 y 15 de diciembre.
+
+{\small
 \begin{tabularx}{\linewidth}{@{}P{3.9cm}P{3cm}Y@{}}\toprule
 \textbf{Comprobación} & \textbf{Resultado} & \textbf{Alcance y procedencia}\\\midrule
-Backend y API (\texttt{uv run pytest -q}) & 179 aprobadas & Ejecutada el 15/12/2026 sobre el código confirmado. Incluye fuentes con transporte simulado, enlaces, evaluación y calibración, asistente y seguridad. Un verificador independiente repitió la suite y diferenciales contra la versión anterior sin bloqueantes.\\
+Backend y API (\texttt{pytest -q}) & 208 aprobadas & Ejecución local con los cambios de la interfaz y el asistente presentes en el entorno de trabajo. Incluye pruebas del COEN-INDECI y del origen de las etiquetas. No mide la precisión del modelo.\\
 Navegador (Playwright) & 14 aprobados & Registrado en el diario de la tarea; no se volvió a ejecutar para este informe. Cubre primer uso, fuentes, carga, revisión, exportación y asistente.\\
-Descarga real USGS/GDACS & 104 y 100 registros & Observada por la aplicación en base nueva; ver sección de datos.\\
-Cola de revisión & 5\,350 $\to$ 30 pares & Medición sobre datos reales en vivo; ver sección anterior.\\
+Descarga real USGS/GDACS & 104 y 100 registros & Observada por la aplicación en base nueva; ver sección 6.3.\\
+Cola de revisión & 5\,350 $\to$ 30 pares & Comparación histórica de la sección 6.3.\\
 Regresión de extracción & Idéntica en 40 textos & Comparación antes/después de las reglas de fuente.\\
 Regresión de la corrección de lugares & Solo cambian lugares en 217 documentos & Extracción antes/después sobre la base real; la cola de revisión sigue en 30 pares.\\
 Regresión del umbral calibrado & Mismos 30 pares, puntajes y estados & Sobre la base real solo cambia el motivo de 20 pares USGS--GDACS, que pasan a recomendación fuerte.\\\bottomrule
-\end{tabularx}
+\end{tabularx}\par}
 
 \subsection{Vinculación con supervisión distante}
 USGS y GDACS publican el mismo sismo con coordenadas y hora de origen. Esos metadatos etiquetan los pares: mismo evento si están a 50 km y 120 s o menos. La separación es amplia: los 24 positivos están a 0 km y menos de 1 s, y el negativo más cercano está a 21 km o 241 s. Las predicciones salen solo del texto (configuración \emph{texto}) o del texto más la hora de la fuente, como hace la aplicación (\emph{texto + hora}). El comando es \texttt{python -m ncrisis evaluate-linking}.
@@ -231,10 +286,11 @@ Recall con el umbral 0,86 & 0 & 0\\\bottomrule
 
 \textbf{Qué expuso la medición.} (1) El patrón de lugar no reconocía los títulos de USGS; (2) la hora se comparaba como texto, y \texttt{00:32:25.551+00:00} frente a \texttt{00:32:25} contaba como conflicto; (3) al extraer más lugares, 4 pares verdaderos con nombres de distinta granularidad se habrían descartado, por lo que un conflicto de lugar ahora va a revisión. El mejor F1 del barrido de umbrales, 0,769 (precisión 1,0 y recall 0,625 con umbral 0,65), se eligió sobre los mismos datos y \textbf{no} es un resultado de validación.
 
-\textbf{Límites de esta medición.} Las etiquetas vienen de metadatos, no de personas, y el texto de la fuente reproduce parte de esos metadatos (lugar y magnitud); por eso mide si el texto recupera la identidad de la fuente, no la vinculación general de incidentes. No se informa exactitud ni F1 de \emph{extracción} sobre datos reales: el sistema no incluye datos anotados, porque los que existían se generaban con el propio extractor. Los valores de F1 de la versión anterior, calculados sobre un conjunto sintético, \textbf{no se reutilizan como resultado}.
+\textbf{Límites de esta medición.} El texto reproduce parte de los metadatos (lugar y magnitud); por eso se mide si recupera la identidad del sismo según la fuente, no la vinculación general de incidentes. No se reutiliza el F1 de extracción de la versión anterior: sus etiquetas sintéticas procedían del propio extractor.
 
-\subsection{Umbral de vinculación calibrado}
-El umbral 0,86 se había fijado a mano y resultó inalcanzable entre fuentes. Para calibrarlo sin tocar los datos de prueba se descargó el historial público de sismos de magnitud 4,5 o mayor (consulta FDSN de USGS y búsqueda de eventos de GDACS, sin clave), en dos períodos disjuntos. Las etiquetas son las mismas de la supervisión distante y los puntajes salen del flujo de producción sobre los pares que dejan pasar las reglas de la fuente. El criterio se fijó antes de mirar la prueba: maximizar las recomendaciones verdaderas con la cota superior unilateral de Clopper-Pearson al 95\,\% del error en 5\,\% o menos. El comando es \texttt{python scripts/link-calibration.py}.
+\newpage
+\subsection{Umbral calibrado exclusivamente para USGS y GDACS}
+Se usó el historial público de sismos de magnitud 4,5 o mayor de 2026 (FDSN de USGS y búsqueda de GDACS), con las mismas etiquetas y reglas de descarte. Antes de la prueba se fijó el criterio: maximizar las recomendaciones verdaderas con una cota superior unilateral de Clopper-Pearson al 95\,\% para el error de hasta un 5\,\%. El comando es \texttt{python scripts/link-calibration.py}.
 
 \begin{tabularx}{\linewidth}{@{}Y P{3.2cm} P{3.2cm}@{}}\toprule
 \textbf{Umbral 0,46} & \textbf{Calibración (jul.--sep.)} & \textbf{Prueba (oct.--nov.)}\\\midrule
@@ -246,10 +302,10 @@ Cota superior del error (95\,\%) & 1,7\,\% & \textbf{1,5\,\%}\\
 Recomendaciones con el umbral anterior 0,86 & 0 & 0\\\bottomrule
 \end{tabularx}
 
-Una primera grilla (0,50--0,99) dejó el óptimo en su borde inferior; se amplió a todos los valores que puede tomar el puntaje (0,20--1,00) antes de verificar. El umbral se aplica \textbf{solo} a pares USGS--GDACS con hora de origen de la fuente, que es donde hay etiqueta: dos reportes de usuarios sobre una misma ciudad y sin hora pasarían a recomendación fuerte con 0,46 sin ninguna evidencia de que eso sea correcto.
+La búsqueda inicial (0,50--0,99) dejó el óptimo en el borde inferior. Se amplió a 0,20--1,00 antes de verificar. El umbral se aplica \textbf{solo} a pares USGS--GDACS con hora de origen, no a reportes peruanos ni a documentos propios.
 
 \subsection{Relevancia con datos etiquetados por personas}
-Se usaron dos conjuntos reales que el proyecto no distribuye: CrisisLexT26 (26 crisis de 2012--2013, etiquetas por mayoría de al menos tres anotadores, partición por crisis) y Disasters on Social Media en la redistribución de CrisisBench (tweets etiquetados como relacionados o no con desastres; partición dev para elegir y test para verificar). Jev (\texttt{typesafe-ai/jev-1.14.0}, fijado porque el alias \texttt{typesafe-ai/jev} cambia de versión) respondió 5\,045 consultas reales por unos USD 0,08.
+Se usaron CrisisLexT26 (26 crisis de 2012--2013, mayoría de al menos tres anotadores, partición por crisis) y Disasters on Social Media de CrisisBench (mensajes relacionados o no con desastres; desarrollo y prueba separados). Jev (\texttt{typesafe-ai/jev-1.14.0}) respondió 5\,045 consultas por unos USD 0,08. El proyecto no distribuye estos conjuntos.
 
 \begin{tabularx}{\linewidth}{@{}Y P{3.2cm} P{3.2cm}@{}}\toprule
 \textbf{Disasters on Social Media, test (1\,710)} & \textbf{Antes: 0,9 / 0,1} & \textbf{Ahora: 0,61 / nunca}\\\midrule
@@ -261,14 +317,15 @@ Cota superior del error al aceptar (95\,\%) & 10,2\,\% & 5,9\,\%\\\bottomrule
 
 Ningún umbral de rechazo cumplió el objetivo en ninguno de los dos conjuntos, por lo que Jev se abstiene en lugar de rechazar. El umbral de aceptación 0,61 se eligió en dev (59 de 59 correctas) y en prueba quedó en 5,9\,\% de cota, sobre el objetivo: se informa como \textbf{no certificado} y no se reajustó mirando la prueba. En CrisisLexT26 los umbrales elegidos en las crisis de calibración no se sostuvieron en las de prueba (42 de 450 aceptaciones erróneas); 40 de ellas eran tweets marcados ``Not related'' que informan de \emph{otros} sismos reales, de modo que esa etiqueta (``relacionado con esta crisis'') no mide la pregunta de NCrisis y el conjunto no se usó para calibrar. La línea base léxica, sin proveedor, alcanza en prueba precisión 0,884, recall 0,467 y F1 0,612 en CrisisLexT26, y precisión 0,763, recall 0,195 y F1 0,311 en Disasters on Social Media. Estas cifras miden relevancia, no posiciones de entidades.
 
-Una evaluación científica posterior requiere anotadores independientes, acuerdo entre ellos, particiones por incidente y control de duplicados, y debe comparar el rendimiento del extractor léxico con alternativas sobre el mismo corpus.
-
+\newpage
 \section{Limitaciones y siguientes pasos}
 \begin{tabularx}{\linewidth}{@{}P{4.5cm}Y@{}}\toprule
 \textbf{Limitación} & \textbf{Consecuencia y paso siguiente}\\\midrule
+Referencias del COEN & Las citas pueden contener errores y la narración puede omitir el departamento. Validar las cadenas de reportes y distinguir nombres ausentes de menciones no detectadas.\\
+Pocos pares positivos en el Perú & Ampliar el conjunto de incidentes antes de calibrar un umbral propio.\\
 Léxico, no NER general & Cobertura limitada a seis eventos y patrones de lugar fijos. Evaluar un modelo de NER sobre un corpus anotado.\\
 Texto corto y formulaico en USGS/GDACS & El texto aporta poca información; la identidad depende de metadatos de fuente.\\
-ReliefWeb sin appname aprobado & Es el único origen de texto largo de las tres fuentes; falta tramitar el appname.\\
+ReliefWeb sin appname aprobado & Falta tramitar el acceso a esta fuente internacional de texto completo.\\
 Sin anotación independiente de entidades & La relevancia ya se mide con tweets etiquetados por personas, pero las posiciones de eventos, lugares y cifras no tienen exactitud medible. Construir un corpus en español con doble anotación.\\
 Umbral de reportes de usuarios sin calibrar & El valor 0,86 es una política: no hay pares de reportes de usuarios etiquetados. Calibrarlo exige ese conjunto.\\
 Jev decide poco & En tweets etiquetados, Jev decide el 4,6\,\% y se abstiene en el resto; su aceptación no alcanzó la cota del 5\,\% en prueba.\\
@@ -277,14 +334,22 @@ Borrador generativo pequeño & Qwen2.5-0.5B puede fallar aunque supere las verif
 Uso local de un solo usuario & Sin autenticación multiusuario ni despliegue público.\\\bottomrule
 \end{tabularx}
 
+\textbf{Alcance pendiente de la propuesta.} Faltan la priorización de emergencias (P5), la extracción de relaciones (P8) y la comparación de modelos sobre un mismo corpus. Ordenar antecedentes de un reporte no equivale a priorizar emergencias, y vincular documentos no identifica por sí solo relaciones entre entidades.
+
 \section{Trabajo previo (Unidad I)}
 La primera versión integró proveedores de clasificación (Jev mediante Vercel AI Gateway y Ollama con \texttt{qwen3:4b-instruct-2507-q4\_K\_M}). Una llamada real a Jev devolvió una probabilidad de 0,87, por debajo del umbral de aceptación de 0,90, y se conservó como abstención; los umbrales de entonces se fijaron a mano y esta versión los midió (sección~\ref{sec:evaluacion}). Ese trabajo está registrado en \texttt{reports/evidence/verification.json}; Ollama permanece deshabilitado por decisión del usuario y la versión anterior de este informe se recupera del commit \texttt{bd7d7e7}. NCrisis 2.0 no depende de ningún proveedor externo.
 
+\newpage
 \section{Conclusiones}
-NCrisis 2.0 cumple su propósito de trabajar con datos reales: no contiene datos preparados, obtiene reportes públicos bajo demanda, conserva la procedencia de cada afirmación y separa lo observado de lo inferido. Su aporte técnico medido es la vinculación consciente de la fuente, que redujo una cola de revisión inutilizable a 30 candidatos genuinos sin delegar la fusión a una regla, y una evaluación sin anotación manual que encontró y permitió corregir tres defectos de vinculación (Hits@1 de 0,333 a 0,958). Sus umbrales ya no se fijan a mano: el de vinculación se verificó en un período posterior (7 de 878 recomendaciones erróneas) y la medición de Jev mostró que su rechazo era inseguro, por lo que ahora se abstiene. El asistente permite consultar la evidencia con citas y se abstiene ante cifras en conflicto. Lo que falta es evidencia científica de calidad de la extracción: un corpus anotado de forma independiente. Esa es la siguiente etapa, no un resultado ya obtenido.
+En los reportes del COEN-INDECI, los patrones en español elevaron de 47 a 116 los casos en que se recuperó el tipo esperado. La mejora no es uniforme: el departamento apareció entre las menciones de solo 28 de 119 reportes con etiqueta. Conviene mostrar la ubicación declarada por el COEN por separado de la que pudo recuperarse del relato.
+
+El orden de los antecedentes ayuda a decidir qué leer primero: acertó en 22 de 23 consultas. Sin embargo, las cinco discrepancias entre 31 recomendaciones fuertes exigen revisar tanto los pares como las citas. El umbral internacional no resuelve esa incertidumbre. La siguiente evaluación requiere más incidentes peruanos y anotación independiente antes de comparar modelos o certificar decisiones.
 
 \section*{Referencias}
-\begin{enumerate}[label={[\arabic*]}]
+\begin{enumerate}[label={[\arabic*]},itemsep=3pt]
+\raggedright
+\item COEN-INDECI. \emph{Reportes complementarios de emergencias y desastres del Perú}.\\\url{https://portal.indeci.gob.pe/}\\\url{https://portal.indeci.gob.pe/wp-json/wp/v2/media}
+\item NCrisis. \emph{Evaluación de 240 reportes del COEN-INDECI}.\\Resultados: \texttt{reports/evidence/indeci-evaluation.json}. Método y análisis de discrepancias: \texttt{README.md}. Etiquetas geográficas: \texttt{src/ncrisis/sources.py}:200--222.
 \item USGS. \emph{Earthquake Hazards Program: GeoJSON summary feeds}.\\\url{https://earthquake.usgs.gov/earthquakes/feed/}
 \item GDACS. \emph{Global Disaster Alert and Coordination System}.\\\url{https://www.gdacs.org/}
 \item ReliefWeb. \emph{API documentation}.\\\url{https://apidoc.reliefweb.int/}
@@ -294,5 +359,5 @@ NCrisis 2.0 cumple su propósito de trabajar con datos reales: no contiene datos
 \item Olteanu, A., Vieweg, S. y Castillo, C. \emph{What to Expect When the Unexpected Happens: Social Media Communications Across Crises} (CrisisLexT26). CSCW 2015.\\\url{https://github.com/sajao/CrisisLex}
 \item Alam, F., Sajjad, H., Imran, M. y Ofli, F. \emph{CrisisBench: Benchmarking Crisis-related Social Media Datasets for Humanitarian Information Processing}. ICWSM 2021 (incluye Disasters on Social Media, CC BY-NC-SA 4.0).\\\url{https://huggingface.co/datasets/QCRI/CrisisBench-all-lang}
 \end{enumerate}
-\vspace{5pt}\textcolor{Muted}{\small Evidencia del proyecto: \texttt{reports/evidence/v2-evidence.json} (conteos, descargas, pares y comandos), \texttt{reports/evidence/linking-evaluation.json} (evaluación de vinculación del 15/12/2026), \texttt{link-calibration.json} y \texttt{jev-calibration-*.json} con sus filas \texttt{jev-rows-*.jsonl} (calibraciones del 15/12/2026) y capturas \texttt{reports/assets/v2-*.png} tomadas el 14 de diciembre de 2026 con la aplicación real. Los dos reportes \texttt{walkthrough} fueron escritos por el autor para la demostración y no describen eventos reales.}
+{\small\raggedright\color{Muted}\textbf{Evidencia histórica en \texttt{reports/evidence/}.} Conteos y descargas: \texttt{v2-evidence.json}. Vinculación y calibraciones del 15/12/2026: \texttt{linking-evaluation.json}, \texttt{link-calibration.json}, \texttt{jev-calibration-*.json} y \texttt{jev-rows-*.jsonl}. Capturas del 14/12/2026: \texttt{reports/assets/v2-*.png}. Los dos reportes \texttt{walkthrough} son ficticios.\par}
 \end{document}
