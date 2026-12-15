@@ -10,6 +10,7 @@ Use one local NCrisis process per database. Keep sensitive ledger files private.
 | Start workspace | `sh scripts/start.sh` (DB `runtime/workspace.sqlite`, port 8076) |
 | ReliefWeb source | set `NCRISIS_RELIEFWEB_APPNAME` to an approved appname before starting |
 | Diagnostic | `uv run python -m ncrisis evaluate --provider baseline` |
+| Linking check (source-metadata labels) | `uv run python -m ncrisis evaluate-linking --db runtime/workspace.sqlite` |
 | Export | UI **Export evidence** or `GET /api/export` |
 | Provider inventory | Providers view; Disabled Ollama: no request. Jev: public route/model and matching-key presence only |
 | Retry failures | Ingest → Analyze pending reports includes pending, failed and unsupported documents |

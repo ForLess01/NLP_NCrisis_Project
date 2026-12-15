@@ -47,6 +47,14 @@ There is no built-in gold. An evaluation needs annotated JSON that you supply (`
 uv run python -m ncrisis evaluate --provider baseline --gold path/to/gold.json
 ```
 
+Linking also has a check that needs no annotation: in a workspace with fetched USGS and GDACS records, source coordinates and origin times label which USGS/GDACS earthquake pairs are the same event (within 50 km and 120 s), and the text pipeline is scored against those labels. It reports the gold margin, extraction coverage, precision/recall/F1 at the 0.86 recommendation threshold, a threshold sweep, Hits@1/MRR ranking, and how many pairs the metadata rules keep, for text only and for text plus source event time. The database is opened read-only.
+
+```sh
+uv run python -m ncrisis evaluate-linking --db runtime/workspace.sqlite
+```
+
+These are silver labels from source metadata, not human annotation, and the sweep is in-sample.
+
 ## Baseline-only workspace
 
 ```sh
