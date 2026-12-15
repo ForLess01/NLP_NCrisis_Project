@@ -1,0 +1,231 @@
+% =============================================================================
+% Tema Beamer institucional (UNAP) para la presentación de NCrisis 2.0
+% Adaptado del tema de la revisión sistemática del mismo autor (misma paleta y componentes)
+% =============================================================================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage[regular,bold,lining,proportional,scale=0.86]{montserrat}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric,shapes.symbols,decorations.pathmorphing,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usepackage[skins]{tcolorbox}
+
+\graphicspath{{assets/}{../assets/}}
+
+% ---------------------------------------------------------------- Paleta
+\definecolor{amethyst}{HTML}{20063B}
+\definecolor{amethystB}{HTML}{2E0E52}
+\definecolor{amethystC}{HTML}{3D1A66}
+\definecolor{berry}{HTML}{CC3363}
+\definecolor{frosted}{HTML}{9AD1D4}
+\definecolor{teal}{HTML}{5CA8AE}
+\definecolor{ink}{HTML}{302D3A}
+\definecolor{muted}{HTML}{625C70}
+\definecolor{palebg}{HTML}{F6F5FA}
+\definecolor{rulegray}{HTML}{D8D3E3}
+\definecolor{okbg}{HTML}{E2F3EB}
+\definecolor{okfg}{HTML}{1B5E3F}
+\definecolor{midbg}{HTML}{FCF2DA}
+\definecolor{midfg}{HTML}{8A5E08}
+\definecolor{lowbg}{HTML}{FBE7E5}
+\definecolor{lowfg}{HTML}{9B261C}
+\definecolor{cgreen}{HTML}{2E7D5B}
+\definecolor{camber}{HTML}{D49B2A}
+\definecolor{cred}{HTML}{C0392B}
+
+% ---------------------------------------------------------------- Beamer base
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=amethyst}
+\setbeamercolor{alerted text}{fg=berry}
+\setbeamerfont{normal text}{size=\small}
+\usefonttheme{professionalfonts}
+
+\setbeamertemplate{itemize item}{\raisebox{0.18ex}{\tikz\fill[berry] (0,0) rectangle (3.2pt,3.2pt);}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.25ex}{\tikz\fill[teal] (0,0) circle (1.5pt);}}
+\setbeamertemplate{enumerate item}{\textcolor{berry}{\bfseries\insertenumlabel.}}
+\setlength{\leftmargini}{1.1em}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\AtBeginDocument{\hyphenpenalty=10000\exhyphenpenalty=10000}
+\newcommand{\gq}{\ensuremath{\geq}}
+
+% Barra de progreso, acento de esquina y logotipo en diapositivas de contenido
+\newsavebox{\logounap}
+\sbox{\logounap}{\includegraphics[height=8.5mm]{Logo_UNAP.png}}
+\newsavebox{\logosis}
+\sbox{\logosis}{\includegraphics[height=8.5mm]{Sistemas.png}}
+\newsavebox{\logounapL}
+\sbox{\logounapL}{\includegraphics[height=17mm]{Logo_UNAP.png}}
+\newsavebox{\logosisL}
+\sbox{\logosisL}{\includegraphics[height=17mm]{Sistemas.png}}
+
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+    \fill[rulegray!70] (0,0) rectangle (\paperwidth,1.1mm);
+    \pgfmathsetmacro{\progw}{min(1,\insertframenumber/\inserttotalframenumber)}
+    \fill[berry] (0,0) rectangle (\progw\paperwidth,1.1mm);
+    \fill[amethyst] (0,\paperheight) rectangle (2.2mm,\paperheight-15mm);
+    \node[anchor=north east,inner sep=0pt] at (\paperwidth-6mm,\paperheight-4.5mm) {\usebox{\logounap}};
+  \end{tikzpicture}%
+}
+
+\makeatletter
+\setbeamertemplate{frametitle}{%
+  \vspace*{4.2mm}%
+  \begin{minipage}[t]{\dimexpr\textwidth-14mm\relax}
+    {\fontsize{7}{8}\selectfont\bfseries\color{berry}%
+      \ifnum\insertsectionnumber=0 Presentación\else
+      \ifnum\insertsectionnumber<10 0\fi\insertsectionnumber\enspace\textperiodcentered\enspace\insertsectionhead\fi\par}%
+    \vspace{0.9mm}%
+    {\fontsize{16}{19}\selectfont\bfseries\color{amethyst}\insertframetitle\par}%
+    \ifx\insertframesubtitle\@empty\else
+      \vspace{0.5mm}{\footnotesize\color{muted}\insertframesubtitle\par}%
+    \fi
+  \end{minipage}%
+  \par\vspace{1.2mm}%
+}
+\makeatother
+
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox to\paperwidth{%
+    \hspace*{9mm}{\fontsize{6.2}{7}\selectfont\color{muted}Rendo Alfonte Tarqui\enspace\textperiodcentered\enspace UNAP · Ingeniería de Sistemas}%
+    \hfill{\fontsize{6.2}{7}\selectfont\color{muted}NCrisis 2.0 · Procesamiento de Lenguaje Natural}%
+    \hfill{\fontsize{7}{8}\selectfont\color{berry}\bfseries\insertframenumber}{\fontsize{6.2}{7}\selectfont\color{muted}\,/\,\inserttotalframenumber}\hspace*{9mm}}%
+  \vspace*{3.4mm}%
+}
+
+% ---------------------------------------------------------------- Fondos oscuros
+\newcommand{\tokenstream}[3]{% x, y, escala
+  \begin{scope}[shift={(#1,#2)},scale=#3]
+    \foreach \x/\c in {0/amethystC,1/amethystC,2/amethystC,3/teal,4/teal,5/frosted,6/frosted,7/berry,8/berry,9/frosted,10/frosted,11/frosted}{
+      \fill[\c,rounded corners=1pt] (\x*0.62,0) rectangle ++(0.5,0.32);
+    }
+  \end{scope}
+}
+
+\newcommand{\darkcanvas}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+    \fill[amethyst] (0,0) rectangle (\paperwidth,\paperheight);
+    \begin{scope}
+      \clip (0,0) rectangle (\paperwidth,\paperheight);
+      \fill[amethystB] (\paperwidth+28mm,-24mm) circle (62mm);
+      \fill[amethystC] (\paperwidth+28mm,-24mm) circle (40mm);
+      \draw[berry,line width=0.9pt] (\paperwidth+28mm,-24mm) circle (75mm);
+      \draw[frosted!70,line width=0.5pt,dash pattern=on 2pt off 3pt] (\paperwidth+28mm,-24mm) circle (86mm);
+      \foreach \i in {0,...,5}{\foreach \j in {0,...,3}{
+        \fill[frosted!45] (\paperwidth-34mm+\i*4mm,\paperheight-30mm-\j*4mm) circle (0.45mm);}}
+    \end{scope}
+    \fill[berry] (0,0) rectangle (\paperwidth,1.1mm);
+  \end{tikzpicture}%
+}
+
+% Diapositiva separadora de sección
+\newcommand{\sectionslide}[3]{%
+  \section{#2}
+  {\setbeamertemplate{background}{\darkcanvas}
+   \begin{frame}[plain,noframenumbering]
+     \begin{tikzpicture}[remember picture,overlay]
+       \node[anchor=south west,text=berry,inner sep=0pt,font=\fontsize{64}{64}\selectfont\bfseries]
+         at ([xshift=14mm,yshift=-4mm]current page.west) {#1};
+       \node[anchor=north west,text=white,inner sep=0pt,text width=110mm,font=\fontsize{24}{28}\selectfont\bfseries]
+         at ([xshift=14mm,yshift=-9mm]current page.west) {#2};
+       \node[anchor=north west,text=frosted,inner sep=0pt,text width=105mm,font=\normalsize]
+         at ([xshift=14mm,yshift=-27mm]current page.west) {#3};
+       \begin{scope}[shift={([xshift=14mm,yshift=26mm]current page.south west)}]
+         \tokenstream{0}{0}{0.55}
+       \end{scope}
+     \end{tikzpicture}
+   \end{frame}}
+}
+
+% ---------------------------------------------------------------- Componentes
+\newtcolorbox{card}[2][berry]{enhanced,before skip=0pt,after skip=0pt,colback=palebg,colframe=palebg,boxrule=0pt,arc=1.6mm,
+  borderline west={1mm}{0mm}{#1},left=3.2mm,right=2.4mm,top=1.6mm,bottom=1.6mm,
+  fontupper=\scriptsize,halign=flush left,before upper={{\footnotesize\bfseries\color{#1}#2}\par\vspace{0.7mm}}}
+
+\newtcolorbox{plaincard}[1][palebg]{enhanced,before skip=0pt,after skip=0pt,colback=#1,colframe=#1,boxrule=0pt,arc=1.6mm,
+  left=2.6mm,right=2.6mm,top=1.6mm,bottom=1.6mm,fontupper=\scriptsize,halign=flush left}
+
+\newtcolorbox{darkbanner}{enhanced,before skip=0pt,after skip=0pt,colback=amethyst,colframe=amethyst,boxrule=0pt,arc=1.6mm,
+  left=3.5mm,right=3.5mm,top=2mm,bottom=2mm,fontupper=\footnotesize\color{white},halign=flush left}
+
+\newcommand{\bignum}[2][berry]{{\color{#1}\fontsize{22}{24}\selectfont\bfseries #2}}
+\newcommand{\chip}[2][amethyst]{\tikz[baseline=(c.base)]\node[fill=#1,text=white,rounded corners=1.2pt,inner xsep=2.2pt,inner ysep=1.3pt,font=\tiny\bfseries](c){#2};}
+\newcommand{\src}[1]{{\fontsize{5.8}{7}\selectfont\color{muted}\textit{Fuente:} #1}}
+\providecommand{\notastotal}{?}
+
+% ---------------------------------------------------------------- Gráficos
+\pgfplotsset{
+  unap/.style={
+    font=\scriptsize,
+    axis line style={rulegray},
+    tick style={rulegray},
+    major tick length=1.5pt,
+    ticklabel style={color=ink,font=\tiny},
+    label style={color=muted,font=\tiny},
+    grid style={rulegray!55},
+    legend style={draw=none,fill=none,font=\tiny,text=ink},
+    legend cell align=left,
+    /pgf/number format/use comma,
+    /pgf/number format/1000 sep={\,},
+    /pgf/number format/assume math mode=true,
+    xticklabel={\pgfmathprintnumber{\tick}},
+    yticklabel={\pgfmathprintnumber{\tick}},
+  }
+}
+
+% ---------- Notas del orador ---------------------------------------------------
+% \nota{segundos}{idea clave}{guion}: se coloca después de cada diapositiva.
+% Solo aparece al compilar presentacion-notas.tex (show only notes); la miniatura
+% se toma del PDF ya compilado de la presentación (\notaspdf).
+\providecommand{\notaspdf}{build/presentacion.pdf}
+\newcount\notaacum
+\newcommand{\notareloj}[1]{%
+  \pgfmathtruncatemacro\nmin{#1/60}%
+  \pgfmathtruncatemacro\nsec{#1-60*\nmin}%
+  \nmin:\ifnum\nsec<10 0\fi\nsec}
+\setbeamertemplate{note page}{\insertnote}
+\newcommand{\nota}[3]{\note{%
+  \global\advance\notaacum by #1\relax
+  \vspace*{1mm}%
+  {\fontsize{7.5}{9}\selectfont\bfseries
+    \textcolor{berry}{PÁGINA \insertpagenumber\,/\,\notastotal}\hfill
+    \textcolor{muted}{\faClock[regular]\ \notareloj{#1}\quad
+      \textcolor{amethyst}{al terminar: \notareloj{\the\notaacum}}}\par}%
+  \vspace{1mm}{\color{rulegray}\hrule height 0.4pt}\vspace{2.5mm}%
+  \noindent
+  \begin{minipage}[t]{62mm}
+    \vspace{0pt}%
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.3pt}\color{rulegray}\fbox{\includegraphics[page=\number\value{page},width=62mm]{\notaspdf}}}\par
+    \vspace{3mm}%
+    \begin{tcolorbox}[enhanced,colback=palebg,colframe=palebg,
+      borderline west={1.2mm}{0pt}{berry},sharp corners,
+      left=3mm,right=2mm,top=1.5mm,bottom=1.5mm,
+      before skip=0pt,after skip=0pt,halign=flush left,
+      fontupper=\fontsize{8}{10}\selectfont\color{ink}]
+      {\fontsize{5.6}{6.5}\selectfont\bfseries\color{berry}IDEA CLAVE}\par\vspace{0.6mm}
+      \textbf{#2}
+    \end{tcolorbox}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{75mm}
+    \vspace{0pt}%
+    \raggedright
+    \fontsize{9.8}{13.2}\selectfont\color{ink}%
+    \setlength{\parskip}{2.6mm}%
+    #3\par
+  \end{minipage}}}
