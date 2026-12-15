@@ -1,9 +1,42 @@
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 from ncrisis.evaluation import indeci_extraction, indeci_gold, indeci_link_pairs, indeci_linking
 
 
 def report(title, description, context='', province='CANGALLO', district='TOTOS', department='AYACUCHO'):
     return {'number': '1', 'title': title, 'description': description, 'context': context,
             'location': {'department': department, 'province': province, 'district': district}}
+
+
+def test_evaluation_describes_the_label_sources_without_changing_the_comparison(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    script = tmp_path / 'scripts' / 'indeci-evaluation.py'
+    script.parent.mkdir()
+    script.write_bytes((root / 'scripts' / script.name).read_bytes())
+    cache = tmp_path / 'runtime' / 'datasets' / 'indeci' / 'reports.jsonl'
+    cache.parent.mkdir(parents=True)
+    item = report('INCENDIO FORESTAL EN EL DISTRITO DE TOTOS - AYACUCHO', 'Se registró un incendio forestal.')
+    cache.write_text(''.join(json.dumps(dict(item, number=n)) + '\n' for n in ('1', '2')), encoding='utf-8')
+    output = tmp_path / 'reports' / 'evidence' / 'indeci-evaluation.json'
+    output.parent.mkdir(parents=True)
+    expected = {}
+    for label in ('before', 'after'):
+        run = subprocess.run([sys.executable, str(script), 'evaluate', '--label', label],
+                             env={**os.environ, 'PYTHONPATH': str(root / 'src')},
+                             capture_output=True, text=True, check=True)
+        assert not run.stderr
+        expected[label] = json.loads(run.stdout)
+        saved = json.loads(output.read_text(encoding='utf-8'))
+        assert saved['results'] == expected
+        assert expected[label]['test']['event_type']['correct'] == 1
+        assert expected[label]['test']['district']['found'] == 0
+        assert 'department and district from the title' in saved['labels']
+        assert 'province from the location or damage table' in saved['labels']
+        assert 'description and context only' in saved['labels']
 
 
 def test_gold_type_comes_from_the_title_through_a_fixed_table():

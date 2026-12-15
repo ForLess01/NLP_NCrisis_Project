@@ -1,6 +1,6 @@
 {
   "source": "COEN-INDECI complementary reports, portal.indeci.gob.pe (public, no key)",
-  "labels": "distant supervision: hazard type from the report title (ncrisis.evaluation.INDECI_HAZARDS); department/province/district from the report tables; predictions from description and context only",
+  "labels": "distant supervision: hazard type from the report title (ncrisis.evaluation.INDECI_HAZARDS); department and district from the title; province from the location or damage table; extraction predictions from description and context only",
   "splits": {
     "test": {
       "reports": 120,

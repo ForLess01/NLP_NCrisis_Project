@@ -9,6 +9,9 @@ Use one local NCrisis process per database. Keep sensitive ledger files private.
 | Serve | `uv run python -m ncrisis serve --port 8000 --db runtime/ncrisis.sqlite` |
 | Start workspace | `sh scripts/start.sh` (DB `runtime/workspace.sqlite`, port 8076) |
 | ReliefWeb source | set `NCRISIS_RELIEFWEB_APPNAME` to an approved appname before starting |
+| COEN-INDECI source | Sync the latest 30 Spanish-language PDFs from Sources (network required, no key). This does not populate the evaluation cache. |
+| Inspect Peru results offline | Read [the saved evaluation](../reports/evidence/indeci-evaluation.json) and [label definitions](datasets.md#coen-indeci-evaluation). |
+| Repeat the Peru experiment | Follow the [evaluation commands](../README.md#peru-can-ncrisis-find-an-earlier-report-on-the-same-emergency). Only `fetch` needs the network. `evaluate` and `link` use `runtime/datasets/indeci/reports.jsonl` and overwrite parts of the saved evaluation. |
 | Diagnostic | `uv run python -m ncrisis evaluate --provider baseline` |
 | Linking check (source-metadata labels) | `uv run python -m ncrisis evaluate-linking --db runtime/workspace.sqlite` |
 | Linking threshold calibration | `uv run python scripts/link-calibration.py` (public USGS/GDACS history, no key) |

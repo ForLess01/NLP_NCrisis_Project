@@ -4,8 +4,8 @@
   python scripts/indeci-evaluation.py evaluate --label before|after
   python scripts/indeci-evaluation.py link
 
-Labels are distant supervision: the hazard type comes from the report title (through a fixed table) and the
-department, province and district from the report's own tables; predictions come only from the narrative
+Labels are distant supervision: the title supplies the hazard type (through a fixed mapping), department
+and district. The province comes from the location or damage table. Extraction uses only the narrative
 (description and context). Reports are split by number: the newer half is for development (patterns may be
 written while looking at it), the older half is held out and only measured. Parsed reports are cached under
 runtime/datasets/indeci/; the summary is written to reports/evidence/indeci-evaluation.json without report text.
@@ -72,7 +72,8 @@ def evaluate(label):
     summary.update({
         'source': 'COEN-INDECI complementary reports, portal.indeci.gob.pe (public, no key)',
         'labels': 'distant supervision: hazard type from the report title (ncrisis.evaluation.INDECI_HAZARDS); '
-                  'department/province/district from the report tables; predictions from description and context only',
+                  'department and district from the title; province from the location or damage table; '
+                  'extraction predictions from description and context only',
         'splits': {name: {'reports': len(items), 'numbers': [items[0]['number'], items[-1]['number']]} for name, items in parts.items()},
     })
     summary.setdefault('results', {})[label] = {name: indeci_extraction(items) for name, items in parts.items()}

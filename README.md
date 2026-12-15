@@ -86,9 +86,15 @@ The strong-recommendation threshold for USGS/GDACS earthquake pairs that both ca
 uv run python scripts/link-calibration.py
 ```
 
-Extraction on real Spanish text is measured on COEN-INDECI reports from Peru. Labels come from each report itself: the hazard type from its title through a fixed table (`INDECI_HAZARDS`), and department, province and district from its tables; predictions use only the description and context. Patterns were written looking only at the newer half (reports 17321–17589); the older half (13001–17320, 120 reports) is held out. On it, the event type was found in 116 of 116 reports in the six-type taxonomy (47 before; 23 of them also carry a second type, usually the rain that caused a landslide or flood), the district in 91.6% (0% before) and the province in 93.8% (0% before). The department reached 23.5% because narratives rarely name it. These are distant labels and recall only: extra places such as sector names are not penalized. Parsed reports are cached under `runtime/datasets/indeci/`.
+### Peru: can NCrisis find an earlier report on the same emergency?
 
-Linking is measured on the same reports. The COEN numbers each emergency's reports ("Reporte N.º k") and every later report cites the earlier one, so reports connected by those citations are one incident. Each report is paired with every earlier report of its half and scored by the production linker with the source occurrence time. On the held-out half (7,140 pairs, 42 positive, 23 queries) the cited incident ranks first for 22 of 23 reports (Hits@1 0.957). At the 0.86 policy threshold, 31 pairs are strong recommendations and 5 contradict the citations; 4 of those link the Sapillica landslide reports to its first report while one of them cites an unrelated Chongoyape report, a copy error in the source, and 1 joins two districts of Pasco that share the province and the hour. The development half has only 18 positive pairs, too few to certify any threshold at a 5% error bound, so 0.86 remains uncalibrated policy for these reports.
+**In 22 of 23 test queries, the first result belonged to the same COEN-INDECI citation chain.** That measures ranking, not the reliability of every suggested link. The [saved evaluation](reports/evidence/indeci-evaluation.json) uses 120 newer reports for development and 120 older reports for testing.
+
+**Extraction.** The report title supplies the hazard label (`INDECI_HAZARDS`), district and department. The location or damage table supplies the province. Predictions use only the description and context. The Spanish rules found the expected type in 116/116 in-scope reports (47 before), including 23 with additional types. Recall was 91.6% for districts, 93.8% for provinces and 23.5% for departments. These [indirect labels](docs/datasets.md#coen-indeci-evaluation) cannot establish precision.
+
+**Linking.** Among 7,140 test pairs, 42 were connected by citations. At 0.86, text alone produced no strong recommendations. Adding the reported occurrence time yielded 31: 26 agreed with the citations and 5 disagreed. Four discrepancies involved a suspected miscitation between Sapillica and Chongoyape; the fifth linked different districts in Pasco that shared a province and an occurrence time. The 18 positive development pairs did not support a certified threshold. The 0.86 cutoff remains a review policy, not permission to merge.
+
+To collect a **new** sample and evaluate it, use a separate checkout: `fetch` replaces the local cache and the next two commands update the evidence file. The live listing changes over time; do not compare a new run with a historical baseline from a different sample.
 
 ```sh
 uv run python scripts/indeci-evaluation.py fetch --count 240
@@ -199,7 +205,7 @@ See [architecture](docs/architecture.md), [operations](docs/operations.md), and 
 ## Report and slides
 
 - [Report (PDF, Spanish)](reports/NCrisis-Final-Report.pdf), with its [LaTeX source](reports/NCrisis-Final-Report.tex) and a [Markdown version](reports/NCrisis-Final-Report.md).
-- [Slides (PDF, Spanish)](reports/NCrisis-Presentacion.pdf) and [speaker notes](reports/NCrisis-Notas-Orador.pdf), with their [Beamer source](reports/presentacion/presentacion.tex). The deck contrasts the Unit I system, assumed to work ideally, with NCrisis 2.0.
+- [Slides (PDF, Spanish)](reports/NCrisis-Presentacion.pdf) and [speaker notes](reports/NCrisis-Notas-Orador.pdf), with their [Beamer source](reports/presentacion/presentacion.tex). The deck contrasts an idealized Unit I system with NCrisis 2.0 and examines the [Peruvian results](reports/evidence/indeci-evaluation.json).
 - The numbers and captures come from [`reports/evidence/v2-evidence.json`](reports/evidence/v2-evidence.json), recorded from a live USGS/GDACS session on 2026-12-14, and from the calibration evidence [`link-calibration.json`](reports/evidence/link-calibration.json) and [`jev-calibration-dsm.json`](reports/evidence/jev-calibration-dsm.json).
 
 Rebuild offline: the report uses XeLaTeX and the bundled fonts; the slides use pdfLaTeX through `latexmk` with TeX Live packages (Montserrat, fontawesome5, pgfplots, tcolorbox):
