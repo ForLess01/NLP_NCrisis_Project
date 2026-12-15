@@ -62,7 +62,9 @@
 
 \textbf{Vinculación medida sin anotación manual.} Las coordenadas y horas de origen de la fuente etiquetan qué pares USGS/GDACS son el mismo sismo (24 de 2\,544 pares), y el puntaje basado en el texto se mide contra esas etiquetas. La medición expuso dos defectos: ningún registro de USGS tenía lugar extraído y la hora se comparaba como texto, de modo que el mismo instante contaba como conflicto. Tras corregirlos, el registro correcto de la otra fuente queda primero en \textbf{23 de 24 sismos} (Hits@1 0,958; antes 0,333).
 
-\textbf{Verificación y límite.} La suite de backend pasó con \textbf{146 pruebas} (15/12/2026) y el registro del proyecto reporta \textbf{14 recorridos de navegador} aprobados. Las etiquetas de vinculación provienen de metadatos de la fuente, no de anotación humana. No se informa exactitud ni F1 de extracción sobre datos reales: para eso hace falta un corpus anotado que el sistema no incluye.
+\textbf{Umbrales calibrados en datos aparte.} El umbral de recomendación fuerte entre USGS y GDACS se eligió con el historial público de julio a septiembre de 2026 y se verificó con octubre y noviembre: con \textbf{0,46}, 7 de 878 recomendaciones de prueba fueron erróneas (cota superior del 95\,\%: 1,5\,\%), cuando el valor anterior de 0,86 no recomendaba ningún par. Jev se midió con 2\,645 tweets etiquetados por personas: su umbral de rechazo de 0,1 descartaba como irrelevantes 114 de 646 tweets relevantes, por lo que ahora nunca rechaza; su umbral de aceptación de 0,61 acertó 78 de 79 en prueba, pero la cota (5,9\,\%) no alcanza el objetivo del 5\,\% y se informa como no certificado.
+
+\textbf{Verificación y límite.} La suite de backend pasó con \textbf{179 pruebas} (15/12/2026) y el registro del proyecto reporta \textbf{14 recorridos de navegador} aprobados. Las etiquetas de vinculación provienen de metadatos de la fuente, no de anotación humana. No se informa exactitud ni F1 de extracción sobre datos reales: para eso hace falta un corpus anotado que el sistema no incluye.
 
 \section{Problema, objetivos y alcance}
 Durante una emergencia, distintas fuentes repiten información, describen hechos relacionados o publican balances que cambian. La similitud textual no basta para afirmar que dos mensajes describen la misma ocurrencia.
@@ -145,7 +147,7 @@ Para dos menciones del mismo tipo el sistema calcula
 \[
 S(A,B)=0{,}20+0{,}30\,S_{texto}+0{,}30\,I_{lugar}+0{,}20\,I_{tiempo},
 \]
-donde $S_{texto}$ procede de \texttt{SequenceMatcher} e $I$ son indicadores de coincidencia observada. Los lugares se comparan sin mayúsculas ni acentos (\texttt{México} y \texttt{Mexico} coinciden) y las horas como instantes, con una tolerancia de 60 segundos. Lugares distintos no descartan el par: las fuentes nombran una misma zona con distinta granularidad (\texttt{Alaska} y \texttt{United States}), por lo que el par pasa a revisión sin el término de lugar. Solo un tipo de evento distinto descarta el par. Un puntaje de al menos 0,86, sin conflicto temporal ni ambigüedad, produce una recomendación fuerte; los demás casos compatibles quedan como \emph{inciertos}. El puntaje es una regla de compatibilidad, no una probabilidad. La comparación se limita a los 100 candidatos recientes del mismo tipo.
+donde $S_{texto}$ procede de \texttt{SequenceMatcher} e $I$ son indicadores de coincidencia observada. Los lugares se comparan sin mayúsculas ni acentos (\texttt{México} y \texttt{Mexico} coinciden) y las horas como instantes, con una tolerancia de 60 segundos. Lugares distintos no descartan el par: las fuentes nombran una misma zona con distinta granularidad (\texttt{Alaska} y \texttt{United States}), por lo que el par pasa a revisión sin el término de lugar. Solo un tipo de evento distinto descarta el par. Sin conflicto temporal ni ambigüedad, un puntaje de al menos 0,46 produce una recomendación fuerte cuando ambos documentos son de USGS y GDACS con hora de origen de la fuente (umbral calibrado, sección~\ref{sec:evaluacion}); para los demás pares el umbral es 0,86, una política de la aplicación sin calibrar. Los demás casos compatibles quedan como \emph{inciertos}, y todo par pasa por revisión humana. El puntaje es una regla de compatibilidad, no una probabilidad. La comparación se limita a los 100 candidatos recientes del mismo tipo.
 
 \subsection{Consolidación y revisión humana}
 Las observaciones conservan su evidencia. Dos cifras distintas para el mismo evento, lugar, día y unidad (por ejemplo 12 y 15 viviendas) permanecen como afirmaciones discrepantes y \textbf{no se suman}. Una persona decide entre ``mismo incidente'', ``incidentes separados'' o ``rechazar la mención izquierda''; la decisión exige una justificación y una versión, y una decisión obsoleta se rechaza.
@@ -205,12 +207,13 @@ La interfaz guía a una persona nueva desde la base vacía hasta datos reales: u
 \section{Evaluación y verificación}\label{sec:evaluacion}
 \begin{tabularx}{\linewidth}{@{}P{3.9cm}P{3cm}Y@{}}\toprule
 \textbf{Comprobación} & \textbf{Resultado} & \textbf{Alcance y procedencia}\\\midrule
-Backend y API (\texttt{uv run pytest -q}) & 146 aprobadas (4,3 s) & Ejecutada el 15/12/2026. Incluye fuentes con transporte simulado, enlaces, evaluación de vinculación, asistente y seguridad.\\
+Backend y API (\texttt{uv run pytest -q}) & 179 aprobadas & Ejecutada el 15/12/2026 sobre el código confirmado. Incluye fuentes con transporte simulado, enlaces, evaluación y calibración, asistente y seguridad. Un verificador independiente repitió la suite y diferenciales contra la versión anterior sin bloqueantes.\\
 Navegador (Playwright) & 14 aprobados & Registrado en el diario de la tarea; no se volvió a ejecutar para este informe. Cubre primer uso, fuentes, carga, revisión, exportación y asistente.\\
 Descarga real USGS/GDACS & 104 y 100 registros & Observada por la aplicación en base nueva; ver sección de datos.\\
 Cola de revisión & 5\,350 $\to$ 30 pares & Medición sobre datos reales en vivo; ver sección anterior.\\
 Regresión de extracción & Idéntica en 40 textos & Comparación antes/después de las reglas de fuente.\\
-Regresión de la corrección de lugares & Solo cambian lugares en 217 documentos & Extracción antes/después sobre la base real; la cola de revisión sigue en 30 pares.\\\bottomrule
+Regresión de la corrección de lugares & Solo cambian lugares en 217 documentos & Extracción antes/después sobre la base real; la cola de revisión sigue en 30 pares.\\
+Regresión del umbral calibrado & Mismos 30 pares, puntajes y estados & Sobre la base real solo cambia el motivo de 20 pares USGS--GDACS, que pasan a recomendación fuerte.\\\bottomrule
 \end{tabularx}
 
 \subsection{Vinculación con supervisión distante}
@@ -230,6 +233,34 @@ Recall con el umbral 0,86 & 0 & 0\\\bottomrule
 
 \textbf{Límites de esta medición.} Las etiquetas vienen de metadatos, no de personas, y el texto de la fuente reproduce parte de esos metadatos (lugar y magnitud); por eso mide si el texto recupera la identidad de la fuente, no la vinculación general de incidentes. No se informa exactitud ni F1 de \emph{extracción} sobre datos reales: el sistema no incluye datos anotados, porque los que existían se generaban con el propio extractor. Los valores de F1 de la versión anterior, calculados sobre un conjunto sintético, \textbf{no se reutilizan como resultado}.
 
+\subsection{Umbral de vinculación calibrado}
+El umbral 0,86 se había fijado a mano y resultó inalcanzable entre fuentes. Para calibrarlo sin tocar los datos de prueba se descargó el historial público de sismos de magnitud 4,5 o mayor (consulta FDSN de USGS y búsqueda de eventos de GDACS, sin clave), en dos períodos disjuntos. Las etiquetas son las mismas de la supervisión distante y los puntajes salen del flujo de producción sobre los pares que dejan pasar las reglas de la fuente. El criterio se fijó antes de mirar la prueba: maximizar las recomendaciones verdaderas con la cota superior unilateral de Clopper-Pearson al 95\,\% del error en 5\,\% o menos. El comando es \texttt{python scripts/link-calibration.py}.
+
+\begin{tabularx}{\linewidth}{@{}Y P{3.2cm} P{3.2cm}@{}}\toprule
+\textbf{Umbral 0,46} & \textbf{Calibración (jul.--sep.)} & \textbf{Prueba (oct.--nov.)}\\\midrule
+Registros USGS + GDACS & 2\,227 + 1\,591 & 1\,468 + 1\,119\\
+Pares tras las reglas de la fuente (positivos) & 2\,731 (1\,536) & 2\,461 (1\,093)\\
+Recomendaciones fuertes (erróneas) & 1\,304 (14) & 878 (7)\\
+Recall & 0,84 & 0,80\\
+Cota superior del error (95\,\%) & 1,7\,\% & \textbf{1,5\,\%}\\
+Recomendaciones con el umbral anterior 0,86 & 0 & 0\\\bottomrule
+\end{tabularx}
+
+Una primera grilla (0,50--0,99) dejó el óptimo en su borde inferior; se amplió a todos los valores que puede tomar el puntaje (0,20--1,00) antes de verificar. El umbral se aplica \textbf{solo} a pares USGS--GDACS con hora de origen de la fuente, que es donde hay etiqueta: dos reportes de usuarios sobre una misma ciudad y sin hora pasarían a recomendación fuerte con 0,46 sin ninguna evidencia de que eso sea correcto.
+
+\subsection{Relevancia con datos etiquetados por personas}
+Se usaron dos conjuntos reales que el proyecto no distribuye: CrisisLexT26 (26 crisis de 2012--2013, etiquetas por mayoría de al menos tres anotadores, partición por crisis) y Disasters on Social Media en la redistribución de CrisisBench (tweets etiquetados como relacionados o no con desastres; partición dev para elegir y test para verificar). Jev (\texttt{typesafe-ai/jev-1.14.0}, fijado porque el alias \texttt{typesafe-ai/jev} cambia de versión) respondió 5\,045 consultas reales por unos USD 0,08.
+
+\begin{tabularx}{\linewidth}{@{}Y P{3.2cm} P{3.2cm}@{}}\toprule
+\textbf{Disasters on Social Media, test (1\,710)} & \textbf{Antes: 0,9 / 0,1} & \textbf{Ahora: 0,61 / nunca}\\\midrule
+Aceptaciones correctas & 28 de 28 & 78 de 79\\
+Rechazos de tweets relevantes & \textbf{114 de 646} & 0 (no rechaza)\\
+Tweets decididos & 39,4\,\% & 4,6\,\%\\
+Cota superior del error al aceptar (95\,\%) & 10,2\,\% & 5,9\,\%\\\bottomrule
+\end{tabularx}
+
+Ningún umbral de rechazo cumplió el objetivo en ninguno de los dos conjuntos, por lo que Jev se abstiene en lugar de rechazar. El umbral de aceptación 0,61 se eligió en dev (59 de 59 correctas) y en prueba quedó en 5,9\,\% de cota, sobre el objetivo: se informa como \textbf{no certificado} y no se reajustó mirando la prueba. En CrisisLexT26 los umbrales elegidos en las crisis de calibración no se sostuvieron en las de prueba (42 de 450 aceptaciones erróneas); 40 de ellas eran tweets marcados ``Not related'' que informan de \emph{otros} sismos reales, de modo que esa etiqueta (``relacionado con esta crisis'') no mide la pregunta de NCrisis y el conjunto no se usó para calibrar. La línea base léxica, sin proveedor, alcanza en prueba precisión 0,884, recall 0,467 y F1 0,612 en CrisisLexT26, y precisión 0,763, recall 0,195 y F1 0,311 en Disasters on Social Media. Estas cifras miden relevancia, no posiciones de entidades.
+
 Una evaluación científica posterior requiere anotadores independientes, acuerdo entre ellos, particiones por incidente y control de duplicados, y debe comparar el rendimiento del extractor léxico con alternativas sobre el mismo corpus.
 
 \section{Limitaciones y siguientes pasos}
@@ -238,18 +269,19 @@ Una evaluación científica posterior requiere anotadores independientes, acuerd
 Léxico, no NER general & Cobertura limitada a seis eventos y patrones de lugar fijos. Evaluar un modelo de NER sobre un corpus anotado.\\
 Texto corto y formulaico en USGS/GDACS & El texto aporta poca información; la identidad depende de metadatos de fuente.\\
 ReliefWeb sin appname aprobado & Es el único origen de texto largo de las tres fuentes; falta tramitar el appname.\\
-Sin datos anotados independientes & La extracción no tiene exactitud medible y la vinculación solo tiene etiquetas de metadatos. Construir un corpus con doble anotación.\\
-Umbral 0,86 inalcanzable entre fuentes & USGS y GDACS usan plantillas distintas y la similitud textual no supera $\approx$0,53, por lo que ningún par entre fuentes llega a recomendación fuerte. Ajustar el umbral exige datos distintos de los usados para medirlo.\\
+Sin anotación independiente de entidades & La relevancia ya se mide con tweets etiquetados por personas, pero las posiciones de eventos, lugares y cifras no tienen exactitud medible. Construir un corpus en español con doble anotación.\\
+Umbral de reportes de usuarios sin calibrar & El valor 0,86 es una política: no hay pares de reportes de usuarios etiquetados. Calibrarlo exige ese conjunto.\\
+Jev decide poco & En tweets etiquetados, Jev decide el 4,6\,\% y se abstiene en el resto; su aceptación no alcanzó la cota del 5\,\% en prueba.\\
 Ventana de 100 candidatos & Coincidencias más antiguas pueden omitirse; no hay búsqueda sobre todo el corpus.\\
 Borrador generativo pequeño & Qwen2.5-0.5B puede fallar aunque supere las verificaciones; se mantiene como opcional y citado.\\
 Uso local de un solo usuario & Sin autenticación multiusuario ni despliegue público.\\\bottomrule
 \end{tabularx}
 
 \section{Trabajo previo (Unidad I)}
-La primera versión integró proveedores de clasificación (Jev mediante Vercel AI Gateway y Ollama con \texttt{qwen3:4b-instruct-2507-q4\_K\_M}). Una llamada real a Jev devolvió una probabilidad de 0,87, por debajo del umbral de aceptación de 0,90, y se conservó como abstención. Ese trabajo está registrado en \texttt{reports/evidence/verification.json}; Ollama permanece deshabilitado por decisión del usuario y la versión anterior de este informe se recupera del commit \texttt{bd7d7e7}. NCrisis 2.0 no depende de ningún proveedor externo.
+La primera versión integró proveedores de clasificación (Jev mediante Vercel AI Gateway y Ollama con \texttt{qwen3:4b-instruct-2507-q4\_K\_M}). Una llamada real a Jev devolvió una probabilidad de 0,87, por debajo del umbral de aceptación de 0,90, y se conservó como abstención; los umbrales de entonces se fijaron a mano y esta versión los midió (sección~\ref{sec:evaluacion}). Ese trabajo está registrado en \texttt{reports/evidence/verification.json}; Ollama permanece deshabilitado por decisión del usuario y la versión anterior de este informe se recupera del commit \texttt{bd7d7e7}. NCrisis 2.0 no depende de ningún proveedor externo.
 
 \section{Conclusiones}
-NCrisis 2.0 cumple su propósito de trabajar con datos reales: no contiene datos preparados, obtiene reportes públicos bajo demanda, conserva la procedencia de cada afirmación y separa lo observado de lo inferido. Su aporte técnico medido es la vinculación consciente de la fuente, que redujo una cola de revisión inutilizable a 30 candidatos genuinos sin delegar la fusión a una regla, y una evaluación sin anotación manual que encontró y permitió corregir tres defectos de vinculación (Hits@1 de 0,333 a 0,958). El asistente permite consultar la evidencia con citas y se abstiene ante cifras en conflicto. Lo que falta es evidencia científica de calidad de la extracción: un corpus anotado de forma independiente. Esa es la siguiente etapa, no un resultado ya obtenido.
+NCrisis 2.0 cumple su propósito de trabajar con datos reales: no contiene datos preparados, obtiene reportes públicos bajo demanda, conserva la procedencia de cada afirmación y separa lo observado de lo inferido. Su aporte técnico medido es la vinculación consciente de la fuente, que redujo una cola de revisión inutilizable a 30 candidatos genuinos sin delegar la fusión a una regla, y una evaluación sin anotación manual que encontró y permitió corregir tres defectos de vinculación (Hits@1 de 0,333 a 0,958). Sus umbrales ya no se fijan a mano: el de vinculación se verificó en un período posterior (7 de 878 recomendaciones erróneas) y la medición de Jev mostró que su rechazo era inseguro, por lo que ahora se abstiene. El asistente permite consultar la evidencia con citas y se abstiene ante cifras en conflicto. Lo que falta es evidencia científica de calidad de la extracción: un corpus anotado de forma independiente. Esa es la siguiente etapa, no un resultado ya obtenido.
 
 \section*{Referencias}
 \begin{enumerate}[label={[\arabic*]}]
@@ -259,6 +291,8 @@ NCrisis 2.0 cumple su propósito de trabajar con datos reales: no contiene datos
 \item Reimers, N. y Gurevych, I. \emph{paraphrase-multilingual-MiniLM-L12-v2}.\\{\small\url{https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}}
 \item Qwen Team. \emph{Qwen2.5-0.5B-Instruct}.\\\url{https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct}
 \item Natural Earth. \emph{Límites 1:110m de dominio público}.\\\url{https://www.naturalearthdata.com/}
+\item Olteanu, A., Vieweg, S. y Castillo, C. \emph{What to Expect When the Unexpected Happens: Social Media Communications Across Crises} (CrisisLexT26). CSCW 2015.\\\url{https://github.com/sajao/CrisisLex}
+\item Alam, F., Sajjad, H., Imran, M. y Ofli, F. \emph{CrisisBench: Benchmarking Crisis-related Social Media Datasets for Humanitarian Information Processing}. ICWSM 2021 (incluye Disasters on Social Media, CC BY-NC-SA 4.0).\\\url{https://huggingface.co/datasets/QCRI/CrisisBench-all-lang}
 \end{enumerate}
-\vspace{5pt}\textcolor{Muted}{\small Evidencia del proyecto: \texttt{reports/evidence/v2-evidence.json} (conteos, descargas, pares y comandos), \texttt{reports/evidence/linking-evaluation.json} (evaluación de vinculación del 15/12/2026) y capturas \texttt{reports/assets/v2-*.png} tomadas el 14 de diciembre de 2026 con la aplicación real. Los dos reportes \texttt{walkthrough} fueron escritos por el autor para la demostración y no describen eventos reales.}
+\vspace{5pt}\textcolor{Muted}{\small Evidencia del proyecto: \texttt{reports/evidence/v2-evidence.json} (conteos, descargas, pares y comandos), \texttt{reports/evidence/linking-evaluation.json} (evaluación de vinculación del 15/12/2026), \texttt{link-calibration.json} y \texttt{jev-calibration-*.json} con sus filas \texttt{jev-rows-*.jsonl} (calibraciones del 15/12/2026) y capturas \texttt{reports/assets/v2-*.png} tomadas el 14 de diciembre de 2026 con la aplicación real. Los dos reportes \texttt{walkthrough} fueron escritos por el autor para la demostración y no describen eventos reales.}
 \end{document}
