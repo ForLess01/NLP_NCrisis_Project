@@ -15,12 +15,12 @@ Objective: replace hand-set decision thresholds with thresholds calibrated on he
 
 | ID | Specs | Route | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| T1 | S3 | inline | done (uncommitted) | RED/GREEN: tests/test_edges.py abstention, run-stopping 401, relevance-only gold |
-| T2 | S4 | inline | done (uncommitted) | scripts/relevance-calibration.py fetch --dataset crisislex (SHA-256 pinned); baseline test relevance P 0.884 R 0.467 F1 0.612 |
-| T3 | S1 | inline | done; 5% target not certified on test (L11) | DSM dev/test with jev-1.14.0; defaults accept 0.61, reject 0.0, model pinned |
-| T4 | S2 | inline | done (L12) | threshold 0.46 for timed USGS/GDACS pairs; test 7/878 wrong, UB 1.5% |
-| T5 | S5 | inline | done | report §9.2 linking calibration, §9.3 Jev on CrisisLexT26/DSM, limitations, conclusions; numbers checked against reports/evidence |
-| T6 | S6 | inline (explorer mapped Tesita and Unit I) | done | reports/presentacion/: 22 pages, notes 9:05 at 130 wpm, pdfLaTeX via latexmk |
+| T1 | S3 | inline | done, 8348033 | RED/GREEN: tests/test_edges.py abstention, run-stopping 401, relevance-only gold |
+| T2 | S4 | inline | done, 8348033 | scripts/relevance-calibration.py fetch --dataset crisislex (SHA-256 pinned); baseline test relevance P 0.884 R 0.467 F1 0.612 |
+| T3 | S1 | inline | done, 8348033 + 9f0808a; 5% target not certified on test (L11) | DSM dev/test with jev-1.14.0; defaults accept 0.61, reject 0.0, model pinned |
+| T4 | S2 | inline | done, 8348033 (L12) | threshold 0.46 for timed USGS/GDACS pairs; test 7/878 wrong, UB 1.5% |
+| T5 | S5 | inline | done, 27195d7 | report §9.2 linking calibration, §9.3 Jev on CrisisLexT26/DSM, limitations, conclusions; numbers checked against reports/evidence |
+| T6 | S6 | inline (explorer mapped Tesita and Unit I) | done, 441e05b | reports/presentacion/: 22 pages, notes 9:05 at 130 wpm, pdfLaTeX via latexmk |
 
 ## Log
 
