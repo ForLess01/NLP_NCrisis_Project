@@ -32,7 +32,7 @@ How source records are stored:
 - Every fetch is bounded to fixed HTTPS hosts, 8 MiB and 20 seconds, with no proxy or redirects. A failed fetch imports nothing and records the error. There is no fallback data.
 - Re-fetching is idempotent. An updated source event becomes a new version, and the map shows the latest version only.
 - Linking uses source metadata only to rule pairs **out**, never to merge them. Two USGS (or two GDACS) records with different IDs are distinct events. Records whose source coordinates are more than 300 km apart are distinct. For USGS/GDACS pairs, origin times more than 1 hour apart are distinct. What remains, typically the same earthquake reported by both USGS and GDACS, goes to human review.
-- Text extraction reads places after *in/near/en/cerca de* and in distance-direction phrases such as `36 km WNW of Ollagüe, Chile`, where the place and each comma-separated region are separate evidence. Places compare without case or accents. Different places do not discard a pair: sources name one area at different granularity (`Alaska` and `United States`), so the pair goes to review without the place bonus. Only different event types discard a pair. Event times compare as instants and match within 60 seconds, so `…00:32:25.551+00:00` and `…00:32:25` are the same time.
+- Text extraction reads places after *in/near/en/cerca de*, after Spanish administrative nouns (`distrito de Totos`, `distrito y provincia de Piura`, `los sectores de Coapata y Barrerías`, `distrito Lurigancho Chosica`), and in distance-direction phrases such as `36 km WNW of Ollagüe, Chile`, where the place and each comma-separated region are separate evidence. Places compare without case or accents. Different places do not discard a pair: sources name one area at different granularity (`Alaska` and `United States`), so the pair goes to review without the place bonus. Only different event types discard a pair. Event times compare as instants and match within 60 seconds, so `…00:32:25.551+00:00` and `…00:32:25` are the same time.
 
 ### What the assistant does
 
@@ -84,6 +84,13 @@ The strong-recommendation threshold for USGS/GDACS earthquake pairs that both ca
 
 ```sh
 uv run python scripts/link-calibration.py
+```
+
+Extraction on real Spanish text is measured on COEN-INDECI reports from Peru. Labels come from each report itself: the hazard type from its title through a fixed table (`INDECI_HAZARDS`), and department, province and district from its tables; predictions use only the description and context. Patterns were written looking only at the newer half (reports 17321–17589); the older half (13001–17320, 120 reports) is held out. On it, the event type was found in 116 of 116 reports in the six-type taxonomy (47 before; 23 of them also carry a second type, usually the rain that caused a landslide or flood), the district in 91.6% (0% before) and the province in 93.8% (0% before). The department reached 23.5% because narratives rarely name it. These are distant labels and recall only: extra places such as sector names are not penalized. Parsed reports are cached under `runtime/datasets/indeci/`.
+
+```sh
+uv run python scripts/indeci-evaluation.py fetch --count 240
+uv run python scripts/indeci-evaluation.py evaluate --label after
 ```
 
 ## Baseline-only workspace

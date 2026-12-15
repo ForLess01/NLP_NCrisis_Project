@@ -3,12 +3,13 @@ import collections
 import hashlib
 import json
 import math
+import re
 import sqlite3
 from pathlib import Path
 
 from .providers import ProviderError
 from .stats import upper_bound
-from .nlp import (SOURCE_LINK_THRESHOLD, STRONG_LINK_THRESHOLD, _instant, distance_km, extract, score_candidate,
+from .nlp import (SOURCE_LINK_THRESHOLD, STRONG_LINK_THRESHOLD, _instant, _place_key, distance_km, extract, score_candidate,
                   source_difference)
 
 def validate_gold(data, max_records=500):
@@ -264,3 +265,50 @@ def production_link_pairs(documents, max_km=GOLD_MAX_KM, max_seconds=GOLD_MAX_SE
                           'score': scored['score'] if scored else 0.0,
                           'eligible': bool(scored) and score_candidate(a, b, threshold=0.0)['decision'] == 'same_candidate'})
     return pairs
+
+
+# COEN-INDECI hazard names (report titles) mapped to the extractor's six event types. Hazards outside
+# that taxonomy (frost, swell, transport accidents...) map to None and are not scored for type.
+INDECI_HAZARDS = [
+    (r'INCENDIO', 'fire'),
+    (r'INUNDACI[ÓO]N|DESBORDE', 'flood'),
+    (r'HUAICO|DESLIZAMIENTO|DERRUMBE|DESPRENDIMIENTO|ALUD', 'landslide'),
+    (r'SISMO|TERREMOTO', 'earthquake'),
+    (r'LLUVIAS?|PRECIPITACI|GRANIZADA|NEVADA|VIENTOS? FUERTES?|TORMENTA', 'storm'),
+    (r'SEQU[ÍI]A|D[ÉE]FICIT H[ÍI]DRICO', 'drought'),
+]
+
+
+def indeci_gold(report):
+    """Distant labels for one COEN-INDECI report: hazard type from its title, places from its tables."""
+    hits = [(match.start(), kind) for pattern, kind in INDECI_HAZARDS for match in [re.search(pattern, report['title'])] if match]
+    return {'event_type': min(hits)[1] if hits else None, **report['location']}
+
+
+def indeci_extraction(reports, extract_fn=extract):
+    """Extraction measured on the narrative (description and context, never the title) against distant labels."""
+    types = collections.Counter()
+    places = {level: collections.Counter() for level in ('department', 'province', 'district')}
+    for report in reports:
+        gold = indeci_gold(report)
+        mentions = extract_fn(f"{report['description']}\n\n{report['context']}".strip())
+        predicted = {mention['event_type'] for mention in mentions}
+        if gold['event_type'] is None:
+            types['out_of_taxonomy'] += 1
+        else:
+            types['scored'] += 1
+            types['correct' if gold['event_type'] in predicted else 'no_event' if not predicted else 'wrong_only'] += 1
+            # A correct report may still carry other types (rain that caused a flood): counted, not hidden.
+            types['correct_with_other_types'] += gold['event_type'] in predicted and len(predicted) > 1
+        found = {_place_key(loc['value']) for mention in mentions for loc in mention['locations']}
+        for level, counter in places.items():
+            if gold[level]:
+                counter['labeled'] += 1
+                counter['found'] += _place_key(gold[level]) in found
+    result = {'reports': len(reports),
+              'event_type': {key: types[key] for key in ('scored', 'correct', 'correct_with_other_types', 'no_event',
+                                                         'wrong_only', 'out_of_taxonomy')}}
+    for level, counter in places.items():
+        result[level] = {'labeled': counter['labeled'], 'found': counter['found'],
+                         'recall': round(counter['found'] / counter['labeled'], 3) if counter['labeled'] else None}
+    return result

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from ncrisis.sources import INDECI_UPLOADS, SourceError, Sources, indeci_report, pdf_text
+from ncrisis.sources import INDECI_UPLOADS, SourceError, Sources, indeci_items, indeci_report, pdf_text
 from ncrisis.store import Store
 
 FOOTER = ('Distribución: A los tres niveles de Gobierno (Nacional, Regional y Local).\n'
@@ -251,3 +251,11 @@ def test_numbers_inside_the_narrative_are_not_headings():
                                '- El incendio afectó:\n2. Viviendas sin daños.')
     report = indeci_report(text)
     assert '2. Viviendas sin daños.' in report['context'] and report['previous'] == ['17353']
+
+
+def test_upload_urls_with_dot_segments_or_queries_are_refused():
+    base = INDECI_UPLOADS + '2026/12/REPORTE-COMPLEMENTARIO-1.pdf'
+    bad = [INDECI_UPLOADS + '../../x/REPORTE-COMPLEMENTARIO-1.pdf', INDECI_UPLOADS + '2026/%2e%2e/REPORTE-COMPLEMENTARIO-1.pdf',
+           base + '?redirect=https://example.com', base + '#x', 'https://portal.indeci.gob.pe.evil.com/wp-content/uploads/REPORTE-COMPLEMENTARIO-1.pdf']
+    listing = [{**media(i, 'x'), 'source_url': url} for i, url in enumerate([base, *bad])]
+    assert [item['source_url'] for item in indeci_items(listing)] == [base]

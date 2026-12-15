@@ -264,13 +264,21 @@ def indeci_report(text):
             'event_time': event_time, 'text': narrative[:MAX_TEXT], 'truncated': len(narrative) > MAX_TEXT}
 
 
+def _indeci_upload(url):
+    """True only for a plain file under the portal's upload folder: no dot segments, query or fragment."""
+    if not isinstance(url, str) or not url.startswith(INDECI_UPLOADS):
+        return False
+    parts = parse.urlsplit(url)
+    segments = parse.unquote(parts.path).split('/')
+    return not parts.query and not parts.fragment and '.' not in segments and '..' not in segments
+
+
 def indeci_items(payload):
     if not isinstance(payload, list):
         raise SourceError('malformed_response')
     # Only PDFs on the portal's own upload folder are ever downloaded.
     return [item for item in payload if isinstance(item, dict) and item.get('mime_type') == 'application/pdf'
-            and isinstance(item.get('source_url'), str) and item['source_url'].startswith(INDECI_UPLOADS)
-            and 'REPORTE-COMPLEMENTARIO' in item['source_url'].upper()]
+            and _indeci_upload(item.get('source_url')) and 'REPORTE-COMPLEMENTARIO' in item['source_url'].upper()]
 
 
 class Sources:

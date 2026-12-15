@@ -6,17 +6,24 @@ from datetime import datetime, timezone
 from difflib import SequenceMatcher
 
 EVENTS = {
-    'flood': r'\b(?:flood(?:ing|s)?|inundaci[oó]n(?:es)?)\b',
+    'flood': r'\b(?:flood(?:ing|s)?|inundaci[oó]n(?:es)?|desbordes?)\b',
     'fire': r'\b(?:fire(?:s)?|wildfire(?:s)?|incendio(?:s)?)\b',
     'earthquake': r'\b(?:earthquake(?:s)?|terremoto(?:s)?|sismo(?:s)?)\b',
-    'storm': r'\b(?:storm(?:s)?|hurricane(?:s)?|tormenta(?:s)?|hurac[aá]n(?:es)?)\b',
-    'landslide': r'\b(?:landslide(?:s)?|deslizamiento(?:s)?|huaico(?:s)?)\b',
+    # Peruvian reports name heavy rain, hail, snowfall and strong wind as separate hazards; they count as storms.
+    'storm': r'\b(?:storm(?:s)?|hurricane(?:s)?|tormenta(?:s)?|hurac[aá]n(?:es)?|lluvias? (?:intensas?|fuertes?)'
+             r'|precipitaciones (?:intensas|pluviales)|granizadas?|nevadas?|vientos? fuertes?)\b',
+    'landslide': r'\b(?:landslide(?:s)?|deslizamiento(?:s)?|huaico(?:s)?|derrumbes?|desprendimientos? de rocas|aluvi[oó]n(?:es)?)\b',
     'drought': r'\b(?:drought|sequ[ií]a)\b',
 }
 LOCATION = re.compile(r'\b(?:in|near|en|cerca de)\s+([A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ-]*(?:(?:\s+(?:de|del))?\s+[A-ZÁÉÍÓÚÑ][\w-]*){0,3})')
 # "36 km WNW of Ollagüe, Chile": the place and each enclosing region become separate location evidence.
 OFFSET = re.compile(r'\b\d+(?:\.\d+)?\s*km\s+[NSEW]{1,3}\s+of\s+')
 CONNECTORS = {'de', 'del', 'la', 'las', 'los'}
+# Spanish administrative nouns that introduce place names: "distrito de Totos", "distrito y provincia de Piura",
+# "los sectores de Coapata y Barrerías", "distrito Lurigancho Chosica".
+_ADMIN_NOUN = (r'(?:distritos?|provincias?|departamentos?|regi[oó]n(?:es)?|centros? poblados?|localidad(?:es)?'
+               r'|comunidad(?:es)?(?: (?:campesinas?|nativas?))?|caser[ií]os?|sector(?:es)?|anexos?|barrios?)')
+ADMIN_PLACE = re.compile(rf'\b{_ADMIN_NOUN}(?: y {_ADMIN_NOUN})? (?:del? (?:(?:la|las|los) )?)?(?=[A-ZÁÉÍÓÚÑ])', re.I)
 QUANTITY = re.compile(r'\b(\d[\d,.]*)\s+(homes?|houses?|deaths?|dead|injured|people|families|viviendas?|casas?|muertos?|heridos?|personas?|familias)\b', re.I)
 NEEDS = re.compile(r'\b(?:needs?|requires?|necesita(?:n)?|requiere(?:n)?)\s+(water|food|shelter|medicine|agua|alimentos|refugio|medicinas)\b', re.I)
 DATES = re.compile(r'\b(?:\d{4}-\d{2}-\d{2}|today|yesterday|hoy|ayer)\b', re.I)
@@ -49,6 +56,33 @@ def _offset_places(fragment):
             position = last + comma.end()
 
 
+def _name_end(fragment, position):
+    """End of a capitalized place name starting at `position`; connectors may join words but never end a name."""
+    end = None
+    for word in re.finditer(r'\S+', fragment[position:]):
+        token = word.group()
+        clean = token.rstrip('.,;:)')
+        if clean[:1].isupper():
+            end = position + word.start() + len(clean)
+            if clean != token:
+                break
+        elif token not in CONNECTORS or end is None:
+            break
+    return end
+
+
+def _admin_places(fragment):
+    """Yield (start, end) of place names introduced by Spanish administrative nouns, lists included."""
+    for match in ADMIN_PLACE.finditer(fragment):
+        position = match.end()
+        while (end := _name_end(fragment, position)) is not None:
+            yield position, end
+            more = re.match(r'(?:\s*,\s*|\s+y\s+)(?=[A-ZÁÉÍÓÚÑ])', fragment[end:])
+            if not more:
+                break
+            position = end + more.end()
+
+
 def extract(text, classify=None):
     mentions = []
     for sentence in re.finditer(r'(?:[^.!?\n]|(?<=\d)\.(?=\d))+(?:[.!?]|$)', text):
@@ -67,6 +101,9 @@ def extract(text, classify=None):
                 start += 1
             locations = [evidence(text, sentence.start()+m.start(1), sentence.start()+m.end(1), 'location', m.group(1)) for m in LOCATION.finditer(fragment)]
             locations += [evidence(text, sentence.start()+a, sentence.start()+b, 'location', fragment[a:b]) for a, b in _offset_places(fragment)]
+            seen = {(loc['start'], loc['end']) for loc in locations}
+            locations += [evidence(text, sentence.start()+a, sentence.start()+b, 'location', fragment[a:b])
+                          for a, b in _admin_places(fragment) if (sentence.start()+a, sentence.start()+b) not in seen]
             claims = [evidence(text, sentence.start()+m.start(), sentence.start()+m.end(), 'quantity', {'quantity': m.group(1), 'unit': m.group(2).lower()}) for m in QUANTITY.finditer(fragment)]
             claims += [evidence(text, sentence.start()+m.start(), sentence.start()+m.end(), 'need', m.group(1).lower()) for m in NEEDS.finditer(fragment)]
             times = [evidence(text, sentence.start()+m.start(), sentence.start()+m.end(), 'time_expression', m.group()) for m in DATES.finditer(fragment)]
