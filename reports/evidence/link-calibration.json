@@ -1,0 +1,74 @@
+{
+  "periods": {
+    "calibration": [
+      "2026-07-01",
+      "2026-09-30"
+    ],
+    "test": [
+      "2026-10-01",
+      "2026-11-30"
+    ]
+  },
+  "gold": "same event if source coordinates within 50 km and origin times within 120 s",
+  "criterion": "most true recommendations with the one-sided 95% Clopper-Pearson upper bound of wrong recommendations <= 5%",
+  "calibration": {
+    "usgs": 2227,
+    "gdacs_earthquakes": 1591,
+    "pairs_after_metadata_rules": 2731,
+    "positives": 1536
+  },
+  "test": {
+    "usgs": 1468,
+    "gdacs_earthquakes": 1119,
+    "pairs_after_metadata_rules": 2461,
+    "positives": 1093
+  },
+  "chosen": {
+    "threshold": 0.46,
+    "max_error": 0.05,
+    "confidence": 0.95,
+    "calibration": {
+      "threshold": 0.46,
+      "pairs": 2731,
+      "positives": 1536,
+      "recommended": 1304,
+      "wrong": 14,
+      "true_recommended": 1290,
+      "recall": 0.83984375,
+      "upper_bound": 0.01673333774394781
+    }
+  },
+  "test_at_chosen": {
+    "threshold": 0.46,
+    "pairs": 2461,
+    "positives": 1093,
+    "recommended": 878,
+    "wrong": 7,
+    "true_recommended": 871,
+    "recall": 0.7968892955169259,
+    "upper_bound": 0.014922670918451387
+  },
+  "previous_threshold": {
+    "threshold": 0.86,
+    "calibration": {
+      "threshold": 0.86,
+      "pairs": 2731,
+      "positives": 1536,
+      "recommended": 0,
+      "wrong": 0,
+      "true_recommended": 0,
+      "recall": 0.0,
+      "upper_bound": 1.0
+    },
+    "test": {
+      "threshold": 0.86,
+      "pairs": 2461,
+      "positives": 1093,
+      "recommended": 0,
+      "wrong": 0,
+      "true_recommended": 0,
+      "recall": 0.0,
+      "upper_bound": 1.0
+    }
+  }
+}

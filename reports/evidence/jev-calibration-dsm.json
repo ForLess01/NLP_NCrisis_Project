@@ -1,0 +1,139 @@
+{
+ "dataset": "dsm",
+ "seed": null,
+ "splits": {
+  "calibration": "dev",
+  "test": "test"
+ },
+ "models": [
+  "typesafe-ai/jev-1.14.0"
+ ],
+ "criterion": "most decided records with the one-sided 95% Clopper-Pearson upper bound of the error rate <= 5% for accepted and for rejected decisions, each",
+ "chosen": {
+  "accept": 0.61,
+  "reject": 0.0
+ },
+ "calibration": {
+  "accept": 0.61,
+  "reject": 0.0,
+  "total": 935,
+  "decided": 59,
+  "coverage": 0.06310160427807486,
+  "outcomes": {
+   "provider_uncertain": 771,
+   "relevant_event_outside_lexicon": 105,
+   "decided": 59
+  },
+  "accepted": 59,
+  "accepted_wrong": 0,
+  "accepted_upper_bound": 0.04950760988822694,
+  "rejected": 0,
+  "rejected_wrong": 0,
+  "rejected_upper_bound": 1.0
+ },
+ "test": {
+  "accept": 0.61,
+  "reject": 0.0,
+  "total": 1710,
+  "decided": 79,
+  "coverage": 0.046198830409356725,
+  "outcomes": {
+   "provider_uncertain": 1409,
+   "relevant_event_outside_lexicon": 222,
+   "decided": 79
+  },
+  "accepted": 79,
+  "accepted_wrong": 1,
+  "accepted_upper_bound": 0.05864463025033904,
+  "rejected": 0,
+  "rejected_wrong": 0,
+  "rejected_upper_bound": 1.0
+ },
+ "test_by_event": {
+  "dsm": {
+   "accept": 0.61,
+   "reject": 0.0,
+   "total": 1710,
+   "decided": 79,
+   "coverage": 0.046198830409356725,
+   "outcomes": {
+    "provider_uncertain": 1409,
+    "relevant_event_outside_lexicon": 222,
+    "decided": 79
+   },
+   "accepted": 79,
+   "accepted_wrong": 1,
+   "accepted_upper_bound": 0.05864463025033904,
+   "rejected": 0,
+   "rejected_wrong": 0,
+   "rejected_upper_bound": 1.0
+  }
+ },
+ "previous": {
+  "thresholds": {
+   "accept": 0.9,
+   "reject": 0.1
+  },
+  "calibration": {
+   "accept": 0.9,
+   "reject": 0.1,
+   "total": 935,
+   "decided": 371,
+   "coverage": 0.3967914438502674,
+   "outcomes": {
+    "provider_uncertain": 552,
+    "decided": 371,
+    "relevant_event_outside_lexicon": 12
+   },
+   "accepted": 19,
+   "accepted_wrong": 0,
+   "accepted_upper_bound": 0.14586850331224344,
+   "rejected": 352,
+   "rejected_wrong": 74,
+   "rejected_upper_bound": 0.24913587259236977
+  },
+  "test": {
+   "accept": 0.9,
+   "reject": 0.1,
+   "total": 1710,
+   "decided": 674,
+   "coverage": 0.39415204678362575,
+   "outcomes": {
+    "provider_uncertain": 1011,
+    "decided": 674,
+    "relevant_event_outside_lexicon": 25
+   },
+   "accepted": 28,
+   "accepted_wrong": 0,
+   "accepted_upper_bound": 0.10146573557272469,
+   "rejected": 646,
+   "rejected_wrong": 114,
+   "rejected_upper_bound": 0.20300240303487882
+  }
+ },
+ "baseline_lexicon": {
+  "calibration": {
+   "relevance": {
+    "precision": 0.7421875,
+    "recall": 0.2560646900269542,
+    "f1": 0.3807615230460922,
+    "tp": 95,
+    "fp": 33,
+    "fn": 276
+   },
+   "coverage": 1.0
+  },
+  "test": {
+   "relevance": {
+    "precision": 0.7633136094674556,
+    "recall": 0.19486404833836857,
+    "f1": 0.3104693140794224,
+    "tp": 129,
+    "fp": 40,
+    "fn": 533
+   },
+   "coverage": 1.0
+  }
+ },
+ "rows": "reports/evidence/jev-rows-dsm.jsonl"
+}

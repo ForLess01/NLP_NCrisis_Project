@@ -122,3 +122,12 @@ def test_different_places_reach_the_review_queue_but_event_types_do_not(tmp_path
         store.analyze(identifier, 'baseline')
     relations = store.relations()
     assert len(relations) == 1 and {relations[0]['left_evidence'], relations[0]['right_evidence']} == {'Earthquake in Lima.', 'Earthquake in Cusco.'}
+
+
+def test_strong_link_threshold_is_a_parameter_with_the_module_default():
+    from ncrisis.nlp import STRONG_LINK_THRESHOLD
+    left, right = _quake('Earthquake in Chile.', '2026-12-13'), _quake('Earthquake in Chile now.', '2026-12-13')
+    score = score_candidate(left, right)['score']
+    assert score_candidate(left, right, threshold=score)['decision'] == 'same_candidate'
+    assert score_candidate(left, right, threshold=score + 0.01)['decision'] == 'uncertain'
+    assert score_candidate(left, right) == score_candidate(left, right, threshold=STRONG_LINK_THRESHOLD)

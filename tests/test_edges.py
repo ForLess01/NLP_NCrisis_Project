@@ -101,3 +101,50 @@ def test_bundled_context_challenge_is_valid_synthetic_gold():
     from pathlib import Path
     gold = json.loads((Path(__file__).parent/'data'/'pe-es-challenge-v1.json').read_text(encoding='utf8'))
     assert validate_gold(gold)['synthetic'] is True and len(gold['records']) == 24
+
+
+class _AbstainingProvider:
+    """Returns baseline events except for one record, where it abstains like Jev does."""
+    def __init__(self, abstain_on):
+        self.abstain_on, self.base = abstain_on, Providers()
+
+    def analyze(self, provider, text, language='unknown'):
+        if text == self.abstain_on:
+            raise ProviderError('provider_uncertain', {'answers': {}}, 'jev-test')
+        return self.base.analyze('baseline', text, language=language)
+
+
+def test_provider_abstention_is_reported_as_coverage_not_a_crash():
+    gold = {'name': 'abstention', 'records': [
+        {'id': 'a', 'text': 'A flood in Lima damaged 12 homes.', 'relevant': True, 'spans': [], 'event_types': ['flood']},
+        {'id': 'b', 'text': 'A fire in Cusco destroyed two homes.', 'relevant': True, 'spans': [], 'event_types': ['fire']},
+        {'id': 'c', 'text': 'The library opens at nine.', 'relevant': False, 'spans': [], 'event_types': []},
+    ]}
+    result = evaluate(_AbstainingProvider('A fire in Cusco destroyed two homes.'), 'jev', gold)
+    assert result['outcomes'] == {'decided': 2, 'provider_uncertain': 1}
+    assert result['coverage'] == 2/3
+    assert (result['relevance']['tp'], result['relevance']['fp'], result['relevance']['fn']) == (1, 0, 0)
+
+
+def test_baseline_evaluation_decides_every_record():
+    result = evaluate(Providers(), 'baseline', SYNTHETIC_GOLD)
+    assert result['coverage'] == 1.0 and result['outcomes'] == {'decided': len(SYNTHETIC_GOLD['records'])}
+
+
+def test_rejected_credentials_stop_the_evaluation_after_one_request():
+    calls = []
+    def transport(*args):
+        calls.append(args)
+        raise ProviderError('http_401')
+    providers = Providers(transport=transport)
+    providers.jev_key = 'expired'
+    with pytest.raises(ProviderError, match='http_401'):
+        evaluate(providers, 'jev', SYNTHETIC_GOLD)
+    assert len(calls) == 1
+
+
+def test_relevance_only_gold_reports_no_span_metric():
+    gold = {'name': 'relevance only', 'spans_annotated': False, 'records': [
+        {'id': 'a', 'text': 'A flood in Lima damaged 12 homes.', 'relevant': True, 'spans': [], 'event_types': ['flood']}]}
+    result = evaluate(Providers(), 'baseline', gold)
+    assert result['spans'] is None and result['relevance']['tp'] == 1

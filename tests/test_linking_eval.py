@@ -55,6 +55,9 @@ def test_source_time_configuration_uses_each_documents_source_event_time():
     configurations = evaluate_linking(docs)['configurations']
     assert configurations['text_only']['operating_point']['tp'] == 0
     assert configurations['source_time']['operating_point']['tp'] == 1
+    # Each configuration is scored at the threshold production applies to it.
+    assert configurations['text_only']['operating_point']['threshold'] == 0.86
+    assert configurations['source_time']['operating_point']['threshold'] == 0.46
 
 
 def test_missing_earthquake_mention_is_a_false_negative_and_ties_rank_pessimistically():
@@ -140,3 +143,56 @@ def test_true_pairs_with_differently_named_places_are_not_discarded():
     assert text_only['positives_discarded'] == 0
     low = next(row for row in text_only['threshold_sweep'] if row['threshold'] == 0.3)
     assert low['tp'] == 1
+
+
+from ncrisis.evaluation import choose_link_threshold
+
+
+def test_link_threshold_maximizes_true_recommendations_under_the_error_bound():
+    pairs = [{'truth': True, 'score': 0.9, 'eligible': True}] * 80 + [{'truth': True, 'score': 0.7, 'eligible': True}] * 80
+    pairs += [{'truth': False, 'score': 0.75, 'eligible': True}] * 20 + [{'truth': True, 'score': 0.95, 'eligible': False}] * 5
+    chosen = choose_link_threshold(pairs, max_error=0.05)
+    assert 0.75 < chosen['threshold'] <= 0.9
+    assert (chosen['calibration']['recommended'], chosen['calibration']['wrong']) == (80, 0)
+    assert chosen['calibration']['positives'] == 165
+
+
+def test_no_link_threshold_is_invented_when_none_meets_the_bound():
+    pairs = [{'truth': True, 'score': 0.8, 'eligible': True}] * 10 + [{'truth': False, 'score': 0.8, 'eligible': True}] * 10
+    assert choose_link_threshold(pairs, max_error=0.05) is None
+
+
+from ncrisis.evaluation import production_link_pairs
+
+
+def test_production_pairs_keep_only_what_metadata_rules_let_through():
+    docs = [
+        doc('usgs', 'main', 'M 6.1 - 20 km N of Hihifo, Tonga (earthquake)', -15.8, -173.8, '2026-09-01T10:00:00+00:00'),
+        doc('usgs', 'after', 'M 4.9 - 25 km N of Hihifo, Tonga (earthquake)', -15.75, -173.8, '2026-09-01T10:20:00+00:00'),
+        doc('usgs', 'far', 'M 5.0 - 10 km S of Ovalle, Chile (earthquake)', -30.7, -71.4, '2026-09-01T10:00:00+00:00'),
+        doc('gdacs', 'EQ-1', 'Green M 6.1 Earthquake in Tonga at: 01 Sep 2026 10:00:00.', -15.8, -173.8, '2026-09-01T10:00:00'),
+    ]
+    pairs = production_link_pairs(docs)
+    assert sorted((p['usgs'], p['truth']) for p in pairs) == [('after', False), ('main', True)]  # 'far' is ruled out by distance
+    main = next(p for p in pairs if p['usgs'] == 'main')
+    assert main['eligible'] is True and 0 < main['score'] <= 1
+
+
+def _gold(tmp_path, count):
+    records = [{'id': f'r{i}', 'text': 'Earthquake in Chile.', 'relevant': True, 'spans': [], 'event_types': ['earthquake']}
+               for i in range(count)]
+    target = tmp_path / 'gold.json'
+    target.write_text(json.dumps({'name': 'cli', 'records': records, 'synthetic': True, 'spans_annotated': False}))
+    return str(target)
+
+
+def test_cli_evaluate_keeps_the_500_record_cap_by_default(tmp_path):
+    result = _cli('evaluate', '--gold', _gold(tmp_path, 501))
+    assert result.returncode == 1 and 'Gold must be an object with 1–500 records' in result.stderr
+    assert _cli('evaluate', '--gold', _gold(tmp_path, 500)).returncode == 0
+
+
+def test_cli_evaluate_max_records_raises_the_cap(tmp_path):
+    result = _cli('evaluate', '--gold', _gold(tmp_path, 501), '--max-records', '1200')
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)['coverage'] == 1.0

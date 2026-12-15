@@ -102,3 +102,23 @@ def test_ruled_out_records_do_not_exhaust_the_candidate_window(tmp_path):
     add('gdacs', 'EQ-1', 'Green M 4.6 Earthquake in Mariana Islands Region at: 14 Dec 2026 16:20:51.', 19.6776, 146.1037)
     relations = store.relations()
     assert len(relations) == 1 and 'Mariana' in relations[0]['right_evidence']
+
+
+def test_calibrated_threshold_applies_only_to_timed_usgs_gdacs_pairs(tmp_path):
+    from ncrisis.nlp import SOURCE_LINK_THRESHOLD, STRONG_LINK_THRESHOLD
+    store = Store(tmp_path / 'scoped.sqlite')
+    def add(namespace, source_id, text, event_time=None, lat=None, lon=None):
+        identifier, _ = store.add_document(normalize({'text': text, 'source_namespace': namespace, 'source_id': source_id,
+                                                      'event_time': event_time, 'lat': lat, 'lon': lon}))
+        store.analyze(identifier, 'baseline')
+    add('usgs', 'us1', 'M 4.6 - 85 km N of Yelizovo, Russia (earthquake)', '2026-10-01T10:00:00+00:00', 53.9, 158.4)
+    add('gdacs', 'EQ-1', 'Green M 4.6 Earthquake in Russia at: 01 Oct 2026 10:00:00.', '2026-10-01T10:00:00', 53.9, 158.4)
+    add('user', 'a', 'Flood in Lima.')
+    add('user', 'b', 'Heavy rains caused a flood in Lima overnight, residents report.')
+    relations = {frozenset((r['left_evidence'][:5], r['right_evidence'][:5])): r for r in store.relations()}
+    source = relations[frozenset(('M 4.6', 'Green'))]
+    user = relations[frozenset(('Flood', 'Heavy'))]
+    assert SOURCE_LINK_THRESHOLD <= source['score'] < STRONG_LINK_THRESHOLD
+    assert source['reason'] == 'Strong candidate evidence; not causal proof' and source['state'] == 'uncertain'
+    assert SOURCE_LINK_THRESHOLD <= user['score'] < STRONG_LINK_THRESHOLD
+    assert user['reason'].startswith('Type/text/place/time evidence')

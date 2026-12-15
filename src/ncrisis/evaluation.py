@@ -1,19 +1,26 @@
 """Diagnostic metrics against user-supplied annotated gold, plus a linking check whose labels come from source metadata."""
+import collections
 import hashlib
 import json
 import math
 import sqlite3
 from pathlib import Path
 
-from .nlp import _instant, distance_km, extract, score_candidate, source_difference
+from .providers import ProviderError
+from .stats import upper_bound
+from .nlp import (SOURCE_LINK_THRESHOLD, STRONG_LINK_THRESHOLD, _instant, distance_km, extract, score_candidate,
+                  source_difference)
 
-def validate_gold(data):
-    if not isinstance(data, dict) or not isinstance(data.get('records'), list) or not 1 <= len(data['records']) <= 500:
-        raise ValueError('Gold must be an object with 1–500 records')
+def validate_gold(data, max_records=500):
+    """Uploads keep the 500-record cap; local command-line evaluation may raise it."""
+    if not isinstance(data, dict) or not isinstance(data.get('records'), list) or not 1 <= len(data['records']) <= max_records:
+        raise ValueError(f'Gold must be an object with 1–{max_records} records')
     if not isinstance(data.get('name'), str) or not 1 <= len(data['name']) <= 120:
         raise ValueError('Gold name is required (maximum 120 characters)')
     if not isinstance(data.get('synthetic', False), bool):
         raise ValueError('Gold synthetic flag must be a boolean')
+    if not isinstance(data.get('spans_annotated', True), bool):
+        raise ValueError('Gold spans_annotated flag must be a boolean')
     ids = set()
     for row in data['records']:
         if not isinstance(row, dict) or not isinstance(row.get('id'), str) or row['id'] in ids:
@@ -38,15 +45,29 @@ def metric(tp, fp, fn):
     return {'precision':precision,'recall':recall,'f1':f1,'tp':tp,'fp':fp,'fn':fn}
 
 
-def evaluate(providers, provider, gold):
+# Errors that would repeat on every record: the run stops instead of reporting them as coverage.
+RUN_STOPPING_ERRORS = {'disabled_by_user', 'unconfigured', 'unknown_provider', 'http_401', 'http_403'}
+
+
+def evaluate(providers, provider, gold, max_records=500):
     if gold is None:
         raise ValueError('Annotated gold is required; NCrisis has no built-in evaluation data')
-    rows = validate_gold(gold)['records']
-    predicted = []
+    rows = validate_gold(gold, max_records)['records']
+    predicted, decided_rows = [], []
+    outcomes = collections.Counter()
     rel = [0, 0, 0]
     spans = [0, 0, 0]
     for row in rows:
-        events, _model = providers.analyze(provider, row['text'], language=row.get('language', 'unknown'))
+        try:
+            events, _model = providers.analyze(provider, row['text'], language=row.get('language', 'unknown'))
+        except ProviderError as exc:
+            if str(exc) in RUN_STOPPING_ERRORS:
+                raise
+            # An abstaining or failing provider made no prediction: count it as lost coverage, never as a negative.
+            outcomes[str(exc)] += 1
+            continue
+        outcomes['decided'] += 1
+        decided_rows.append(row)
         expected, actual = row['relevant'], bool(events)
         rel[0] += expected and actual
         rel[1] += not expected and actual
@@ -61,12 +82,12 @@ def evaluate(providers, provider, gold):
         predicted.append(events)
     pair = [0, 0, 0]
     considered = decided = false_merges = 0
-    for i, row in enumerate(rows):
+    for i, row in enumerate(decided_rows):
         for j in range(i):
-            if not row.get('incident') or not rows[j].get('incident'):
+            if not row.get('incident') or not decided_rows[j].get('incident'):
                 continue
             considered += 1
-            truth = row['incident'] == rows[j]['incident']
+            truth = row['incident'] == decided_rows[j]['incident']
             if not predicted[i] or not predicted[j]:
                 if truth:
                     pair[2] += 1
@@ -84,10 +105,12 @@ def evaluate(providers, provider, gold):
         'name': gold['name'],
         'records_hash': hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest(),
         'synthetic': synthetic, 'provider': provider, 'records': len(rows),
-        'relevance': metric(*rel), 'spans': metric(*spans), 'pairs': metric(*pair),
+        # Relevance-only gold (spans_annotated: false) has no span annotation to score against.
+        'relevance': metric(*rel), 'spans': metric(*spans) if gold.get('spans_annotated', True) else None, 'pairs': metric(*pair),
         'pair_coverage': decided/considered if considered else None,
         'pair_count': considered, 'false_merges': false_merges,
-        'limitations': f'Diagnostic only. {origin} Exact sentence-span scoring; pair scoring uses first mention per matched record. Not corpus-wide accuracy, general NER, or causal evidence.',
+        'outcomes': dict(outcomes), 'coverage': outcomes['decided']/len(rows),
+        'limitations': f'Diagnostic only. {origin} Metrics cover decided records; coverage is the decided share. Exact sentence-span scoring; pair scoring uses first mention per matched record. Not corpus-wide accuracy, general NER, or causal evidence.',
     }
 
 
@@ -95,7 +118,6 @@ def evaluate(providers, provider, gold):
 # predictions come from the text pipeline. The gold is never fed to the scorer under evaluation.
 GOLD_MAX_KM = 50
 GOLD_MAX_SECONDS = 120
-OPERATING_THRESHOLD = 0.86
 SWEEP = [round(0.3 + 0.05*i, 2) for i in range(14)]
 
 
@@ -128,16 +150,18 @@ def _mention(document, source_time):
 
 
 def _configuration(pairs, mentions, source_time):
+    # The threshold production applies: calibrated for timed USGS-GDACS pairs, policy for pairs without times.
+    threshold = SOURCE_LINK_THRESHOLD if source_time else STRONG_LINK_THRESHOLD
     scored = []
     for left, right, truth in pairs:
         a, b = mentions[source_time][id(left)], mentions[source_time][id(right)]
-        scored.append((left, right, truth, score_candidate(a, b) if a and b else None))
+        scored.append((left, right, truth, score_candidate(a, b, threshold) if a and b else None))
     def counts(predict):
         tp = sum(truth and predict(s) for _, _, truth, s in scored)
         fp = sum(not truth and predict(s) for _, _, truth, s in scored)
         fn = sum(truth and not predict(s) for _, _, truth, s in scored)
         return metric(tp, fp, fn)
-    point = {'threshold': OPERATING_THRESHOLD, **counts(lambda s: bool(s) and s['decision'] == 'same_candidate')}
+    point = {'threshold': threshold, **counts(lambda s: bool(s) and s['decision'] == 'same_candidate')}
     sweep = [{'threshold': t, **counts(lambda s, t=t: bool(s) and s['score'] >= t)} for t in SWEEP]
     # Rank each GDACS earthquake's true USGS match among all USGS candidates; ties count against the match.
     by_query = {}
@@ -191,3 +215,52 @@ def evaluate_linking(documents, max_km=GOLD_MAX_KM, max_seconds=GOLD_MAX_SECONDS
                         'not general incident linking. Metadata-rule retention is true by construction. The threshold '
                         'sweep is in-sample: a best threshold chosen here is not a held-out result.'),
     }
+
+
+def choose_link_threshold(pairs, max_error=0.05, confidence=0.95):
+    """Pick the strong-recommendation threshold that recommends the most true pairs while the one-sided upper
+    confidence bound of the wrong-recommendation rate stays at or below max_error. Each pair carries its label
+    (truth), production score and whether anything but the score blocks a recommendation (eligible)."""
+    best = None
+    # Every value the score can take: 0.20 (no text, place or time evidence) to 1.00.
+    for threshold in [round(0.2 + 0.01*i, 2) for i in range(81)]:
+        result = link_threshold_report(pairs, threshold, confidence)
+        if result['recommended'] and result['upper_bound'] <= max_error:
+            if best is None or (result['true_recommended'], threshold) > (best['true_recommended'], best['threshold']):
+                best = result
+    if best is None:
+        return None
+    return {'threshold': best['threshold'], 'max_error': max_error, 'confidence': confidence, 'calibration': best}
+
+
+def link_threshold_report(pairs, threshold, confidence=0.95):
+    recommended = [p for p in pairs if p['eligible'] and p['score'] >= threshold]
+    wrong = sum(not p['truth'] for p in recommended)
+    positives = sum(p['truth'] for p in pairs)
+    return {'threshold': threshold, 'pairs': len(pairs), 'positives': positives, 'recommended': len(recommended),
+            'wrong': wrong, 'true_recommended': len(recommended) - wrong,
+            'recall': (len(recommended) - wrong) / positives if positives else None,
+            'upper_bound': upper_bound(wrong, len(recommended), confidence)}
+
+
+def production_link_pairs(documents, max_km=GOLD_MAX_KM, max_seconds=GOLD_MAX_SECONDS):
+    """USGS x GDACS earthquake pairs that the source-metadata rules let through to scoring, as production sees them,
+    each with its metadata label, production score (text plus source event time) and eligibility for a strong
+    recommendation apart from the score."""
+    usgs = [d for d in documents if d['source_namespace'] == 'usgs' and None not in (d['lat'], d['lon'], d['event_time'])]
+    gdacs = [d for d in documents if d['source_namespace'] == 'gdacs' and d['source_id'].startswith('EQ-')
+             and None not in (d['lat'], d['lon'], d['event_time'])]
+    mentions = {id(d): _mention(d, True) for d in usgs + gdacs}
+    pairs = []
+    for left in usgs:
+        for right in gdacs:
+            if source_difference(left, right):
+                continue
+            seconds = _seconds(left, right)
+            truth = seconds is not None and distance_km(left, right) <= max_km and seconds <= max_seconds
+            a, b = mentions[id(left)], mentions[id(right)]
+            scored = score_candidate(a, b) if a and b else None
+            pairs.append({'usgs': left['source_id'], 'gdacs': right['source_id'], 'truth': truth,
+                          'score': scored['score'] if scored else 0.0,
+                          'eligible': bool(scored) and score_candidate(a, b, threshold=0.0)['decision'] == 'same_candidate'})
+    return pairs

@@ -14,6 +14,8 @@ def main():
     parser.add_argument('--db',default=os.getenv('NCRISIS_DB','runtime/ncrisis.sqlite'))
     parser.add_argument('--provider',choices=['baseline','minilm','ollama','jev'],default='baseline')
     parser.add_argument('--gold', help='Annotated JSON for the evaluate command')
+    parser.add_argument('--max-records', type=int, default=500,
+                        help='largest gold the evaluate command accepts (default 500, the upload cap)')
     args = parser.parse_args()
     if args.command == 'serve':
         import uvicorn
@@ -30,7 +32,7 @@ def main():
             parser.error('evaluate requires --gold with annotated JSON')
         with open(args.gold, encoding='utf8') as source:
             gold = json.load(source)
-        print(json.dumps(evaluate(Providers(),args.provider,gold),indent=2))
+        print(json.dumps(evaluate(Providers(),args.provider,gold,max_records=args.max_records),indent=2))
 
 if __name__ == '__main__':
     main()

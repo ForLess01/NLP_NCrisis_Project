@@ -1,0 +1,227 @@
+{
+ "dataset": "crisislex",
+ "seed": 20261215,
+ "splits": {
+  "calibration": [
+   "2012_Guatemala_earthquake",
+   "2013_Bohol_earthquake",
+   "2012_Colorado_wildfires",
+   "2012_Philipinnes_floods",
+   "2013_Alberta_floods",
+   "2012_Typhoon_Pablo"
+  ],
+  "test": [
+   "2012_Costa_Rica_earthquake",
+   "2013_Australia_bushfire",
+   "2013_Colorado_floods",
+   "2013_Queensland_floods",
+   "2013_Typhoon_Yolanda"
+  ]
+ },
+ "models": [
+  "typesafe-ai/jev-1.14.0"
+ ],
+ "criterion": "most decided records with the one-sided 95% Clopper-Pearson upper bound of the error rate <= 5% for accepted and for rejected decisions, each",
+ "chosen": {
+  "accept": 0.51,
+  "reject": 0.0
+ },
+ "calibration": {
+  "accept": 0.51,
+  "reject": 0.0,
+  "total": 1200,
+  "decided": 463,
+  "coverage": 0.3858333333333333,
+  "outcomes": {
+   "decided": 463,
+   "relevant_event_outside_lexicon": 547,
+   "provider_uncertain": 190
+  },
+  "accepted": 463,
+  "accepted_wrong": 14,
+  "accepted_upper_bound": 0.046867911281141046,
+  "rejected": 0,
+  "rejected_wrong": 0,
+  "rejected_upper_bound": 1.0
+ },
+ "test": {
+  "accept": 0.51,
+  "reject": 0.0,
+  "total": 1200,
+  "decided": 450,
+  "coverage": 0.375,
+  "outcomes": {
+   "provider_uncertain": 231,
+   "decided": 450,
+   "relevant_event_outside_lexicon": 518,
+   "no_probabilities": 1
+  },
+  "accepted": 450,
+  "accepted_wrong": 42,
+  "accepted_upper_bound": 0.11904420426015423,
+  "rejected": 0,
+  "rejected_wrong": 0,
+  "rejected_upper_bound": 1.0
+ },
+ "test_by_event": {
+  "2012_Costa_Rica_earthquake": {
+   "accept": 0.51,
+   "reject": 0.0,
+   "total": 240,
+   "decided": 144,
+   "coverage": 0.6,
+   "outcomes": {
+    "provider_uncertain": 48,
+    "decided": 144,
+    "relevant_event_outside_lexicon": 47,
+    "no_probabilities": 1
+   },
+   "accepted": 144,
+   "accepted_wrong": 40,
+   "accepted_upper_bound": 0.3457550654301654,
+   "rejected": 0,
+   "rejected_wrong": 0,
+   "rejected_upper_bound": 1.0
+  },
+  "2013_Australia_bushfire": {
+   "accept": 0.51,
+   "reject": 0.0,
+   "total": 240,
+   "decided": 107,
+   "coverage": 0.44583333333333336,
+   "outcomes": {
+    "provider_uncertain": 57,
+    "decided": 107,
+    "relevant_event_outside_lexicon": 76
+   },
+   "accepted": 107,
+   "accepted_wrong": 2,
+   "accepted_upper_bound": 0.057669121727387605,
+   "rejected": 0,
+   "rejected_wrong": 0,
+   "rejected_upper_bound": 1.0
+  },
+  "2013_Colorado_floods": {
+   "accept": 0.51,
+   "reject": 0.0,
+   "total": 240,
+   "decided": 119,
+   "coverage": 0.49583333333333335,
+   "outcomes": {
+    "decided": 119,
+    "relevant_event_outside_lexicon": 101,
+    "provider_uncertain": 20
+   },
+   "accepted": 119,
+   "accepted_wrong": 0,
+   "accepted_upper_bound": 0.02485999243042439,
+   "rejected": 0,
+   "rejected_wrong": 0,
+   "rejected_upper_bound": 1.0
+  },
+  "2013_Queensland_floods": {
+   "accept": 0.51,
+   "reject": 0.0,
+   "total": 240,
+   "decided": 67,
+   "coverage": 0.2791666666666667,
+   "outcomes": {
+    "decided": 67,
+    "relevant_event_outside_lexicon": 96,
+    "provider_uncertain": 77
+   },
+   "accepted": 67,
+   "accepted_wrong": 0,
+   "accepted_upper_bound": 0.04372755478188945,
+   "rejected": 0,
+   "rejected_wrong": 0,
+   "rejected_upper_bound": 1.0
+  },
+  "2013_Typhoon_Yolanda": {
+   "accept": 0.51,
+   "reject": 0.0,
+   "total": 240,
+   "decided": 13,
+   "coverage": 0.05416666666666667,
+   "outcomes": {
+    "provider_uncertain": 29,
+    "decided": 13,
+    "relevant_event_outside_lexicon": 198
+   },
+   "accepted": 13,
+   "accepted_wrong": 0,
+   "accepted_upper_bound": 0.20581666518655065,
+   "rejected": 0,
+   "rejected_wrong": 0,
+   "rejected_upper_bound": 1.0
+  }
+ },
+ "previous": {
+  "thresholds": {
+   "accept": 0.9,
+   "reject": 0.1
+  },
+  "calibration": {
+   "accept": 0.9,
+   "reject": 0.1,
+   "total": 1200,
+   "decided": 185,
+   "coverage": 0.15416666666666667,
+   "outcomes": {
+    "provider_uncertain": 950,
+    "decided": 185,
+    "relevant_event_outside_lexicon": 65
+   },
+   "accepted": 140,
+   "accepted_wrong": 3,
+   "accepted_upper_bound": 0.054449264970839586,
+   "rejected": 45,
+   "rejected_wrong": 5,
+   "rejected_upper_bound": 0.21953609544733207
+  },
+  "test": {
+   "accept": 0.9,
+   "reject": 0.1,
+   "total": 1200,
+   "decided": 168,
+   "coverage": 0.14,
+   "outcomes": {
+    "provider_uncertain": 950,
+    "decided": 168,
+    "no_probabilities": 1,
+    "relevant_event_outside_lexicon": 81
+   },
+   "accepted": 97,
+   "accepted_wrong": 2,
+   "accepted_upper_bound": 0.06348270514004026,
+   "rejected": 71,
+   "rejected_wrong": 6,
+   "rejected_upper_bound": 0.1599887789574404
+  }
+ },
+ "baseline_lexicon": {
+  "calibration": {
+   "relevance": {
+    "precision": 0.9588785046728971,
+    "recall": 0.4659400544959128,
+    "f1": 0.6271393643031785,
+    "tp": 513,
+    "fp": 22,
+    "fn": 588
+   },
+   "coverage": 1.0
+  },
+  "test": {
+   "relevance": {
+    "precision": 0.8842504743833017,
+    "recall": 0.4674022066198596,
+    "f1": 0.6115485564304461,
+    "tp": 466,
+    "fp": 61,
+    "fn": 531
+   },
+   "coverage": 1.0
+  }
+ },
+ "rows": "reports/evidence/jev-rows-crisislex.jsonl"
+}

@@ -78,6 +78,13 @@ def extract(text, classify=None):
     return mentions
 
 
+# Minimum score for a strong same-incident recommendation (never an automatic merge). Application policy for
+# pairs without labeled data: user reports and any pair lacking source origin times.
+STRONG_LINK_THRESHOLD = 0.86
+# Calibrated for USGS x GDACS earthquakes that both carry a source origin time: chosen on July-September 2026
+# (14 of 1,304 recommendations wrong) and verified on October-November 2026 (7 of 878 wrong; one-sided 95% upper
+# bound 1.5%), with labels from source coordinates and origin times. See scripts/link-calibration.py.
+SOURCE_LINK_THRESHOLD = 0.46
 # Two reports of one origin time differ in format and sub-second precision, not by minutes.
 SAME_TIME_SECONDS = 60
 
@@ -97,7 +104,8 @@ def _same_time(left, right):
     return left == right
 
 
-def score_candidate(left, right):
+def score_candidate(left, right, threshold=None):
+    threshold = STRONG_LINK_THRESHOLD if threshold is None else threshold
     if left['event_type'] != right['event_type']:
         return {'score': 0.0, 'decision': 'different', 'reason': 'Event types differ'}
     lp = {_place_key(p['value']) for p in left.get('locations', [])}
@@ -106,17 +114,25 @@ def score_candidate(left, right):
     place = bool(lp & rp)
     same_time = _same_time(left.get('event_time'), right.get('event_time'))
     time_match, time_conflict = same_time is True, same_time is False
-    score = 0.2 + 0.3*similarity + 0.3*place + 0.2*time_match
+    # The decision uses the same rounded score that is shown and stored.
+    score = round(0.2 + 0.3*similarity + 0.3*place + 0.2*time_match, 3)
     if lp and rp and not place:
         # Sources name one area at different granularity (Alaska / United States), so a place mismatch
         # earns no bonus and goes to a person instead of being discarded.
-        return {'score': round(score, 3), 'decision': 'uncertain', 'reason': 'Observed places differ; a person decides whether they name one area'}
-    decision = 'same_candidate' if score >= 0.86 and not time_conflict and not left.get('ambiguous') and not right.get('ambiguous') else 'uncertain'
-    return {'score': round(score, 3), 'decision': decision, 'reason': 'Type/text/place/time evidence; unknown time or place requires review' if decision == 'uncertain' else 'Strong candidate evidence; not causal proof'}
+        return {'score': score, 'decision': 'uncertain', 'reason': 'Observed places differ; a person decides whether they name one area'}
+    decision = 'same_candidate' if score >= threshold and not time_conflict and not left.get('ambiguous') and not right.get('ambiguous') else 'uncertain'
+    return {'score': score, 'decision': decision, 'reason': 'Type/text/place/time evidence; unknown time or place requires review' if decision == 'uncertain' else 'Strong candidate evidence; not causal proof'}
 
 
 # Sources whose record IDs each denote one distinct real-world event.
 DISTINCT_EVENT_SOURCES = ('usgs', 'gdacs')
+
+
+def link_threshold(left_document, right_document):
+    """The strong-recommendation threshold for a pair of documents: calibrated only where labels exist."""
+    sources = {left_document.get('source_namespace'), right_document.get('source_namespace')}
+    timed = left_document.get('event_time') and right_document.get('event_time')
+    return SOURCE_LINK_THRESHOLD if sources == set(DISTINCT_EVENT_SOURCES) and timed else STRONG_LINK_THRESHOLD
 SOURCE_DISTANCE_KM = 300
 SOURCE_ORIGIN_HOURS = 1
 

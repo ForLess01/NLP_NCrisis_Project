@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-15",
+  "gold": "tests/data/pe-es-challenge-v1.json (synthetic, 24 records)",
+  "route": "vercel_gateway",
+  "endpoint": "https://ai-gateway.vercel.sh/typesafe/v1/systemone",
+  "model": "typesafe-ai/jev",
+  "thresholds": {
+    "accept": 0.9,
+    "reject": 0.1
+  },
+  "auth": "Vercel OIDC token (vercel env pull), process environment only",
+  "note": "One request per record; probabilities are the max candidate noul or the report_relevance noul when the lexicon found no candidate.",
+  "records": [
+    {
+      "id": "explicit-01",
+      "relevant": true,
+      "outcome": "decided",
+      "top_probability": 0.91,
+      "seconds": 1.01
+    },
+    {
+      "id": "explicit-02",
+      "relevant": true,
+      "outcome": "decided",
+      "top_probability": 0.93,
+      "seconds": 0.62
+    },
+    {
+      "id": "explicit-03",
+      "relevant": true,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.88,
+      "seconds": 0.53
+    },
+    {
+      "id": "explicit-04",
+      "relevant": true,
+      "outcome": "decided",
+      "top_probability": 0.91,
+      "seconds": 0.51
+    },
+    {
+      "id": "explicit-05",
+      "relevant": true,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.86,
+      "seconds": 0.54
+    },
+    {
+      "id": "explicit-06",
+      "relevant": true,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.79,
+      "seconds": 0.63
+    },
+    {
+      "id": "implicit-01",
+      "relevant": true,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.88,
+      "seconds": 0.53
+    },
+    {
+      "id": "implicit-02",
+      "relevant": true,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.71,
+      "seconds": 0.53
+    },
+    {
+      "id": "implicit-03",
+      "relevant": true,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.66,
+      "seconds": 0.58
+    },
+    {
+      "id": "implicit-04",
+      "relevant": true,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.83,
+      "seconds": 0.56
+    },
+    {
+      "id": "implicit-05",
+      "relevant": true,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.87,
+      "seconds": 0.78
+    },
+    {
+      "id": "implicit-06",
+      "relevant": true,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.82,
+      "seconds": 0.56
+    },
+    {
+      "id": "context-01",
+      "relevant": false,
+      "outcome": "decided",
+      "top_probability": 0.03,
+      "seconds": 0.51
+    },
+    {
+      "id": "context-02",
+      "relevant": false,
+      "outcome": "decided",
+      "top_probability": 0.04,
+      "seconds": 0.57
+    },
+    {
+      "id": "context-03",
+      "relevant": false,
+      "outcome": "decided",
+      "top_probability": 0.04,
+      "seconds": 0.58
+    },
+    {
+      "id": "context-04",
+      "relevant": false,
+      "outcome": "decided",
+      "top_probability": 0.08,
+      "seconds": 0.56
+    },
+    {
+      "id": "context-05",
+      "relevant": false,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.21,
+      "seconds": 0.56
+    },
+    {
+      "id": "context-06",
+      "relevant": false,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.14,
+      "seconds": 0.52
+    },
+    {
+      "id": "neutral-01",
+      "relevant": false,
+      "outcome": "decided",
+      "top_probability": 0.04,
+      "seconds": 0.53
+    },
+    {
+      "id": "neutral-02",
+      "relevant": false,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.28,
+      "seconds": 0.54
+    },
+    {
+      "id": "neutral-03",
+      "relevant": false,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.15,
+      "seconds": 0.53
+    },
+    {
+      "id": "neutral-04",
+      "relevant": false,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.14,
+      "seconds": 0.51
+    },
+    {
+      "id": "neutral-05",
+      "relevant": false,
+      "outcome": "provider_uncertain",
+      "top_probability": 0.24,
+      "seconds": 0.5
+    },
+    {
+      "id": "neutral-06",
+      "relevant": false,
+      "outcome": "decided",
+      "top_probability": 0.1,
+      "seconds": 0.58
+    }
+  ],
+  "summary": {
+    "decided": 9,
+    "abstained": 15,
+    "relevant_min_probability": 0.66,
+    "non_relevant_max_probability": 0.28,
+    "auc": 1.0
+  }
+}

@@ -6,7 +6,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from .nlp import DISTINCT_EVENT_SOURCES, SOURCE_DISTANCE_KM, extract, score_candidate, source_difference
+from .nlp import DISTINCT_EVENT_SOURCES, SOURCE_DISTANCE_KM, extract, link_threshold, score_candidate, source_difference
 
 
 def now():
@@ -190,7 +190,7 @@ class Store:
                     # Structured source metadata can rule a pair out; it never makes a pair the same incident.
                     if source_difference(document, dict(candidate)):
                         continue
-                    score = score_candidate(event, json.loads(candidate['data']))
+                    score = score_candidate(event, json.loads(candidate['data']), link_threshold(document, dict(candidate)))
                     if score['decision'] == 'different':
                         continue
                     db.execute('INSERT INTO relations (id,left_id,right_id,score,state,reason) VALUES (?,?,?,?,?,?)', (uid(), identifier, candidate['id'], score['score'], 'uncertain', score['reason']))
