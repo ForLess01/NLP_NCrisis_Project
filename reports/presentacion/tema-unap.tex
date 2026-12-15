@@ -1,6 +1,6 @@
 % =============================================================================
 % Tema Beamer institucional (UNAP) para la presentación de NCrisis 2.0
-% Adaptado del tema de la revisión sistemática del mismo autor (misma paleta y componentes)
+% Componentes institucionales con la paleta de la interfaz de NCrisis.
 % =============================================================================
 
 \usepackage[T1]{fontenc}
@@ -24,25 +24,27 @@
 \graphicspath{{assets/}{../assets/}}
 
 % ---------------------------------------------------------------- Paleta
-\definecolor{amethyst}{HTML}{20063B}
-\definecolor{amethystB}{HTML}{2E0E52}
-\definecolor{amethystC}{HTML}{3D1A66}
-\definecolor{berry}{HTML}{CC3363}
-\definecolor{frosted}{HTML}{9AD1D4}
-\definecolor{teal}{HTML}{5CA8AE}
-\definecolor{ink}{HTML}{302D3A}
-\definecolor{muted}{HTML}{625C70}
-\definecolor{palebg}{HTML}{F6F5FA}
-\definecolor{rulegray}{HTML}{D8D3E3}
-\definecolor{okbg}{HTML}{E2F3EB}
-\definecolor{okfg}{HTML}{1B5E3F}
-\definecolor{midbg}{HTML}{FCF2DA}
-\definecolor{midfg}{HTML}{8A5E08}
-\definecolor{lowbg}{HTML}{FBE7E5}
-\definecolor{lowfg}{HTML}{9B261C}
-\definecolor{cgreen}{HTML}{2E7D5B}
-\definecolor{camber}{HTML}{D49B2A}
-\definecolor{cred}{HTML}{C0392B}
+% field.css prevalece sobre style.css. Se conservan los alias del tema UNAP.
+\definecolor{amethyst}{HTML}{102B30}
+\definecolor{amethystB}{HTML}{1B393E}
+\definecolor{amethystC}{HTML}{214B4B}
+\definecolor{teal}{HTML}{006E5B}
+\definecolor{frosted}{HTML}{E0F4EF}
+\definecolor{onnavy}{HTML}{74E4C4}
+\definecolor{ink}{HTML}{162D32}
+\definecolor{muted}{HTML}{52676C}
+\definecolor{palebg}{HTML}{F5F8F8}
+\definecolor{rulegray}{HTML}{DCE5E6}
+\definecolor{midbg}{HTML}{FBEFD7}
+\definecolor{midfg}{HTML}{835512}
+\definecolor{lowfg}{HTML}{A33D2C}
+\colorlet{berry}{teal}
+\colorlet{okbg}{frosted}
+\colorlet{okfg}{teal}
+\colorlet{lowbg}{midbg}
+\colorlet{cgreen}{teal}
+\colorlet{camber}{midfg}
+\colorlet{cred}{lowfg}
 
 % ---------------------------------------------------------------- Beamer base
 \setbeamertemplate{navigation symbols}{}
@@ -111,7 +113,7 @@
 % ---------------------------------------------------------------- Fondos oscuros
 \newcommand{\tokenstream}[3]{% x, y, escala
   \begin{scope}[shift={(#1,#2)},scale=#3]
-    \foreach \x/\c in {0/amethystC,1/amethystC,2/amethystC,3/teal,4/teal,5/frosted,6/frosted,7/berry,8/berry,9/frosted,10/frosted,11/frosted}{
+    \foreach \x/\c in {0/amethystC,1/amethystC,2/amethystC,3/teal,4/teal,5/frosted,6/frosted,7/onnavy,8/onnavy,9/frosted,10/frosted,11/frosted}{
       \fill[\c,rounded corners=1pt] (\x*0.62,0) rectangle ++(0.5,0.32);
     }
   \end{scope}
@@ -140,7 +142,7 @@
   {\setbeamertemplate{background}{\darkcanvas}
    \begin{frame}[plain,noframenumbering]
      \begin{tikzpicture}[remember picture,overlay]
-       \node[anchor=south west,text=berry,inner sep=0pt,font=\fontsize{64}{64}\selectfont\bfseries]
+       \node[anchor=south west,text=onnavy,inner sep=0pt,font=\fontsize{64}{64}\selectfont\bfseries]
          at ([xshift=14mm,yshift=-4mm]current page.west) {#1};
        \node[anchor=north west,text=white,inner sep=0pt,text width=110mm,font=\fontsize{24}{28}\selectfont\bfseries]
          at ([xshift=14mm,yshift=-9mm]current page.west) {#2};
@@ -211,7 +213,7 @@
   \noindent
   \begin{minipage}[t]{62mm}
     \vspace{0pt}%
-    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.3pt}\color{rulegray}\fbox{\includegraphics[page=\number\value{page},width=62mm]{\notaspdf}}}\par
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.3pt}\color{rulegray}\fbox{\includegraphics[page=\number\value{page},width=\dimexpr\linewidth-2\fboxrule\relax]{\notaspdf}}}\par
     \vspace{3mm}%
     \begin{tcolorbox}[enhanced,colback=palebg,colframe=palebg,
       borderline west={1.2mm}{0pt}{berry},sharp corners,
