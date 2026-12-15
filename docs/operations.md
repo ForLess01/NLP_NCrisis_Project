@@ -11,6 +11,8 @@ Use one local NCrisis process per database. Keep sensitive ledger files private.
 | ReliefWeb source | set `NCRISIS_RELIEFWEB_APPNAME` to an approved appname before starting |
 | Diagnostic | `uv run python -m ncrisis evaluate --provider baseline` |
 | Linking check (source-metadata labels) | `uv run python -m ncrisis evaluate-linking --db runtime/workspace.sqlite` |
+| Linking threshold calibration | `uv run python scripts/link-calibration.py` (public USGS/GDACS history, no key) |
+| Jev threshold calibration | `uv run python scripts/relevance-calibration.py fetch\|collect\|calibrate --dataset dsm` (collect makes paid Jev calls) |
 | Export | UI **Export evidence** or `GET /api/export` |
 | Provider inventory | Providers view; Disabled Ollama: no request. Jev: public route/model and matching-key presence only |
 | Retry failures | Ingest → Analyze pending reports includes pending, failed and unsupported documents |
@@ -50,6 +52,6 @@ No source-mutating normalizer is configured. `sh scripts/check-source.sh` is det
 
 Set `NCRISIS_OLLAMA_ENABLED=false`: health, analysis and evaluation reject/no-op before any Ollama network access. Do not query or stop an unowned Ollama service; existing traces are historical evidence only. The flag defaults to false.
 
-Current authorized Jev route: `NCRISIS_JEV_URL=https://ai-gateway.vercel.sh/typesafe/v1/systemone`, `NCRISIS_JEV_MODEL=typesafe-ai/jev`, with a securely supplied server-side `AI_GATEWAY_API_KEY`. Direct TypeSafe remains a separate exact allowlisted endpoint using only `TYPESAFE_API_KEY`. Do not print environment files, keys, headers or raw provider response bodies. The app does not auto-load `.env`; a trusted launcher must inject configuration.
+Current authorized Jev route: `NCRISIS_JEV_URL=https://ai-gateway.vercel.sh/typesafe/v1/systemone`, `NCRISIS_JEV_MODEL=typesafe-ai/jev-1.14.0` (the default on this route), with a securely supplied server-side `AI_GATEWAY_API_KEY`. Direct TypeSafe remains a separate exact allowlisted endpoint using only `TYPESAFE_API_KEY`. Do not print environment files, keys, headers or raw provider response bodies. The app does not auto-load `.env`; a trusted launcher must inject configuration.
 
 Jev traces distinguish successful HTTP transport from accepted/rejected/uncertain domain policy. Safe snake-case input/output token counts and finite nonnegative response cost are retained when provided; absent cost stays unknown and currency is not inferred. No credits, expiry, budgets or account access are asserted from key presence. Existing PDF/Markdown reports remain the prior verified candidate until independent Gateway proof and report refresh.

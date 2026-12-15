@@ -1,0 +1,38 @@
+# NCrisis calibration and external datasets
+
+Objective: replace hand-set decision thresholds with thresholds calibrated on held-out data and verified on disjoint data; add a real human-labeled dataset. Branch `feat/ncrisis-platform`. Delivery: work-unit commits, no push. Test runner: `uv run pytest -q`.
+
+## Specs
+
+- **S1 Jev thresholds.** "soluciona esos problemas de calibracion, que resaltas". The Jev accept/reject thresholds (today 0.9/0.1, never calibrated) are chosen on a calibration split of human-labeled data and verified on a disjoint test split split by crisis event, never on the 24-record synthetic set. The Jev model version is pinned, because `typesafe-ai/jev` is an alias that moves between versions.
+- **S2 Linking threshold.** "soluciona esos problemas de calibracion, que resaltas". The strong-recommendation threshold (0.86, unreachable across sources) is chosen on USGS/GDACS distant-supervision pairs from an earlier period and verified on a later, disjoint period.
+- **S3 Nothing patched.** "nada tiene que estar apanhado todo tiene que esta perfecto funcional correctamente". `evaluate` must not crash when a provider abstains or fails: it reports abstentions and failures as coverage, and metrics state which records they cover.
+- **S4 Dataset.** "busca si se puede obtener un dataset para este proyecto". Add CrisisLexT26 (human labels, English and Spanish, MIT-licensed repository) as an evaluation source through a download script; the data is not committed. Report the lexicon baseline's relevance on it.
+- **S5 Report.** "SI" (2026-12-15) to updating the report with the Jev results, regenerating the PDF and committing the evidence; now after S1-S4.
+- **S6 Presentation.** "quiza tambien puedas ir haciendo lo que es la presentacion en latex, como lo hicimos para mi proyecto tesita, ahi quiero que hagas ver tambien en una parte la diferencia clave del proyecto de la unidad I(claro tomandolo como si hubiese tenido su funcionamiento ideal) contra este proyecto actual... comprendes?" Follow the Tesita Beamer conventions (~/Developer/Tesita/08_presentacion); include a section contrasting Unit I at its ideal functioning with NCrisis 2.0; numbers come from the committed evidence after S1-S5.
+
+## Tasks
+
+| ID | Specs | Route | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| T1 | S3 | inline | done (uncommitted) | RED/GREEN: tests/test_edges.py abstention, run-stopping 401, relevance-only gold |
+| T2 | S4 | inline | done (uncommitted) | scripts/relevance-calibration.py fetch --dataset crisislex (SHA-256 pinned); baseline test relevance P 0.884 R 0.467 F1 0.612 |
+| T3 | S1 | inline | done; 5% target not certified on test (L11) | DSM dev/test with jev-1.14.0; defaults accept 0.61, reject 0.0, model pinned |
+| T4 | S2 | inline | done (L12) | threshold 0.46 for timed USGS/GDACS pairs; test 7/878 wrong, UB 1.5% |
+| T5 | S5 | inline | pending | |
+| T6 | S6 | inline (explorer mapped Tesita and Unit I) | pending | |
+
+## Log
+
+- L1 (2026-12-15, user, verbatim): "SI, pero antes soluciona esos problemas de calibracion, que resaltas... nada tiene que estar apanhado todo tiene que esta perfecto funcional correctamente... comprendes? Ademas busca si se puede obtener un dataset para este proyecto..."
+- L2: Dataset search. CrisisLexT26 (github.com/sajao/CrisisLex, MIT): 26 crises, ~1,000 tweets each, majority of at least 3 crowd workers, labels "Related and informative / Related - but not informative / Not related / Not applicable"; Spanish in 2012 Costa Rica and Guatemala earthquakes. CrisisBench all-lang (Hugging Face QCRI, CC BY-NC-SA 4.0) has text and splits, but its label is humanitarian informativeness, not event relevance, and Spanish is 91% one class: rejected as calibration target.
+- L3: Jev price from `https://ai-gateway.vercel.sh/v1/models`: input USD 0.042 per million tokens, output free; ~310 input tokens per call, so 1,000 calls cost about USD 0.013. Versions available: jev-1.13.0, jev-1.14.0; alias `typesafe-ai/jev`.
+- L4: Known label mismatch: CrisisLexT26 "Not related" means unrelated to that crisis, so a report of a different real earthquake can be labeled "Not related". This is documented, not corrected.
+- L5: Collected 2,400 Jev answers (typesafe-ai/jev-1.14.0, 1 transport failure kept as observed). Old thresholds 0.9/0.1 decide 14% of test tweets. CrisisBench drops every "Not related" tweet, so its language tag cannot filter CrisisLexT26 without removing all negatives; events were chosen by majority language instead.
+- L6: Thresholds chosen on calibration crises (accept 0.51, never reject) meet the 5% bound there (14/463 wrong, upper bound 4.7%) but not on test crises (42/450 wrong, upper bound 11.9%). 40 of the 42 are 2012 Costa Rica "Not related" tweets that report other real earthquakes (Los Angeles, Alaska, Indonesia): correct for the production question, wrong for the crisis-specific label. CrisisLexT26 therefore cannot calibrate Jev; it remains valid for the lexicon. About 45% of tweets get relevant_event_outside_lexicon (Jev relevant, no lexicon candidate to cite): structural, not a threshold effect.
+- L7: Alternatives checked. Disasters on Social Media (in CrisisBench as dsm-cf, text included, CC BY-NC-SA 4.0): label "about a real disaster", train 6,190 / dev 935 / test 1,710, English only; counts historical disasters as relevant, unlike the production question. UrbangEnCy (Ecuador, Spanish) publishes tweet IDs only: text unavailable without the paid X API.
+- L8 (2026-12-15, user, verbatim): "está bien pero antes más o menos cuánto me saldría eso, Y cuánto saldo tengo actualmente." Gateway `/v1/credits`: balance USD 9.96, lifetime use USD 0.036 (about USD 0.000015 per Jev call); estimate for 2,645 DSM calls about USD 0.04. User: "dale". CrisisBench paper confirms DSM was "annotated with labels related vs. not-related to the disasters" and CrisisBench calls that informativeness. Script renamed to scripts/relevance-calibration.py with --dataset crisislex|dsm; DSM dev (935) calibrates, test (1,710) verifies. Evidence files: reports/evidence/jev-calibration-{crisislex,dsm}.json.
+- L9: evaluate gained --max-records (default 500, the upload cap) so the 1,200-record CrisisLexT26 gold runs from the CLI; an oversized gold still exits 1 with "Gold must be an object with 1–500 records".
+- L10 (2026-12-15, user, verbatim): see S6.
+- L11: DSM (jev-1.14.0, 2,645 calls, 0 failures). Chosen on dev: accept 0.61, never reject (59/59 right, UB 4.95%). Test: 78/79 right, UB 5.86% > 5%: not certified, reported as such, not re-tuned on test. Former 0.9/0.1 on test: rejected 646, 114 relevant (UB 20.3%); no reject threshold meets 5% on either dataset, so defaults are accept 0.61, reject 0.0 (abstain). Coverage on DSM test 4.6%. Lexicon on DSM test: P 0.763, R 0.195, F1 0.311.
+- L12: Link calibration on public USGS FDSN + GDACS SEARCH history (no key). The first grid (0.50-0.99) put the optimum on its edge (0.50), so the grid now spans every score value (0.20-1.00): chosen 0.46 on Jul-Sep 2026 (1,304 recommended, 14 wrong, UB 1.7%, recall 0.84), verified on Oct-Nov 2026 (878, 7 wrong, UB 1.5%, recall 0.80); 0.86 recommended nothing. Applied only to USGS x GDACS pairs that both carry source times (link_threshold); user reports keep 0.86 (policy, unvalidated) because two untimed same-place reports would otherwise become strong. Differential on the 217-document workspace: same 30 pairs, scores and states; only 20 reasons became "Strong candidate evidence". Pre-existing advisory: _same_time(None, None) is True, so two untimed reports earn the time bonus although the reason text says unknown time requires review.

@@ -47,13 +47,42 @@ There is no built-in gold. An evaluation needs annotated JSON that you supply (`
 uv run python -m ncrisis evaluate --provider baseline --gold path/to/gold.json
 ```
 
-Linking also has a check that needs no annotation: in a workspace with fetched USGS and GDACS records, source coordinates and origin times label which USGS/GDACS earthquake pairs are the same event (within 50 km and 120 s), and the text pipeline is scored against those labels. It reports the gold margin, extraction coverage, precision/recall/F1 at the 0.86 recommendation threshold, a threshold sweep, Hits@1/MRR ranking, and how many pairs the metadata rules keep, for text only and for text plus source event time. The database is opened read-only.
+A provider may abstain (`provider_uncertain`) or fail on a record. The record is then counted under `outcomes` and left out of the metrics, which cover the decided records only; `coverage` is the decided share. Missing or rejected credentials (HTTP 401/403), a disabled or unknown provider stop the run instead. A gold with `spans_annotated: false` reports relevance only and no span metric.
+
+#### CrisisLexT26 (real, human-labeled)
+
+[CrisisLexT26](https://github.com/sajao/CrisisLex) (Olteanu, Vieweg and Castillo, CSCW 2015; MIT-licensed repository) holds about 1,000 tweets from each of 26 crises of 2012–2013, labeled by crowd workers. A download script verifies its SHA-256 and writes two gold files, split by crisis so that no crisis appears in both: calibration (Guatemala and Bohol earthquakes, Colorado wildfires, Philippines floods, Alberta floods, Typhoon Pablo; 200 tweets each) and test (Costa Rica earthquake, Australia bushfire, Colorado floods, Queensland floods, Typhoon Yolanda; 240 each), sampled at each crisis's own prevalence with a fixed seed. The data stays under `runtime/datasets/` and is not committed.
+
+```sh
+uv run python scripts/relevance-calibration.py fetch --dataset crisislex
+uv run python -m ncrisis evaluate --provider baseline --gold runtime/datasets/crisislex/test.json --max-records 1200
+```
+
+"Related and informative" and "Related - but not informative" count as relevant, "Not related" as not relevant; "Not applicable" is dropped. The label means *related to that crisis*: a tweet about a different real earthquake is labeled "Not related", while NCrisis counts it as relevant. Spans are not annotated. On the test crises the lexicon baseline reaches precision 0.884, recall 0.467, F1 0.612 (1,200 tweets).
+
+#### Disasters on Social Media (real, human-labeled)
+
+About 10,000 English tweets labeled by crowd workers as related or not related to disasters (CrowdFlower / Figure Eight), as redistributed by [CrisisBench](https://huggingface.co/datasets/QCRI/CrisisBench-all-lang) (Alam et al., ICWSM 2021; CC BY-NC-SA 4.0) with exact and near duplicates removed. CrisisBench calls the label informative / not informative. Its dev split (935 tweets, 371 relevant) calibrates and its test split (1,710, 662 relevant) verifies. The label counts historical disasters as related. The lexicon baseline reaches precision 0.763, recall 0.195, F1 0.311 on the test split.
+
+```sh
+uv run python scripts/relevance-calibration.py fetch --dataset dsm
+uv run python scripts/relevance-calibration.py collect --dataset dsm --split calibration   # paid Jev calls
+uv run python scripts/relevance-calibration.py calibrate --dataset dsm
+```
+
+Linking also has a check that needs no annotation: in a workspace with fetched USGS and GDACS records, source coordinates and origin times label which USGS/GDACS earthquake pairs are the same event (within 50 km and 120 s), and the text pipeline is scored against those labels. It reports the gold margin, extraction coverage, precision/recall/F1 at the threshold production applies (0.86 without times, 0.46 with source times), a threshold sweep, Hits@1/MRR ranking, and how many pairs the metadata rules keep, for text only and for text plus source event time. The database is opened read-only.
 
 ```sh
 uv run python -m ncrisis evaluate-linking --db runtime/workspace.sqlite
 ```
 
 These are silver labels from source metadata, not human annotation, and the sweep is in-sample.
+
+The strong-recommendation threshold for USGS/GDACS earthquake pairs that both carry a source origin time is calibrated on such labels over a longer history: chosen on July–September 2026 (3,818 records, 2,731 pairs after the metadata rules) and verified on October–November 2026 (2,587 records, 2,461 pairs). At 0.46, 7 of 878 test recommendations were wrong (upper bound 1.5%) with recall 0.80; at the former 0.86 no pair was recommended. Every pair still goes to human review and nothing merges automatically. User reports and pairs without source times keep 0.86, which is application policy and was not calibrated. Records are cached under `runtime/datasets/history/`.
+
+```sh
+uv run python scripts/link-calibration.py
+```
 
 ## Baseline-only workspace
 
@@ -104,11 +133,13 @@ Optional fields: `country`, `lat`, `lon`, JSONL `metadata`. Dates must be ISO fo
 ```sh
 export NCRISIS_OLLAMA_ENABLED=false
 export NCRISIS_JEV_URL=https://ai-gateway.vercel.sh/typesafe/v1/systemone
-export NCRISIS_JEV_MODEL=typesafe-ai/jev
+export NCRISIS_JEV_MODEL=typesafe-ai/jev-1.14.0   # the default on this route; thresholds were measured on it
 # AI_GATEWAY_API_KEY is supplied securely server-side, never pasted into commands/code.
 ```
 
-Jev `noul` answers are numeric probabilities, not booleans. The application accepts probabilities ≥0.9, rejects ≤0.1, and **abstains on the whole document** between those thresholds. Abstention creates an explicit `provider_uncertain` trace, no mentions, and a failed/retryable document—not a false-negative classification. Source evidence displays accepted/rejected/uncertain candidate probabilities and thresholds. Server settings `NCRISIS_JEV_ACCEPT_THRESHOLD` / `NCRISIS_JEV_REJECT_THRESHOLD` must satisfy `0 ≤ reject < 0.5 < accept ≤ 1`. These are conservative application policy, not validated calibration.
+Jev `noul` answers are numeric probabilities, not booleans. The application accepts probabilities ≥0.61, rejects only at exactly 0, and **abstains on the whole document** in between. Abstention creates an explicit `provider_uncertain` trace, no mentions, and a failed/retryable document—not a false-negative classification. Source evidence displays accepted/rejected/uncertain candidate probabilities and thresholds. Server settings `NCRISIS_JEV_ACCEPT_THRESHOLD` / `NCRISIS_JEV_REJECT_THRESHOLD` must satisfy `0 ≤ reject < 0.5 < accept ≤ 1`.
+
+The defaults come from human-labeled tweets, chosen on one split and checked on another with `jev-1.14.0` (`reports/evidence/jev-calibration-dsm.json`). The target was at most 5% wrong decisions at the one-sided 95% upper bound. On Disasters on Social Media, accepting at 0.61 was right 59 of 59 times on the calibration split and 78 of 79 on the test split; that test bound is 5.9%, so the target is **not certified**. Rejecting is unsafe: with the former 0.1, 114 of 646 rejected test tweets were relevant (17.6%), and no rejection threshold met the target on either dataset, so Jev does not reject. The price is coverage: Jev decides about 5% of those tweets and abstains on the rest. On CrisisLexT26, thresholds chosen on calibration crises did not hold on test crises, because its "Not related" label counts other real disasters as unrelated (`reports/evidence/jev-calibration-crisislex.json`).
 
 Ollama is disabled by default and by the current user configuration: neither health, analysis nor evaluation may contact it. Preserved Ollama traces are historical records. Jev health reports only public route/model and matching-key presence, never a paid query. **No fallback** silently substitutes baseline for a failed provider. Jev is a fixed-candidate classifier and cannot recover events absent from the lexicon. Live provider results and scientific accuracy require separate verification.
 

@@ -15,6 +15,13 @@ from . import neural
 DEFAULT_MODEL = 'qwen3:4b-instruct-2507-q4_K_M'
 JEV_DIRECT_URL = 'https://api.typesafe.ai/v1/systemone'
 JEV_GATEWAY_URL = 'https://ai-gateway.vercel.sh/typesafe/v1/systemone'
+JEV_GATEWAY_MODEL = 'typesafe-ai/jev-1.14.0'
+# Chosen on Disasters on Social Media (CrisisBench dev, 935 human-labeled tweets) with jev-1.14.0: accepting at 0.61
+# was right 59 of 59 times; on its test split (1,710 tweets) 78 of 79 (one-sided 95% upper bound 5.9%, above the
+# 5% target). Rejecting is never safe: at 0.1, 114 of 646 rejected test tweets were relevant, and no rejection
+# threshold met the target on either dataset, so Jev only abstains. See scripts/relevance-calibration.py.
+JEV_ACCEPT_THRESHOLD = 0.61
+JEV_REJECT_THRESHOLD = 0.0
 
 
 class ProviderError(RuntimeError):
@@ -105,10 +112,11 @@ class Providers:
         self.jev_route = 'vercel_gateway' if self.jev_url == JEV_GATEWAY_URL else 'direct_typesafe'
         self.jev_key_name = 'AI_GATEWAY_API_KEY' if self.jev_url == JEV_GATEWAY_URL else 'TYPESAFE_API_KEY'
         self.jev_key = os.getenv(self.jev_key_name, '')
-        self.jev_model = os.getenv('NCRISIS_JEV_MODEL', 'typesafe-ai/jev' if self.jev_url == JEV_GATEWAY_URL else 'jev-latest')
+        # The Gateway alias typesafe-ai/jev moves between versions; the thresholds were measured on this version.
+        self.jev_model = os.getenv('NCRISIS_JEV_MODEL', JEV_GATEWAY_MODEL if self.jev_url == JEV_GATEWAY_URL else 'jev-latest')
         try:
-            self.jev_accept = float(os.getenv('NCRISIS_JEV_ACCEPT_THRESHOLD', '0.9'))
-            self.jev_reject = float(os.getenv('NCRISIS_JEV_REJECT_THRESHOLD', '0.1'))
+            self.jev_accept = float(os.getenv('NCRISIS_JEV_ACCEPT_THRESHOLD', str(JEV_ACCEPT_THRESHOLD)))
+            self.jev_reject = float(os.getenv('NCRISIS_JEV_REJECT_THRESHOLD', str(JEV_REJECT_THRESHOLD)))
         except ValueError:
             raise ValueError('Jev thresholds must be finite numbers') from None
         if not (math.isfinite(self.jev_accept) and math.isfinite(self.jev_reject) and 0 <= self.jev_reject < 0.5 < self.jev_accept <= 1):

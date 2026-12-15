@@ -77,7 +77,7 @@ def test_gateway_job_keeps_http_success_separate_from_policy_abstention(monkeypa
     monkeypatch.setenv('AI_GATEWAY_API_KEY','fake-test-gateway-key')
     def fake(method,url,body,headers,timeout):
         assert method=='POST' and url=='https://ai-gateway.vercel.sh/typesafe/v1/systemone'
-        return {'model':'typesafe-ai/jev','answers':{'event_0':{'type':'noul','noul':0.84}},'usage':{'input_tokens':88,'output_tokens':1},'cost':0.000004}
+        return {'model':'typesafe-ai/jev','answers':{'event_0':{'type':'noul','noul':0.55}},'usage':{'input_tokens':88,'output_tokens':1},'cost':0.000004}
     app=create_app(tmp_path/'gateway.sqlite',Providers(transport=fake))
     try:
         token=invoke(app,'/api/session')[1]['token']

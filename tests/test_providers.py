@@ -61,7 +61,7 @@ def test_fake_jev_relevance_cannot_invent_outside_lexicon_event(monkeypatch):
         p.analyze('jev','A novel emergency vocabulary without lexicon trigger.')
 
 
-@pytest.mark.parametrize('probability,count',[(0.95,1),(0.05,0)])
+@pytest.mark.parametrize('probability,count',[(0.95,1),(0.0,0)])
 def test_fake_jev_numeric_probability_decision_and_evidence(monkeypatch,probability,count):
     monkeypatch.setenv('TYPESAFE_API_KEY','fake-test-key')
     p=Providers(transport=lambda *args:{'model':'jev-test','answers':{'event_0':{'type':'noul','noul':probability}}})
@@ -103,7 +103,7 @@ def test_fake_jev_exact_answer_ids(monkeypatch,answers):
         p.analyze('jev','Flood in Lima.')
 
 
-@pytest.mark.parametrize('probability,expected_status,expected_mentions',[(0.95,'success',1),(0.05,'success',0),(0.5,'failed',0)])
+@pytest.mark.parametrize('probability,expected_status,expected_mentions',[(0.95,'success',1),(0.0,'success',0),(0.5,'failed',0)])
 def test_fake_jev_job_persists_probability_and_abstention_without_secret(monkeypatch,tmp_path,probability,expected_status,expected_mentions):
     import json
     import time
@@ -213,7 +213,7 @@ def test_jev_endpoint_allowlist_rejects_variants_before_transport(monkeypatch,ur
 
 @pytest.mark.parametrize('url,key_name,model',[
     ('https://api.typesafe.ai/v1/systemone','TYPESAFE_API_KEY','jev-latest'),
-    ('https://ai-gateway.vercel.sh/typesafe/v1/systemone','AI_GATEWAY_API_KEY','typesafe-ai/jev'),
+    ('https://ai-gateway.vercel.sh/typesafe/v1/systemone','AI_GATEWAY_API_KEY','typesafe-ai/jev-1.14.0'),
 ])
 def test_jev_route_uses_only_endpoint_specific_key_and_model(monkeypatch,url,key_name,model):
     monkeypatch.setenv('NCRISIS_JEV_URL',url)
@@ -265,7 +265,7 @@ def test_ollama_disabled_guards_health_analysis_and_evaluation(monkeypatch):
 def test_jev_gateway_uncertainty_is_http_success_with_safe_usage(monkeypatch):
     monkeypatch.setenv('NCRISIS_JEV_URL','https://ai-gateway.vercel.sh/typesafe/v1/systemone')
     monkeypatch.setenv('AI_GATEWAY_API_KEY','fake-gateway-key')
-    p=Providers(transport=lambda *a:{'model':'typesafe-ai/jev','answers':{'event_0':{'type':'noul','noul':0.84}},'usage':{'input_tokens':73,'output_tokens':1},'metadata':{'cost':0.000003,'ignored_secret':'not-retained'}})
+    p=Providers(transport=lambda *a:{'model':'typesafe-ai/jev','answers':{'event_0':{'type':'noul','noul':0.55}},'usage':{'input_tokens':73,'output_tokens':1},'metadata':{'cost':0.000003,'ignored_secret':'not-retained'}})
     with pytest.raises(ProviderError,match='provider_uncertain') as caught:
         p.analyze('jev','Flood in Lima.')
     trace=caught.value.evidence
@@ -334,6 +334,25 @@ def test_health_gateway_reports_public_route_without_network_or_key(monkeypatch)
     p=Providers(transport=lambda *a:pytest.fail('health cannot call any provider'))
     health=p.health()
     jev=next(h for h in health if h['id']=='jev')
-    assert jev['route']=='vercel_gateway' and jev['model']=='typesafe-ai/jev'
+    assert jev['route']=='vercel_gateway' and jev['model']=='typesafe-ai/jev-1.14.0'
     assert jev['status']=='configured_unverified'
     assert 'fake-secret-not-for-browser' not in json.dumps(health)
+
+
+def test_jev_defaults_are_the_calibrated_thresholds_and_pinned_gateway_model(monkeypatch):
+    for name in ('NCRISIS_JEV_ACCEPT_THRESHOLD', 'NCRISIS_JEV_REJECT_THRESHOLD', 'NCRISIS_JEV_MODEL'):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv('NCRISIS_JEV_URL', 'https://ai-gateway.vercel.sh/typesafe/v1/systemone')
+    p = Providers(transport=lambda *a: pytest.fail('construction cannot call a provider'))
+    assert (p.jev_accept, p.jev_reject, p.jev_model) == (0.61, 0.0, 'typesafe-ai/jev-1.14.0')
+    monkeypatch.setenv('NCRISIS_JEV_ACCEPT_THRESHOLD', '0.9')
+    monkeypatch.setenv('NCRISIS_JEV_REJECT_THRESHOLD', '0.1')
+    assert (Providers().jev_accept, Providers().jev_reject) == (0.9, 0.1)
+
+
+def test_jev_low_probability_abstains_by_default_instead_of_rejecting(monkeypatch):
+    monkeypatch.setenv('TYPESAFE_API_KEY', 'fake-test-key')
+    p = Providers(transport=lambda *args: {'model': 'jev-test', 'answers': {'event_0': {'type': 'noul', 'noul': 0.05}}})
+    with pytest.raises(ProviderError, match='provider_uncertain') as caught:
+        p.analyze('jev', 'Flood in Lima.')
+    assert caught.value.evidence['answers']['event_0'] == {'probability': 0.05, 'decision': 'uncertain'}
