@@ -1,6 +1,7 @@
 """Conservative bilingual lexicon baseline; not a general-purpose NER model."""
 import math
 import re
+import unicodedata
 from datetime import datetime, timezone
 from difflib import SequenceMatcher
 
@@ -12,7 +13,10 @@ EVENTS = {
     'landslide': r'\b(?:landslide(?:s)?|deslizamiento(?:s)?|huaico(?:s)?)\b',
     'drought': r'\b(?:drought|sequ[ií]a)\b',
 }
-LOCATION = re.compile(r'\b(?:in|near|en|cerca de)\s+([A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ-]*(?:\s+(?:[A-ZÁÉÍÓÚÑ][\w-]*|de|del)){0,3})')
+LOCATION = re.compile(r'\b(?:in|near|en|cerca de)\s+([A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ-]*(?:(?:\s+(?:de|del))?\s+[A-ZÁÉÍÓÚÑ][\w-]*){0,3})')
+# "36 km WNW of Ollagüe, Chile": the place and each enclosing region become separate location evidence.
+OFFSET = re.compile(r'\b\d+(?:\.\d+)?\s*km\s+[NSEW]{1,3}\s+of\s+')
+CONNECTORS = {'de', 'del', 'la', 'las', 'los'}
 QUANTITY = re.compile(r'\b(\d[\d,.]*)\s+(homes?|houses?|deaths?|dead|injured|people|families|viviendas?|casas?|muertos?|heridos?|personas?|familias)\b', re.I)
 NEEDS = re.compile(r'\b(?:needs?|requires?|necesita(?:n)?|requiere(?:n)?)\s+(water|food|shelter|medicine|agua|alimentos|refugio|medicinas)\b', re.I)
 DATES = re.compile(r'\b(?:\d{4}-\d{2}-\d{2}|today|yesterday|hoy|ayer)\b', re.I)
@@ -20,6 +24,29 @@ DATES = re.compile(r'\b(?:\d{4}-\d{2}-\d{2}|today|yesterday|hoy|ayer)\b', re.I)
 
 def evidence(text, start, end, kind, value):
     return {'kind': kind, 'value': value, 'start': start, 'end': end, 'evidence': text[start:end]}
+
+
+def _offset_places(fragment):
+    """Yield (start, end) of capitalized place names after a distance-direction phrase, split at commas."""
+    for match in OFFSET.finditer(fragment):
+        position = match.end()
+        while True:
+            chunk = re.match(r'[^,()\n]*', fragment[position:]).group()
+            first = last = None
+            for word in re.finditer(r'\S+', chunk):
+                token = word.group().rstrip('.;:')
+                if token[:1].isupper():
+                    first = position + word.start() if first is None else first
+                    last = position + word.start() + len(token)
+                elif token not in CONNECTORS or last is None:
+                    break
+            if last is None:
+                break
+            yield first, last
+            comma = re.match(r'\s*,\s*', fragment[last:])
+            if not comma:
+                break
+            position = last + comma.end()
 
 
 def extract(text, classify=None):
@@ -39,6 +66,7 @@ def extract(text, classify=None):
             while start < end and text[start].isspace():
                 start += 1
             locations = [evidence(text, sentence.start()+m.start(1), sentence.start()+m.end(1), 'location', m.group(1)) for m in LOCATION.finditer(fragment)]
+            locations += [evidence(text, sentence.start()+a, sentence.start()+b, 'location', fragment[a:b]) for a, b in _offset_places(fragment)]
             claims = [evidence(text, sentence.start()+m.start(), sentence.start()+m.end(), 'quantity', {'quantity': m.group(1), 'unit': m.group(2).lower()}) for m in QUANTITY.finditer(fragment)]
             claims += [evidence(text, sentence.start()+m.start(), sentence.start()+m.end(), 'need', m.group(1).lower()) for m in NEEDS.finditer(fragment)]
             times = [evidence(text, sentence.start()+m.start(), sentence.start()+m.end(), 'time_expression', m.group()) for m in DATES.finditer(fragment)]
@@ -50,19 +78,39 @@ def extract(text, classify=None):
     return mentions
 
 
+# Two reports of one origin time differ in format and sub-second precision, not by minutes.
+SAME_TIME_SECONDS = 60
+
+
+def _place_key(value):
+    """Compare place names without case or accents: 'México' and 'MEXICO' are one name."""
+    return ''.join(c for c in unicodedata.normalize('NFKD', value.casefold()) if not unicodedata.combining(c))
+
+
+def _same_time(left, right):
+    """True or False when both times are known, None otherwise; parsed values compare as instants."""
+    if not left or not right:
+        return None
+    start, end = _instant(left), _instant(right)
+    if start and end:
+        return abs((start-end).total_seconds()) <= SAME_TIME_SECONDS
+    return left == right
+
+
 def score_candidate(left, right):
     if left['event_type'] != right['event_type']:
         return {'score': 0.0, 'decision': 'different', 'reason': 'Event types differ'}
-    lp = {p['value'].casefold() for p in left.get('locations', [])}
-    rp = {p['value'].casefold() for p in right.get('locations', [])}
+    lp = {_place_key(p['value']) for p in left.get('locations', [])}
+    rp = {_place_key(p['value']) for p in right.get('locations', [])}
     similarity = SequenceMatcher(None, left['evidence'].casefold(), right['evidence'].casefold()).ratio()
     place = bool(lp & rp)
-    if lp and rp and not place:
-        return {'score': round(0.2*similarity, 3), 'decision': 'different', 'reason': 'Observed places differ'}
-    time_l, time_r = left.get('event_time'), right.get('event_time')
-    time_match = bool(time_l and time_r and time_l == time_r)
-    time_conflict = bool(time_l and time_r and time_l != time_r)
+    same_time = _same_time(left.get('event_time'), right.get('event_time'))
+    time_match, time_conflict = same_time is True, same_time is False
     score = 0.2 + 0.3*similarity + 0.3*place + 0.2*time_match
+    if lp and rp and not place:
+        # Sources name one area at different granularity (Alaska / United States), so a place mismatch
+        # earns no bonus and goes to a person instead of being discarded.
+        return {'score': round(score, 3), 'decision': 'uncertain', 'reason': 'Observed places differ; a person decides whether they name one area'}
     decision = 'same_candidate' if score >= 0.86 and not time_conflict and not left.get('ambiguous') and not right.get('ambiguous') else 'uncertain'
     return {'score': round(score, 3), 'decision': decision, 'reason': 'Type/text/place/time evidence; unknown time or place requires review' if decision == 'uncertain' else 'Strong candidate evidence; not causal proof'}
 
@@ -81,14 +129,19 @@ def _instant(value):
     return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
 
 
+def distance_km(left, right):
+    """Great-circle distance between two records' source coordinates."""
+    p1, p2 = math.radians(left['lat']), math.radians(right['lat'])
+    dp, dl = p2-p1, math.radians(right['lon']-left['lon'])
+    return 2*6371*math.asin(math.sqrt(math.sin(dp/2)**2 + math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2))
+
+
 def source_difference(left, right):
     """Return a reason when source metadata already proves two documents describe different events."""
     if left['source_namespace'] == right['source_namespace'] in DISTINCT_EVENT_SOURCES and left['source_id'] != right['source_id']:
         return 'The source assigns distinct event IDs'
     if None not in (left['lat'], left['lon'], right['lat'], right['lon']):
-        p1, p2 = math.radians(left['lat']), math.radians(right['lat'])
-        dp, dl = p2-p1, math.radians(right['lon']-left['lon'])
-        km = 2*6371*math.asin(math.sqrt(math.sin(dp/2)**2 + math.cos(p1)*math.cos(p2)*math.sin(dl/2)**2))
+        km = distance_km(left, right)
         if km > SOURCE_DISTANCE_KM:
             return f'Source coordinates are {round(km)} km apart'
     if left['source_namespace'] in DISTINCT_EVENT_SOURCES and right['source_namespace'] in DISTINCT_EVENT_SOURCES:

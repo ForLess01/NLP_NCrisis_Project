@@ -53,3 +53,16 @@ def test_implicit_mention_has_real_offsets_and_no_fictional_trigger(monkeypatch)
     assert event['trigger_start'] is None and event['trigger_end'] is None
     assert text[event['start']:event['end']] == 'El río cubrió 12 viviendas.'
     assert event['claims'][0]['evidence'] == '12 viviendas'
+
+
+def test_assistant_names_places_extracted_from_a_distance_direction_title(tmp_path):
+    store = Store(tmp_path / 'offset.sqlite')
+    doc_id, _ = store.add_document({
+        'source_namespace': 'usgs', 'source_id': 'us7000u609', 'version': '1',
+        'text': 'M 4.6 - 24 km WSW of Ovalle, Chile (earthquake)', 'language': 'en',
+        'published_at': None, 'event_time': '2026-12-13T12:41:11+00:00',
+        'country': '24 km WSW of Ovalle, Chile', 'lat': -30.67, 'lon': -71.43, 'metadata': {},
+    })
+    store.analyze(doc_id, 'baseline')
+    answer = ask(store, '¿Dónde se reporta terremoto?', [], 'lexical', 'es', False)
+    assert 'Sismo en Ovalle, Chile · 2026-12-13' in answer['answer']

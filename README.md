@@ -30,6 +30,7 @@ How source records are stored:
 - Every fetch is bounded to fixed HTTPS hosts, 8 MiB and 20 seconds, with no proxy or redirects. A failed fetch imports nothing and records the error. There is no fallback data.
 - Re-fetching is idempotent. An updated source event becomes a new version, and the map shows the latest version only.
 - Linking uses source metadata only to rule pairs **out**, never to merge them. Two USGS (or two GDACS) records with different IDs are distinct events. Records whose source coordinates are more than 300 km apart are distinct. For USGS/GDACS pairs, origin times more than 1 hour apart are distinct. What remains, typically the same earthquake reported by both USGS and GDACS, goes to human review.
+- Text extraction reads places after *in/near/en/cerca de* and in distance-direction phrases such as `36 km WNW of Ollagüe, Chile`, where the place and each comma-separated region are separate evidence. Places compare without case or accents. Different places do not discard a pair: sources name one area at different granularity (`Alaska` and `United States`), so the pair goes to review without the place bonus. Only different event types discard a pair. Event times compare as instants and match within 60 seconds, so `…00:32:25.551+00:00` and `…00:32:25` are the same time.
 
 ### What the assistant does
 
