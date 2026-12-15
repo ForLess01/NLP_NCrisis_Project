@@ -1,7 +1,7 @@
 # NCrisis 2.0: informe final
 
 **Procesamiento de Lenguaje Natural** · Ing. Ubaldo Allca Mamani · Rendo Alfonte Tarqui · Diciembre de 2026
-Versión completa con figuras: `NCrisis-Final-Report.pdf`. Evidencia: `reports/evidence/v2-evidence.json`.
+Versión completa con figuras: `NCrisis-Final-Report.pdf`. Evidencia: `reports/evidence/v2-evidence.json` y `reports/evidence/linking-evaluation.json`.
 
 ## 1. Resumen
 
@@ -11,9 +11,10 @@ NCrisis 2.0 convierte reportes reales de emergencia en observaciones citadas y r
 | --- | --- |
 | Cola de revisión, solo 104 sismos de USGS, sin reglas de fuente | 5 350 pares inciertos |
 | Cola con USGS y GDACS y reglas de fuente (14/12/2026) | 30 pares, todos el mismo sismo en ambas fuentes (más 1 par de los reportes de demostración) |
-| Pruebas de backend (`uv run pytest -q`, ejecución de esta entrega) | 125 aprobadas |
+| Vinculación USGS↔GDACS con etiquetas de metadatos (24 sismos, 15/12/2026) | Hits@1 **0,958** (antes 0,333) |
+| Pruebas de backend (`uv run pytest -q`, 15/12/2026) | 146 aprobadas |
 | Recorridos de navegador (Playwright, registro de la tarea) | 14 aprobados; no se re-ejecutaron para este informe |
-| Exactitud o F1 sobre datos reales | **No se informa**: no hay anotación independiente |
+| Exactitud o F1 de extracción sobre datos reales | **No se informa**: no hay anotación independiente |
 
 ## 2. Problema, objetivos y alcance
 
@@ -38,9 +39,9 @@ Descargas observadas (14/12/2026, base nueva): USGS 104 y GDACS 100 registros, t
 
 ## 5. Núcleo de PLN
 
-- **Extracción.** Léxico bilingüe con patrones explícitos (no NER general): seis tipos de evento, lugares tras *in/near/en/cerca de*, cantidades con unidad, necesidades y expresiones temporales, con offsets semiabiertos. La división en oraciones respeta los decimales.
-- **Ejemplos observados.** `Green M 4.5 Earthquake in Chile at: 13 Dec 2026 00:32:25.` (GDACS real): earthquake `[0,57)`, lugar `Chile` `[26,31)`. `M 4.5 - 36 km WNW of Ollagüe, Chile (earthquake)` (USGS real): earthquake `[0,48)`, sin lugar extraído (límite del patrón).
-- **Vinculación.** `S = 0,20 + 0,30·S_texto + 0,30·I_lugar + 0,20·I_tiempo`; lugares distintos descartan; ≥ 0,86 sin conflicto es recomendación fuerte; el resto queda *incierto*. No es una probabilidad. Ventana de 100 candidatos recientes del mismo tipo.
+- **Extracción.** Léxico bilingüe con patrones explícitos (no NER general): seis tipos de evento, lugares tras *in/near/en/cerca de* y en frases como *36 km WNW of Ollagüe, Chile* (lugar y región por separado), cantidades con unidad, necesidades y expresiones temporales, con offsets semiabiertos. La división en oraciones respeta los decimales.
+- **Ejemplos observados.** `Green M 4.5 Earthquake in Chile at: 13 Dec 2026 00:32:25.` (GDACS real): earthquake `[0,57)`, lugar `Chile` `[26,31)`. `M 4.5 - 36 km WNW of Ollagüe, Chile (earthquake)` (USGS real): earthquake `[0,48)`, lugares `Ollagüe` `[21,28)` y `Chile` `[30,35)` (antes no se extraía ninguno).
+- **Vinculación.** `S = 0,20 + 0,30·S_texto + 0,30·I_lugar + 0,20·I_tiempo`; lugares comparados sin mayúsculas ni acentos y horas como instantes (60 s de tolerancia); lugares distintos van a revisión sin el término de lugar, y solo un tipo de evento distinto descarta; ≥ 0,86 sin conflicto es recomendación fuerte; el resto queda *incierto*. No es una probabilidad. Ventana de 100 candidatos recientes del mismo tipo.
 - **Consolidación.** Cifras distintas del mismo evento, lugar, día y unidad (12 y 15 viviendas) se conservan y **no se suman**. La decisión humana exige justificación y versión.
 
 ## 6. Vinculación consciente de la fuente
@@ -57,7 +58,20 @@ Guía de primer uso, vista *Sources* con resultado por fuente, *Datasets* calcul
 
 ## 9. Evaluación y verificación
 
-125 pruebas de backend aprobadas (3,89 s, 14/12/2026); 14 recorridos de navegador aprobados según el diario de la tarea (no re-ejecutados aquí). **No se informa exactitud ni F1 sobre datos reales**: la evaluación solo corre contra anotaciones que el usuario aporta y el sistema no incluye datos anotados (los anteriores eran circulares). Las métricas sintéticas de la versión anterior no se reutilizan.
+146 pruebas de backend aprobadas (4,3 s, 15/12/2026); 14 recorridos de navegador aprobados según el diario de la tarea (no re-ejecutados aquí). **Vinculación con supervisión distante** (`python -m ncrisis evaluate-linking`). Coordenadas y hora de origen etiquetan qué pares USGS/GDACS son el mismo sismo (≤ 50 km y ≤ 120 s: 24 de 2 544 pares; positivos a 0 km y < 1 s, negativo más cercano a 21 km o 241 s). Las predicciones salen del texto, solo o con la hora de la fuente.
+
+| Métrica | Antes | Después |
+| --- | --- | --- |
+| Documentos con lugar extraído | 24 / 130 | 108 / 130 |
+| Hits@1, texto | 0,333 | 0,708 |
+| Hits@1, texto + hora | 0,333 | **0,958** |
+| MRR, texto + hora | 0,435 | 0,962 |
+| Positivos descartados antes de revisión | 0 | 0 |
+| Recall con el umbral 0,86 | 0 | 0 |
+
+La medición expuso tres defectos: el patrón no reconocía los títulos de USGS; la hora se comparaba como texto (`00:32:25.551+00:00` frente a `00:32:25` era conflicto); y con más lugares, 4 pares verdaderos de distinta granularidad (`Alaska`/`United States`) se habrían descartado, por lo que un conflicto de lugar ahora va a revisión. El mejor F1 del barrido, 0,769 (umbral 0,65), es en la muestra, no de validación. Las etiquetas vienen de metadatos que el texto reproduce en parte: mide si el texto recupera la identidad de la fuente, no la vinculación general. Sobre la base real, la extracción solo cambió lugares y la cola siguió en 30 pares.
+
+**No se informa exactitud ni F1 de extracción sobre datos reales**: el sistema no incluye datos anotados (los anteriores eran circulares). Las métricas sintéticas de la versión anterior no se reutilizan.
 
 ## 10. Limitaciones y siguientes pasos
 
@@ -66,7 +80,8 @@ Guía de primer uso, vista *Sources* con resultado por fuente, *Datasets* calcul
 | Léxico, no NER general | Evaluar un modelo de NER sobre corpus anotado |
 | Texto corto y formulaico en USGS/GDACS | Identidad apoyada en metadatos de fuente |
 | ReliefWeb sin appname aprobado | Tramitar el appname |
-| Sin gold independiente | Corpus con doble anotación |
+| Sin gold independiente | Corpus con doble anotación (la vinculación solo tiene etiquetas de metadatos) |
+| Umbral 0,86 inalcanzable entre fuentes (similitud ≈ 0,53 máx.) | Ajustarlo con datos distintos de los de medición |
 | Ventana de 100 candidatos | Búsqueda sobre todo el corpus |
 | Borrador generativo pequeño | Mantener opcional y citado |
 
@@ -76,7 +91,7 @@ La primera versión integró Jev (Vercel AI Gateway; una llamada real devolvió 
 
 ## 12. Conclusiones
 
-NCrisis 2.0 trabaja con datos reales, conserva la procedencia y separa lo observado de lo inferido. Su aporte medido es la vinculación consciente de la fuente (5 350 → 30 candidatos genuinos, sin fusión automática). Falta evidencia científica de calidad: un corpus anotado de forma independiente.
+NCrisis 2.0 trabaja con datos reales, conserva la procedencia y separa lo observado de lo inferido. Su aporte medido es la vinculación consciente de la fuente (5 350 → 30 candidatos genuinos, sin fusión automática) y una evaluación sin anotación manual que expuso y corrigió tres defectos (Hits@1 0,333 → 0,958). Falta evidencia científica de calidad de la extracción: un corpus anotado de forma independiente.
 
 ## Referencias
 

@@ -60,7 +60,9 @@
 
 \textbf{Resultado medido más relevante.} Con datos reales en vivo, 104 sismos de USGS generaron inicialmente 5\,350 pares inciertos para revisión humana, un volumen inutilizable. Tres reglas basadas en metadatos de la fuente, aplicadas en SQL, descartan pares que son eventos distintos. Con USGS y GDACS en conjunto, la cola quedó en 30 pares, y todos son la misma ocurrencia sísmica registrada en ambas fuentes. Las reglas nunca fusionan: solo descartan.
 
-\textbf{Verificación y límite.} La suite de backend pasó con \textbf{125 pruebas} (ejecución de esta entrega) y el registro del proyecto reporta \textbf{14 recorridos de navegador} aprobados. No se informa exactitud ni F1 sobre datos reales: el sistema no incluye datos anotados y la evaluación exige que el usuario aporte los suyos. Las cifras de esta entrega son conteos observados, no estimaciones de calidad.
+\textbf{Vinculación medida sin anotación manual.} Las coordenadas y horas de origen de la fuente etiquetan qué pares USGS/GDACS son el mismo sismo (24 de 2\,544 pares), y el puntaje basado en el texto se mide contra esas etiquetas. La medición expuso dos defectos: ningún registro de USGS tenía lugar extraído y la hora se comparaba como texto, de modo que el mismo instante contaba como conflicto. Tras corregirlos, el registro correcto de la otra fuente queda primero en \textbf{23 de 24 sismos} (Hits@1 0,958; antes 0,333).
+
+\textbf{Verificación y límite.} La suite de backend pasó con \textbf{146 pruebas} (15/12/2026) y el registro del proyecto reporta \textbf{14 recorridos de navegador} aprobados. Las etiquetas de vinculación provienen de metadatos de la fuente, no de anotación humana. No se informa exactitud ni F1 de extracción sobre datos reales: para eso hace falta un corpus anotado que el sistema no incluye.
 
 \section{Problema, objetivos y alcance}
 Durante una emergencia, distintas fuentes repiten información, describen hechos relacionados o publican balances que cambian. La similitud textual no basta para afirmar que dos mensajes describen la misma ocurrencia.
@@ -125,7 +127,7 @@ Reportes propios & Texto pegado o archivo CSV/JSONL (hasta 32 MiB y 100\,000 fil
 
 \section{Núcleo de PLN}
 \subsection{Extracción con evidencia}
-El extractor es un \textbf{léxico bilingüe con patrones explícitos}, no un modelo general de NER. Reconoce seis tipos de evento (inundación, incendio, sismo, tormenta, deslizamiento, sequía), lugares tras marcadores como \emph{in}, \emph{near}, \emph{en} o \emph{cerca de}, cantidades con unidad, necesidades y expresiones temporales literales. Cada resultado conserva su disparador, su fragmento y los offsets de inicio y fin; los intervalos son semiabiertos.
+El extractor es un \textbf{léxico bilingüe con patrones explícitos}, no un modelo general de NER. Reconoce seis tipos de evento (inundación, incendio, sismo, tormenta, deslizamiento, sequía), lugares tras marcadores como \emph{in}, \emph{near}, \emph{en} o \emph{cerca de} y en frases de distancia y dirección como \emph{36 km WNW of Ollagüe, Chile} (el lugar y cada región separada por coma son evidencias distintas), cantidades con unidad, necesidades y expresiones temporales literales. Cada resultado conserva su disparador, su fragmento y los offsets de inicio y fin; los intervalos son semiabiertos.
 
 La división en oraciones respeta los decimales: el punto entre dos dígitos no termina una oración, de modo que ``M 4.5'' permanece íntegro. Las cantidades conservan su unidad; no se convierte un número de familias en personas ni una expresión relativa en una fecha absoluta.
 
@@ -133,17 +135,17 @@ La división en oraciones respeta los decimales: el punto entre dos dígitos no 
 \textbf{Texto de entrada} & \textbf{Evento y intervalo} & \textbf{Campos extraídos}\\\midrule
 \emph{Flood in Lima damaged 12 homes.} (ejemplo escrito) & flood, $[0,31)$ & Lugar \texttt{Lima} $[9,13)$; cantidad \texttt{12 homes} $[22,30)$\\
 \emph{Green M 4.5 Earthquake in Chile at: 13 Dec 2026 00:32:25.} (GDACS real) & earthquake, $[0,57)$ & Lugar \texttt{Chile} $[26,31)$; sin expresión temporal reconocida\\
-\emph{M 4.5 - 36 km WNW of Ollagüe, Chile (earthquake)} (USGS real) & earthquake, $[0,48)$ & Sin lugar: el patrón exige \emph{in/near/en}\\\bottomrule
+\emph{M 4.5 - 36 km WNW of Ollagüe, Chile (earthquake)} (USGS real) & earthquake, $[0,48)$ & Lugares \texttt{Ollagüe} $[21,28)$ y \texttt{Chile} $[30,35)$\\\bottomrule
 \end{tabularx}
 
-La tabla muestra tanto un acierto como un límite. En USGS el lugar existe en el texto, pero el patrón no lo extrae; sí está disponible como metadato de fuente. Los ejemplos reales son salidas observadas del extractor, no una medición de exactitud.
+En una versión anterior el patrón exigía \emph{in/near/en} y no extraía ningún lugar de los títulos de USGS; la evaluación de la sección~\ref{sec:evaluacion} lo detectó (0 de 106 registros con lugar) y la corrección elevó la cobertura a 108 de 130 documentos de sismo. Los ejemplos reales son salidas observadas del extractor, no una medición de exactitud.
 
 \subsection{Vinculación con abstención}
 Para dos menciones del mismo tipo el sistema calcula
 \[
 S(A,B)=0{,}20+0{,}30\,S_{texto}+0{,}30\,I_{lugar}+0{,}20\,I_{tiempo},
 \]
-donde $S_{texto}$ procede de \texttt{SequenceMatcher} e $I$ son indicadores de coincidencia observada. Lugares explícitamente distintos descartan el par. Un puntaje de al menos 0,86, sin conflicto temporal ni ambigüedad, produce una recomendación fuerte; los demás casos compatibles quedan como \emph{inciertos}. El puntaje es una regla de compatibilidad, no una probabilidad. La comparación se limita a los 100 candidatos recientes del mismo tipo.
+donde $S_{texto}$ procede de \texttt{SequenceMatcher} e $I$ son indicadores de coincidencia observada. Los lugares se comparan sin mayúsculas ni acentos (\texttt{México} y \texttt{Mexico} coinciden) y las horas como instantes, con una tolerancia de 60 segundos. Lugares distintos no descartan el par: las fuentes nombran una misma zona con distinta granularidad (\texttt{Alaska} y \texttt{United States}), por lo que el par pasa a revisión sin el término de lugar. Solo un tipo de evento distinto descarta el par. Un puntaje de al menos 0,86, sin conflicto temporal ni ambigüedad, produce una recomendación fuerte; los demás casos compatibles quedan como \emph{inciertos}. El puntaje es una regla de compatibilidad, no una probabilidad. La comparación se limita a los 100 candidatos recientes del mismo tipo.
 
 \subsection{Consolidación y revisión humana}
 Las observaciones conservan su evidencia. Dos cifras distintas para el mismo evento, lugar, día y unidad (por ejemplo 12 y 15 viviendas) permanecen como afirmaciones discrepantes y \textbf{no se suman}. Una persona decide entre ``mismo incidente'', ``incidentes separados'' o ``rechazar la mención izquierda''; la decisión exige una justificación y una versión, y una decisión obsoleta se rechaza.
@@ -200,17 +202,33 @@ La interfaz guía a una persona nueva desde la base vacía hasta datos reales: u
 
 \textbf{Seguridad local.} El servicio escucha solo en el bucle local; el \emph{Host} debe ser loopback, el \emph{Origin} de las mutaciones debe coincidir y cada mutación exige un token de sesión impredecible por proceso. La política CSP excluye scripts en línea y dependencias externas, y el texto de las fuentes entra en el DOM solo como texto. Este modelo protege un entorno de usuario único contra ataques de navegador entre orígenes; no es autenticación multiusuario ni protege frente a un proceso local hostil. Los reportes pueden contener datos personales: no se implementó anonimización y la aplicación no debe usarse para publicarlos.
 
-\section{Evaluación y verificación}
+\section{Evaluación y verificación}\label{sec:evaluacion}
 \begin{tabularx}{\linewidth}{@{}P{3.9cm}P{3cm}Y@{}}\toprule
 \textbf{Comprobación} & \textbf{Resultado} & \textbf{Alcance y procedencia}\\\midrule
-Backend y API (\texttt{uv run pytest -q}) & 125 aprobadas (3,89 s) & Ejecutada para esta entrega el 14/12/2026. Incluye fuentes con transporte simulado, enlaces, asistente y seguridad.\\
+Backend y API (\texttt{uv run pytest -q}) & 146 aprobadas (4,3 s) & Ejecutada el 15/12/2026. Incluye fuentes con transporte simulado, enlaces, evaluación de vinculación, asistente y seguridad.\\
 Navegador (Playwright) & 14 aprobados & Registrado en el diario de la tarea; no se volvió a ejecutar para este informe. Cubre primer uso, fuentes, carga, revisión, exportación y asistente.\\
 Descarga real USGS/GDACS & 104 y 100 registros & Observada por la aplicación en base nueva; ver sección de datos.\\
 Cola de revisión & 5\,350 $\to$ 30 pares & Medición sobre datos reales en vivo; ver sección anterior.\\
-Regresión de extracción & Idéntica en 40 textos & Comparación antes/después de las reglas de fuente.\\\bottomrule
+Regresión de extracción & Idéntica en 40 textos & Comparación antes/después de las reglas de fuente.\\
+Regresión de la corrección de lugares & Solo cambian lugares en 217 documentos & Extracción antes/después sobre la base real; la cola de revisión sigue en 30 pares.\\\bottomrule
 \end{tabularx}
 
-\textbf{No se informa exactitud ni F1 sobre datos reales.} La evaluación de NCrisis calcula relevancia, spans exactos y pares de incidente únicamente contra anotaciones que el usuario aporta; el sistema no incluye datos anotados, porque los que existían se generaban con el propio extractor y producían una métrica circular. Sin anotación independiente no hay puntaje, y la interfaz lo indica. Los valores de F1 de la versión anterior, calculados sobre un conjunto sintético, \textbf{no se reutilizan como resultado}.
+\subsection{Vinculación con supervisión distante}
+USGS y GDACS publican el mismo sismo con coordenadas y hora de origen. Esos metadatos etiquetan los pares: mismo evento si están a 50 km y 120 s o menos. La separación es amplia: los 24 positivos están a 0 km y menos de 1 s, y el negativo más cercano está a 21 km o 241 s. Las predicciones salen solo del texto (configuración \emph{texto}) o del texto más la hora de la fuente, como hace la aplicación (\emph{texto + hora}). El comando es \texttt{python -m ncrisis evaluate-linking}.
+
+\begin{tabularx}{\linewidth}{@{}Y P{2.4cm} P{2.4cm}@{}}\toprule
+\textbf{Métrica (24 consultas, 2\,544 pares)} & \textbf{Antes} & \textbf{Después}\\\midrule
+Documentos con lugar extraído & 24 / 130 & 108 / 130\\
+Hits@1, texto & 0,333 & 0,708\\
+Hits@1, texto + hora & 0,333 & \textbf{0,958}\\
+MRR, texto + hora & 0,435 & 0,962\\
+Positivos descartados antes de revisión & 0 & 0\\
+Recall con el umbral 0,86 & 0 & 0\\\bottomrule
+\end{tabularx}
+
+\textbf{Qué expuso la medición.} (1) El patrón de lugar no reconocía los títulos de USGS; (2) la hora se comparaba como texto, y \texttt{00:32:25.551+00:00} frente a \texttt{00:32:25} contaba como conflicto; (3) al extraer más lugares, 4 pares verdaderos con nombres de distinta granularidad se habrían descartado, por lo que un conflicto de lugar ahora va a revisión. El mejor F1 del barrido de umbrales, 0,769 (precisión 1,0 y recall 0,625 con umbral 0,65), se eligió sobre los mismos datos y \textbf{no} es un resultado de validación.
+
+\textbf{Límites de esta medición.} Las etiquetas vienen de metadatos, no de personas, y el texto de la fuente reproduce parte de esos metadatos (lugar y magnitud); por eso mide si el texto recupera la identidad de la fuente, no la vinculación general de incidentes. No se informa exactitud ni F1 de \emph{extracción} sobre datos reales: el sistema no incluye datos anotados, porque los que existían se generaban con el propio extractor. Los valores de F1 de la versión anterior, calculados sobre un conjunto sintético, \textbf{no se reutilizan como resultado}.
 
 Una evaluación científica posterior requiere anotadores independientes, acuerdo entre ellos, particiones por incidente y control de duplicados, y debe comparar el rendimiento del extractor léxico con alternativas sobre el mismo corpus.
 
@@ -220,7 +238,8 @@ Una evaluación científica posterior requiere anotadores independientes, acuerd
 Léxico, no NER general & Cobertura limitada a seis eventos y patrones de lugar fijos. Evaluar un modelo de NER sobre un corpus anotado.\\
 Texto corto y formulaico en USGS/GDACS & El texto aporta poca información; la identidad depende de metadatos de fuente.\\
 ReliefWeb sin appname aprobado & Es el único origen de texto largo de las tres fuentes; falta tramitar el appname.\\
-Sin datos anotados independientes & No hay exactitud medible. Construir un corpus con doble anotación.\\
+Sin datos anotados independientes & La extracción no tiene exactitud medible y la vinculación solo tiene etiquetas de metadatos. Construir un corpus con doble anotación.\\
+Umbral 0,86 inalcanzable entre fuentes & USGS y GDACS usan plantillas distintas y la similitud textual no supera $\approx$0,53, por lo que ningún par entre fuentes llega a recomendación fuerte. Ajustar el umbral exige datos distintos de los usados para medirlo.\\
 Ventana de 100 candidatos & Coincidencias más antiguas pueden omitirse; no hay búsqueda sobre todo el corpus.\\
 Borrador generativo pequeño & Qwen2.5-0.5B puede fallar aunque supere las verificaciones; se mantiene como opcional y citado.\\
 Uso local de un solo usuario & Sin autenticación multiusuario ni despliegue público.\\\bottomrule
@@ -230,7 +249,7 @@ Uso local de un solo usuario & Sin autenticación multiusuario ni despliegue pú
 La primera versión integró proveedores de clasificación (Jev mediante Vercel AI Gateway y Ollama con \texttt{qwen3:4b-instruct-2507-q4\_K\_M}). Una llamada real a Jev devolvió una probabilidad de 0,87, por debajo del umbral de aceptación de 0,90, y se conservó como abstención. Ese trabajo está registrado en \texttt{reports/evidence/verification.json}; Ollama permanece deshabilitado por decisión del usuario y la versión anterior de este informe se recupera del commit \texttt{bd7d7e7}. NCrisis 2.0 no depende de ningún proveedor externo.
 
 \section{Conclusiones}
-NCrisis 2.0 cumple su propósito de trabajar con datos reales: no contiene datos preparados, obtiene reportes públicos bajo demanda, conserva la procedencia de cada afirmación y separa lo observado de lo inferido. Su aporte técnico medido es la vinculación consciente de la fuente, que redujo una cola de revisión inutilizable a 30 candidatos genuinos sin delegar la fusión a una regla. El asistente permite consultar la evidencia con citas y se abstiene ante cifras en conflicto. Lo que falta es evidencia científica de calidad: un corpus anotado de forma independiente. Esa es la siguiente etapa, no un resultado ya obtenido.
+NCrisis 2.0 cumple su propósito de trabajar con datos reales: no contiene datos preparados, obtiene reportes públicos bajo demanda, conserva la procedencia de cada afirmación y separa lo observado de lo inferido. Su aporte técnico medido es la vinculación consciente de la fuente, que redujo una cola de revisión inutilizable a 30 candidatos genuinos sin delegar la fusión a una regla, y una evaluación sin anotación manual que encontró y permitió corregir tres defectos de vinculación (Hits@1 de 0,333 a 0,958). El asistente permite consultar la evidencia con citas y se abstiene ante cifras en conflicto. Lo que falta es evidencia científica de calidad de la extracción: un corpus anotado de forma independiente. Esa es la siguiente etapa, no un resultado ya obtenido.
 
 \section*{Referencias}
 \begin{enumerate}[label={[\arabic*]}]
@@ -241,5 +260,5 @@ NCrisis 2.0 cumple su propósito de trabajar con datos reales: no contiene datos
 \item Qwen Team. \emph{Qwen2.5-0.5B-Instruct}.\\\url{https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct}
 \item Natural Earth. \emph{Límites 1:110m de dominio público}.\\\url{https://www.naturalearthdata.com/}
 \end{enumerate}
-\vspace{5pt}\textcolor{Muted}{\small Evidencia del proyecto: \texttt{reports/evidence/v2-evidence.json} (conteos, descargas, pares y comandos) y capturas \texttt{reports/assets/v2-*.png} tomadas el 14 de diciembre de 2026 con la aplicación real. Los dos reportes \texttt{walkthrough} fueron escritos por el autor para la demostración y no describen eventos reales.}
+\vspace{5pt}\textcolor{Muted}{\small Evidencia del proyecto: \texttt{reports/evidence/v2-evidence.json} (conteos, descargas, pares y comandos), \texttt{reports/evidence/linking-evaluation.json} (evaluación de vinculación del 15/12/2026) y capturas \texttt{reports/assets/v2-*.png} tomadas el 14 de diciembre de 2026 con la aplicación real. Los dos reportes \texttt{walkthrough} fueron escritos por el autor para la demostración y no describen eventos reales.}
 \end{document}

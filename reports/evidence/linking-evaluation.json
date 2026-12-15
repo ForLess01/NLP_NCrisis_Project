@@ -1,0 +1,383 @@
+{
+  "date": "2026-12-15",
+  "command": "uv run python -m ncrisis evaluate-linking --db runtime/workspace.sqlite",
+  "workspace": "runtime/workspace.sqlite as fetched on 2026-12-14 (106 USGS, 24 GDACS earthquake records)",
+  "before_fixes": {
+    "note": "Same command on the extractor before distance-direction places, accent-insensitive places, instant time comparison and place-conflict review",
+    "extraction": {
+      "documents": 130,
+      "with_earthquake_mention": 130,
+      "with_location": 24
+    },
+    "configurations": {
+      "text_only": {
+        "operating_point": {
+          "threshold": 0.86,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 24
+        },
+        "ranking": {
+          "queries": 24,
+          "hits_at_1": 0.3333333333333333,
+          "mrr": 0.43534201140868894
+        },
+        "best_sweep_in_sample": {
+          "threshold": 0.3,
+          "precision": 0.1774193548387097,
+          "recall": 0.4583333333333333,
+          "f1": 0.2558139534883721,
+          "tp": 11,
+          "fp": 51,
+          "fn": 13
+        }
+      },
+      "source_time": {
+        "operating_point": {
+          "threshold": 0.86,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 24
+        },
+        "ranking": {
+          "queries": 24,
+          "hits_at_1": 0.3333333333333333,
+          "mrr": 0.43534201140868894
+        },
+        "best_sweep_in_sample": {
+          "threshold": 0.3,
+          "precision": 0.1774193548387097,
+          "recall": 0.4583333333333333,
+          "f1": 0.2558139534883721,
+          "tp": 11,
+          "fp": 51,
+          "fn": 13
+        }
+      }
+    }
+  },
+  "after_fixes": {
+    "name": "USGS-GDACS earthquake identity (distant supervision)",
+    "gold": {
+      "labels": "source coordinates and origin time",
+      "max_km": 50,
+      "max_seconds": 120,
+      "usgs": 106,
+      "gdacs_earthquakes": 24,
+      "pairs": 2544,
+      "positives": 24,
+      "farthest_positive_km": 0.0,
+      "farthest_positive_seconds": 0.991,
+      "closest_negative_km": 21.041,
+      "closest_negative_seconds": 240.93
+    },
+    "extraction": {
+      "documents": 130,
+      "with_earthquake_mention": 130,
+      "with_location": 108
+    },
+    "configurations": {
+      "text_only": {
+        "operating_point": {
+          "threshold": 0.86,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 24
+        },
+        "threshold_sweep": [
+          {
+            "threshold": 0.3,
+            "precision": 0.1891891891891892,
+            "recall": 0.875,
+            "f1": 0.3111111111111111,
+            "tp": 21,
+            "fp": 90,
+            "fn": 3
+          },
+          {
+            "threshold": 0.35,
+            "precision": 0.20930232558139536,
+            "recall": 0.75,
+            "f1": 0.32727272727272727,
+            "tp": 18,
+            "fp": 68,
+            "fn": 6
+          },
+          {
+            "threshold": 0.4,
+            "precision": 0.18072289156626506,
+            "recall": 0.625,
+            "f1": 0.2803738317757009,
+            "tp": 15,
+            "fp": 68,
+            "fn": 9
+          },
+          {
+            "threshold": 0.45,
+            "precision": 0.18072289156626506,
+            "recall": 0.625,
+            "f1": 0.2803738317757009,
+            "tp": 15,
+            "fp": 68,
+            "fn": 9
+          },
+          {
+            "threshold": 0.5,
+            "precision": 0.18072289156626506,
+            "recall": 0.625,
+            "f1": 0.2803738317757009,
+            "tp": 15,
+            "fp": 68,
+            "fn": 9
+          },
+          {
+            "threshold": 0.55,
+            "precision": 0.18072289156626506,
+            "recall": 0.625,
+            "f1": 0.2803738317757009,
+            "tp": 15,
+            "fp": 68,
+            "fn": 9
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.14705882352941177,
+            "recall": 0.20833333333333334,
+            "f1": 0.1724137931034483,
+            "tp": 5,
+            "fp": 29,
+            "fn": 19
+          },
+          {
+            "threshold": 0.65,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 24
+          },
+          {
+            "threshold": 0.7,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 24
+          },
+          {
+            "threshold": 0.75,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 24
+          },
+          {
+            "threshold": 0.8,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 24
+          },
+          {
+            "threshold": 0.85,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 24
+          },
+          {
+            "threshold": 0.9,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 24
+          },
+          {
+            "threshold": 0.95,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 24
+          }
+        ],
+        "ranking": {
+          "queries": 24,
+          "hits_at_1": 0.7083333333333334,
+          "mrr": 0.7727517651430694
+        },
+        "positives_discarded": 0
+      },
+      "source_time": {
+        "operating_point": {
+          "threshold": 0.86,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 24
+        },
+        "threshold_sweep": [
+          {
+            "threshold": 0.3,
+            "precision": 0.21052631578947367,
+            "recall": 1.0,
+            "f1": 0.34782608695652173,
+            "tp": 24,
+            "fp": 90,
+            "fn": 0
+          },
+          {
+            "threshold": 0.35,
+            "precision": 0.2608695652173913,
+            "recall": 1.0,
+            "f1": 0.41379310344827586,
+            "tp": 24,
+            "fp": 68,
+            "fn": 0
+          },
+          {
+            "threshold": 0.4,
+            "precision": 0.2608695652173913,
+            "recall": 1.0,
+            "f1": 0.41379310344827586,
+            "tp": 24,
+            "fp": 68,
+            "fn": 0
+          },
+          {
+            "threshold": 0.45,
+            "precision": 0.2608695652173913,
+            "recall": 1.0,
+            "f1": 0.41379310344827586,
+            "tp": 24,
+            "fp": 68,
+            "fn": 0
+          },
+          {
+            "threshold": 0.5,
+            "precision": 0.23595505617977527,
+            "recall": 0.875,
+            "f1": 0.37168141592920356,
+            "tp": 21,
+            "fp": 68,
+            "fn": 3
+          },
+          {
+            "threshold": 0.55,
+            "precision": 0.20930232558139536,
+            "recall": 0.75,
+            "f1": 0.32727272727272727,
+            "tp": 18,
+            "fp": 68,
+            "fn": 6
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.3409090909090909,
+            "recall": 0.625,
+            "f1": 0.4411764705882353,
+            "tp": 15,
+            "fp": 29,
+            "fn": 9
+          },
+          {
+            "threshold": 0.65,
+            "precision": 1.0,
+            "recall": 0.625,
+            "f1": 0.7692307692307693,
+            "tp": 15,
+            "fp": 0,
+            "fn": 9
+          },
+          {
+            "threshold": 0.7,
+            "precision": 1.0,
+            "recall": 0.625,
+            "f1": 0.7692307692307693,
+            "tp": 15,
+            "fp": 0,
+            "fn": 9
+          },
+          {
+            "threshold": 0.75,
+            "precision": 1.0,
+            "recall": 0.625,
+            "f1": 0.7692307692307693,
+            "tp": 15,
+            "fp": 0,
+            "fn": 9
+          },
+          {
+            "threshold": 0.8,
+            "precision": 1.0,
+            "recall": 0.20833333333333334,
+            "f1": 0.3448275862068966,
+            "tp": 5,
+            "fp": 0,
+            "fn": 19
+          },
+          {
+            "threshold": 0.85,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 24
+          },
+          {
+            "threshold": 0.9,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 24
+          },
+          {
+            "threshold": 0.95,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 24
+          }
+        ],
+        "ranking": {
+          "queries": 24,
+          "hits_at_1": 0.9583333333333334,
+          "mrr": 0.9615384615384616
+        },
+        "positives_discarded": 0
+      }
+    },
+    "metadata_rules": {
+      "pairs_kept": 24,
+      "positives_kept": 24
+    },
+    "limitations": "Silver labels from source metadata, not human annotation. Source text partly renders the same metadata (place, magnitude), so this measures whether the text pipeline recovers source identity, not general incident linking. Metadata-rule retention is true by construction. The threshold sweep is in-sample: a best threshold chosen here is not a held-out result."
+  }
+}
