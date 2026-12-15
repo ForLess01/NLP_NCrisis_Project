@@ -6,6 +6,8 @@ A local-first emergency-report NLP application. Import sources, extract bilingua
 
 From the repository root, run `sh scripts/start.sh` and open <http://127.0.0.1:8076>. It uses `runtime/workspace.sqlite` (override with `NCRISIS_DB`) and starts empty: the app ships no demo or sample records. Stop with Ctrl+C.
 
+The launcher reads `.env` and `.env.local` with `uv` when present. Shell exports take precedence. Restart after changing settings. In **Providers**, `configured_unverified` means the matching Jev key is present; no inference request was made. Baseline remains the default for analysis.
+
 On a new machine, install the optional dependencies and download the pinned weights **once**:
 
 ```sh
@@ -166,7 +168,7 @@ Ollama is disabled by default and by the current user configuration: neither hea
 | Exact allowed endpoint | Default model | Only accepted credential |
 |---|---|---|
 | `https://api.typesafe.ai/v1/systemone` (code default) | `jev-latest` | `TYPESAFE_API_KEY` |
-| `https://ai-gateway.vercel.sh/typesafe/v1/systemone` | `typesafe-ai/jev` | `AI_GATEWAY_API_KEY` |
+| `https://ai-gateway.vercel.sh/typesafe/v1/systemone` | `typesafe-ai/jev-1.14.0` | `AI_GATEWAY_API_KEY` |
 
 There is no alternate-key fallback. Userinfo, query/fragment, ports, trailing slashes/dots, host variants and redirects are rejected; browser input cannot change routes. The compatibility contract preserves numeric Noul and snake-case token usage. See [Vercel's official TypeSafe API guide](https://vercel.com/docs/ai-gateway/sdks-and-apis/typesafe).
 

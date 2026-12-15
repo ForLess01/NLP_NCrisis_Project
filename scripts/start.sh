@@ -5,7 +5,19 @@ if [ ! -x .venv/bin/python ]; then
     echo "Prepare the local environment first: uv sync --extra neural" >&2
     exit 1
 fi
-# Model weights load offline; public sources (USGS, GDACS, ReliefWeb) are fetched only when you click Fetch latest.
-export PYTHONPATH=src HF_HUB_OFFLINE=1 NCRISIS_OLLAMA_ENABLED=false
-unset AI_GATEWAY_API_KEY TYPESAFE_API_KEY
-exec .venv/bin/python -m ncrisis serve --db "${NCRISIS_DB:-runtime/workspace.sqlite}" --port "${NCRISIS_PORT:-8076}"
+# Parse optional settings as data. Exported credentials take precedence.
+set --
+for file in .env .env.local; do
+    if [ -f "$file" ]; then
+        set -- "$@" --env-file "$file"
+    fi
+done
+if [ "$#" -gt 0 ]; then
+    set -- uv run --offline --no-project "$@" --
+fi
+
+# Resolve the database and port after loading settings; keep local models offline.
+exec "$@" sh -c '
+    export PYTHONPATH=src HF_HUB_OFFLINE=1 NCRISIS_OLLAMA_ENABLED=false
+    exec .venv/bin/python -m ncrisis serve --db "${NCRISIS_DB:-runtime/workspace.sqlite}" --port "${NCRISIS_PORT:-8076}"
+'

@@ -20,7 +20,7 @@ Use one local NCrisis process per database. Keep sensitive ledger files private.
 | Provider inventory | Providers view; Disabled Ollama: no request. Jev: public route/model and matching-key presence only |
 | Retry failures | Ingest → Analyze pending reports includes pending, failed and unsupported documents |
 
-The app does not load `.env` automatically. Export desired `.env.example` settings in the shell before starting. Keys must never enter Git, screenshots, source uploads, or browser local storage.
+`sh scripts/start.sh` reads `.env` and `.env.local` through `uv` if present. Exported variables take precedence. The launcher keeps local weights offline and Ollama disabled. Direct `python -m ncrisis serve` uses only the process environment. Restart after changing settings. Keys must never enter Git, screenshots, source uploads, or browser local storage.
 
 ## Restart and backups
 
