@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "purpose": "Evidence for the NCrisis 2.0 report and slides (task T6). Every number in reports/NCrisis-Final-Report.tex and reports/NCrisis-Presentacion.tex comes from this file, odd/tasks/ncrisis-real-data.md or commands listed here.",
+ "purpose": "Evidence for the NCrisis 2.0 report and slides (task T6). Every number in reports/NCrisis-Final-Report.tex and reports/presentacion/presentacion.tex comes from this file, the calibration evidence (link-calibration.json, jev-calibration-*.json), odd/tasks/ncrisis-real-data.md or commands listed here.",
  "captured_date": "2026-12-14",
  "captured_between_utc": [
   "2026-12-14T19:11:00Z",

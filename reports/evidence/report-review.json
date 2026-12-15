@@ -1,6 +1,6 @@
 {
   "scope": "NCrisis 2.0 report: content, bundled typography, compilation and visual layout; not application certification",
-  "pages": 11,
+  "pages": 13,
   "compile": "two XeLaTeX passes (scripts/build-latex-report.sh)",
   "primary_fonts": [
     "Google Sans",
@@ -20,9 +20,15 @@
     "v2-document-detail-desktop.png"
   ],
   "architecture_figure": "TikZ, no image file",
-  "visual_inspection": "every page rendered to PNG and inspected; T8 fixes: page 1 filled (module table may break across pages), section 5.1 table kept on one page",
-  "numbers_source": "reports/evidence/v2-evidence.json",
-  "provider_calls": 0,
+  "visual_inspection": "every page rendered to PNG and inspected; T8 fixes: page 1 filled (module table may break across pages), section 5.1 table kept on one page; calibration update (sections 9.2 and 9.3): pages 9-11 rendered and inspected",
+  "numbers_source": [
+    "reports/evidence/v2-evidence.json",
+    "reports/evidence/linking-evaluation.json",
+    "reports/evidence/link-calibration.json",
+    "reports/evidence/jev-calibration-dsm.json",
+    "reports/evidence/jev-calibration-crisislex.json"
+  ],
+  "provider_calls": "0 while compiling; the calibration evidence it cites came from 5,045 recorded Jev calls",
   "ollama_accessed": false,
-  "pdf_sha256": "82790e3bb66b50f28ecbd7d570cc173249db28afb12cfc074ebc80d1fa0f635d"
+  "pdf_sha256": "d6e9d421a7e73554ac11f90069daa4d0cebbd29afb96013af5a7d2ae7957783d"
 }

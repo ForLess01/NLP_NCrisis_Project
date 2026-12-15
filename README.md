@@ -187,10 +187,10 @@ See [architecture](docs/architecture.md), [operations](docs/operations.md), and 
 ## Report and slides
 
 - [Report (PDF, Spanish)](reports/NCrisis-Final-Report.pdf), with its [LaTeX source](reports/NCrisis-Final-Report.tex) and a [Markdown version](reports/NCrisis-Final-Report.md).
-- [Slides (PDF, Spanish)](reports/NCrisis-Presentacion.pdf), with their [Beamer source](reports/NCrisis-Presentacion.tex).
-- The numbers and captures come from [`reports/evidence/v2-evidence.json`](reports/evidence/v2-evidence.json), recorded from a live USGS/GDACS session on 2026-12-14.
+- [Slides (PDF, Spanish)](reports/NCrisis-Presentacion.pdf) and [speaker notes](reports/NCrisis-Notas-Orador.pdf), with their [Beamer source](reports/presentacion/presentacion.tex). The deck contrasts the Unit I system, assumed to work ideally, with NCrisis 2.0.
+- The numbers and captures come from [`reports/evidence/v2-evidence.json`](reports/evidence/v2-evidence.json), recorded from a live USGS/GDACS session on 2026-12-14, and from the calibration evidence [`link-calibration.json`](reports/evidence/link-calibration.json) and [`jev-calibration-dsm.json`](reports/evidence/jev-calibration-dsm.json).
 
-Rebuild offline with XeLaTeX and the bundled fonts:
+Rebuild offline: the report uses XeLaTeX and the bundled fonts; the slides use pdfLaTeX through `latexmk` with TeX Live packages (Montserrat, fontawesome5, pgfplots, tcolorbox):
 
 ```sh
 sh scripts/build-latex-report.sh

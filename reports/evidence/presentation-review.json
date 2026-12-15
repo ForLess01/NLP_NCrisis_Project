@@ -1,16 +1,17 @@
 {
   "status": "pass",
-  "pages": 13,
-  "compile": "two XeLaTeX passes (scripts/build-latex-slides.sh)",
-  "visual": "all slides rendered at 80 dpi and inspected; spacing fixes applied",
-  "fonts": [
-    "Google Sans",
-    "Montserrat",
-    "Raleway"
+  "pages": 22,
+  "compile": "pdfLaTeX through latexmk (scripts/build-latex-slides.sh); deck and speaker notes",
+  "source": "reports/presentacion/presentacion.tex with the UNAP theme reports/presentacion/tema-unap.tex",
+  "visual": "all 22 slides rendered at 110 dpi and inspected; text overflows fixed",
+  "numbers_source": [
+    "reports/evidence/v2-evidence.json",
+    "reports/evidence/linking-evaluation.json",
+    "reports/evidence/link-calibration.json",
+    "reports/evidence/jev-calibration-dsm.json",
+    "reports/evidence/jev-calibration-crisislex.json"
   ],
-  "numbers_source": "reports/evidence/v2-evidence.json",
   "provider_calls": 0,
-  "ollama_accessed": false,
-  "talk": "13 slides; speaker script reports/NCrisis-Guion.md totals 534 s (8:54) at 130 words per minute, computed from word counts (not timed live)",
-  "portable_archive": "source, PDF, script, speaker script, fonts, licenses and used images included; offline rebuild verified by extraction"
+  "talk": "22 pages; speaker notes reports/NCrisis-Notas-Orador.pdf total 545 s (9:05) at 130 words per minute, computed from word counts (not timed live)",
+  "unit_i_contrast": "section 02 compares Unit I, assumed to work ideally, with NCrisis 2.0"
 }
