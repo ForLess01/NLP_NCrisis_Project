@@ -21,12 +21,14 @@ There are two real paths, and both end in the same SQLite ledger:
    - [USGS earthquakes](https://earthquake.usgs.gov/earthquakes/feed/): magnitude 4.5+ worldwide, past 7 days. No key.
    - [GDACS](https://www.gdacs.org/): current earthquake, cyclone, flood, volcano, drought and wildfire alerts. No key.
    - [ReliefWeb](https://reliefweb.int/): latest 25 humanitarian reports in full text. Since 1 November 2025 the API only answers requests carrying an **approved** appname ([API docs](https://apidoc.reliefweb.int/)). Request one, then start the server with `NCRISIS_RELIEFWEB_APPNAME=<your-approved-appname>`. Without it, ReliefWeb is shown as unconfigured and no request is sent.
+   - [COEN-INDECI](https://portal.indeci.gob.pe/) (Peru): latest 30 complementary emergency reports, in Spanish. No key. The list comes from the portal's public WordPress media API and each report is read from its PDF.
 2. **Your own reports.** Paste a report, or upload CSV/JSONL (see the schema below).
 
 How source records are stored:
 
-- Text is taken verbatim from source fields: the USGS title plus its event type, the GDACS alert description without HTML, and the ReliefWeb title plus body.
-- Coordinates, event time and country reported by the source are stored as source metadata (`metadata.source_fields`), not as NLP extraction. Each record keeps its original URL.
+- Text is taken verbatim from source fields: the USGS title plus its event type, the GDACS alert description without HTML, the ReliefWeb title plus body, and for COEN-INDECI the report title, the description of the facts and the contextual information. COEN-INDECI tables, staff names and page furniture are left out.
+- COEN-INDECI department, province and district come from the report title and its own tables, never from the narrative; the province stays empty when the PDF glues the table cells and the damage table does not name it. Each report keeps its number, its sequence ("Reporte N.º k") and the earlier reports it cites.
+- Coordinates, event time, country and administrative location reported by the source are stored as source metadata (`metadata.source_fields`), not as NLP extraction. Each record keeps its original URL.
 - Every fetch is bounded to fixed HTTPS hosts, 8 MiB and 20 seconds, with no proxy or redirects. A failed fetch imports nothing and records the error. There is no fallback data.
 - Re-fetching is idempotent. An updated source event becomes a new version, and the map shows the latest version only.
 - Linking uses source metadata only to rule pairs **out**, never to merge them. Two USGS (or two GDACS) records with different IDs are distinct events. Records whose source coordinates are more than 300 km apart are distinct. For USGS/GDACS pairs, origin times more than 1 hour apart are distinct. What remains, typically the same earthquake reported by both USGS and GDACS, goes to human review.

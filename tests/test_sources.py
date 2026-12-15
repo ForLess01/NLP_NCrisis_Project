@@ -125,7 +125,7 @@ def test_api_lists_and_syncs_sources(tmp_path):
     try:
         token = invoke(app, '/api/session')[1]['token']
         names = [item['name'] for item in invoke(app, '/api/sources')[1]['items']]
-        assert names == ['usgs', 'gdacs', 'reliefweb']
+        assert names == ['usgs', 'gdacs', 'reliefweb', 'indeci']
         status, result = invoke(app, '/api/sources/usgs/sync', 'POST', {'analyze': False}, token)
         assert status == 200 and result['inserted'] == 1
         status, result = invoke(app, '/api/sources/gdacs/sync', 'POST', {'analyze': False}, token)

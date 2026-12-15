@@ -12,7 +12,7 @@ NCrisis separates source versions, atomic mentions, claims, candidate relations,
 | `providers.py` | Baseline, disabled-by-user Ollama and allowlisted TypeSafe/Vercel SystemOne REST |
 | `jobs.py` | Two workers / four active-or-queued jobs, persisted truthful counters |
 | `evaluation.py` | Reproducible metrics against user-supplied gold (no built-in gold) |
-| `sources.py` | On-demand USGS, GDACS and ReliefWeb connectors with bounded fixed-host HTTP |
+| `sources.py` | On-demand USGS, GDACS, ReliefWeb and COEN-INDECI connectors with bounded fixed-host HTTP; COEN-INDECI PDFs are read with pypdf |
 | `api.py` | Loopback/same-origin boundary, API schemas, atomic import, static serving |
 | `static/` | Accessible responsive workbench; no third-party runtime/CDN dependency |
 
