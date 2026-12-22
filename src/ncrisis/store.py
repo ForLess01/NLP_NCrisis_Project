@@ -215,7 +215,18 @@ class Store:
 
     def relations(self, state=None, limit=100):
         with self.connection() as db:
-            rows = db.execute('SELECT r.*,l.evidence AS left_evidence,l.document_id AS left_document,rh.evidence AS right_evidence,rh.document_id AS right_document FROM relations r JOIN mentions l ON l.id=r.left_id JOIN mentions rh ON rh.id=r.right_id WHERE l.rejected=0 AND rh.rejected=0 AND (? IS NULL OR r.state=?) ORDER BY r.rowid DESC LIMIT ?', (state, state, limit)).fetchall()
+            rows = db.execute('''
+                SELECT r.*, l.evidence AS left_evidence, l.document_id AS left_document,
+                       ld.source_namespace AS left_source, ld.source_id AS left_source_id,
+                       ld.event_time AS left_time, ld.country AS left_country,
+                       rh.evidence AS right_evidence, rh.document_id AS right_document,
+                       rd.source_namespace AS right_source, rd.source_id AS right_source_id,
+                       rd.event_time AS right_time, rd.country AS right_country
+                FROM relations r
+                JOIN mentions l ON l.id=r.left_id JOIN documents ld ON ld.id=l.document_id
+                JOIN mentions rh ON rh.id=r.right_id JOIN documents rd ON rd.id=rh.document_id
+                WHERE l.rejected=0 AND rh.rejected=0 AND (? IS NULL OR r.state=?)
+                ORDER BY r.rowid DESC LIMIT ?''', (state, state, limit)).fetchall()
             return [dict(r) for r in rows]
 
     def review(self, relation_id, decision, version, note):

@@ -83,3 +83,28 @@ def test_assistant_names_places_extracted_from_a_distance_direction_title(tmp_pa
     store.analyze(doc_id, 'baseline')
     answer = ask(store, '¿Dónde se reporta terremoto?', [], 'lexical', 'es', False)
     assert 'Sismo en Ovalle, Chile · 2026-12-13' in answer['answer']
+
+
+def test_relations_include_source_context_for_cross_source_earthquake_pair(tmp_path):
+    store = Store(tmp_path / 'pair.sqlite')
+    usgs_id, _ = store.add_document({
+        'source_namespace': 'usgs', 'source_id': 'us7000u609', 'version': '1',
+        'text': 'M 4.6 - 24 km WSW of Ovalle, Chile (earthquake)', 'language': 'en',
+        'published_at': None, 'event_time': '2026-12-13T12:41:11+00:00',
+        'country': '24 km WSW of Ovalle, Chile', 'lat': -30.67, 'lon': -71.43, 'metadata': {},
+    })
+    gdacs_id, _ = store.add_document({
+        'source_namespace': 'gdacs', 'source_id': 'EQ-1', 'version': '1',
+        'text': 'Green M 4.6 Earthquake in Chile at: 13 Dec 2026 12:41:11.', 'language': 'en',
+        'published_at': None, 'event_time': '2026-12-13T12:41:11+00:00',
+        'country': 'Chile', 'lat': -30.68, 'lon': -71.42, 'metadata': {},
+    })
+    store.analyze(usgs_id, 'baseline')
+    store.analyze(gdacs_id, 'baseline')
+    pending = store.relations('uncertain')
+    assert len(pending) == 1
+    rel = pending[0]
+    assert {rel['left_source'], rel['right_source']} == {'usgs', 'gdacs'}
+    assert rel['left_source_id'] and rel['right_source_id']
+    assert rel['left_time'].startswith('2026-12-13')
+    assert rel['right_time'].startswith('2026-12-13')
