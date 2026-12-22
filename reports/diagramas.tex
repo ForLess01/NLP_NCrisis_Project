@@ -99,7 +99,7 @@
   \ncFila{0}{EJEMPLO\\ACADÉMICO}{ncFog}
   \ncFila{1}{AJUSTE\\EXTERNO}{ncFog}
   \ncFila{2}{USO EN\\NCRISIS}{ncMint!65}
-  \node[inicio] (a) at (.63,0) {\textbf{Oración original}\\«El río se desbordó»};
+  \node[inicio] (a) at (.63,0) {\textbf{Oración original}\\“El río se desbordó”};
   \node[paso,fill=white] (b) at (1.74,0) {\textbf{Modelo maestro}\\Parámetros fijos};
   \node[paso,fill=white] (c) at (2.88,0) {\textbf{Vector objetivo}\\Representa el sentido};
   \node[inicio] (d) at (.63,1) {\textbf{Par bilingüe}\\Original y traducción};
@@ -118,11 +118,11 @@
   \ncFila{0}{EJEMPLO\\DIDÁCTICO}{ncFog}
   \ncFila{1}{AJUSTE\\EXTERNO}{ncFog}
   \ncFila{2}{USO EN\\NCRISIS}{ncMint!65}
-  \node[inicio] (a) at (.63,0) {\textbf{Contexto previo}\\«El río»};
+  \node[inicio] (a) at (.63,0) {\textbf{Contexto previo}\\“El río”};
   \node[paso,fill=white] (b) at (1.74,0) {\textbf{Modelo causal}\\Predice probabilidades};
-  \node[paso,fill=white] (c) at (2.88,0) {\textbf{Token observado}\\«se» en «El río se…»};
+  \node[paso,fill=white] (c) at (2.88,0) {\textbf{Token observado}\\“se” en “El río se…”};
   \node[inicio] (d) at (.63,1) {\textbf{Actualizar pesos}\\Reducir el error};
-  \node[paso,fill=white] (e) at (1.74,1) {\textbf{Medir la pérdida}\\¿Qué valor recibió «se»?};
+  \node[paso,fill=white] (e) at (1.74,1) {\textbf{Medir la pérdida}\\¿Qué valor recibió “se”?};
   \node[paso,fill=white] (f) at (2.88,1) {\textbf{Objetivo conocido}\\Siguiente token real};
   \draw[ruta](a)--(b);\draw[ruta](b)--(e);\draw[ruta](c)--(f);
   \draw[ruta](f)--(e);\draw[ruta](e)--(d);\draw[ruta](d)--node[ley,right]{Repetir}(a);
@@ -158,7 +158,7 @@
   \node[paso] (type) at (2,1) {\textbf{Peligro}\\Inundación};
   \node[paso] (place) at (1,1) {\textbf{Lugar}\\Puno · [14, 18)};
   \node[paso] (count) at (0,1) {\textbf{Cantidad y unidad}\\12 viviendas · [20, 32)};
-  \node[salida,minimum width=8.75cm] (result) at (.5,2) {\textbf{Mención con posiciones y evidencia}\\«Inundación en Puno: 12 viviendas afectadas.»};
+  \node[salida,minimum width=8.75cm] (result) at (.5,2) {\textbf{Mención con posiciones y evidencia}\\“Inundación en Puno: 12 viviendas afectadas.”};
   \node[test] (many) at (2,2) {¿Varias\\clases?};
   \node[aviso] (flag) at (3,2) {\textbf{Marcar ambigüedad}\\Revisión del caso};
   \draw[ruta](in)--(seg);\draw[ruta](seg)--(trig);

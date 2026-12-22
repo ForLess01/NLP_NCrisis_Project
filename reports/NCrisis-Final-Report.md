@@ -80,13 +80,13 @@ La Tabla 1 agrupa los términos por tema y explica su uso en el proyecto.
 | **Metadato** | Dato que describe el documento o su procedencia. | El número y la hora pueden constar fuera del relato. |
 | **Versión y duplicado** | Una versión identifica un estado del documento; un duplicado repite el mismo registro. | Una actualización puede guardarse sin reemplazar el texto que sustentó una decisión. |
 | **Segmentación** | División de un texto en unidades de análisis. | Se separan oraciones sin cortar un decimal como 4.5. |
-| **Léxico y patrón** | El léxico reúne palabras conocidas; el patrón define cómo reconocerlas en contexto. | «Inundación» indica un peligro y «distrito de» ayuda a localizar el nombre que sigue. |
-| **Disparador** | Palabra o expresión que activa una categoría. | «Lluvias intensas» activa la categoría de tormenta. |
-| **Extracción** | Identificación de información explícita en un texto. | De «12 viviendas» se obtienen una cantidad, una unidad y su posición. |
+| **Léxico y patrón** | El léxico reúne palabras conocidas; el patrón define cómo reconocerlas en contexto. | “Inundación” indica un peligro y “distrito de” ayuda a localizar el nombre que sigue. |
+| **Disparador** | Palabra o expresión que activa una categoría. | “Lluvias intensas” activa la categoría de tormenta. |
+| **Extracción** | Identificación de información explícita en un texto. | De “12 viviendas” se obtienen una cantidad, una unidad y su posición. |
 | **Mención** | Registro que asocia un evento con una oración y sus datos. | Una oración puede originar varias menciones sin que se deban sumar sus cifras. |
-| **Intervalo y posición** | El intervalo (span) se define mediante dos posiciones (offsets) de caracteres. | En [14,18) se toman los caracteres del 14 al 17 y se recupera «Puno». |
+| **Intervalo y posición** | El intervalo (span) se define mediante dos posiciones (offsets) de caracteres. | En [14,18) se toman los caracteres del 14 al 17 y se recupera “Puno”. |
 | **Normalización** | Transformación que facilita comparar variantes de escritura. | La auditoría compara nombres sin distinguir tildes ni mayúsculas y conserva el original. |
-| **Topónimo** | Nombre propio de un lugar. | «Moquegua» puede identificar a la institución informante en vez de ubicar el incidente. |
+| **Topónimo** | Nombre propio de un lugar. | “Moquegua” puede identificar a la institución informante en vez de ubicar el incidente. |
 | **Clasificación** | Asignación de una o más categorías a un texto. | El extractor reconoce seis clases de peligro. |
 | **Regla determinista** | Operación que da la misma salida ante la misma entrada. | El extractor léxico aplica patrones fijos sin elegir al azar. |
 | **Inferencia** | Aplicación de un modelo entrenado a un caso nuevo. | El sistema puede proponer una clase aunque falte el disparador. |
@@ -164,14 +164,14 @@ La Tabla 1 agrupa los términos por tema y explica su uso en el proyecto.
 | **Cadena de citas** | Secuencia de reportes que remiten a partes anteriores. | Una cita errónea puede afectar a varios pares de referencia. |
 | **Granularidad** | Nivel de detalle de un dato. | Dos distritos pueden compartir provincia sin compartir el lugar exacto del hecho. |
 | **Coordenadas** | Par de valores que indica latitud y longitud. | El mapa agrupa los documentos que tienen la misma ubicación declarada. |
-| **WNW y km** | West-northwest, oeste-noroeste, y kilómetro. | «36 km WNW» indica distancia y dirección respecto de una localidad. |
+| **WNW y km** | West-northwest, oeste-noroeste, y kilómetro. | “36 km WNW” indica distancia y dirección respecto de una localidad. |
 | **UTC y Z** | Tiempo universal coordinado y marca de hora con desplazamiento cero respecto de UTC. | En el ensayo, 09:00:00Z expresa una hora universal, no la hora local peruana. |
 | **S, T, L y H** | Símbolos de la fórmula de vinculación. | S es el puntaje; T compara texto, L indica lugar común y H señala hora compatible. |
 | **Indicador binario** | Variable que solo toma dos valores: cero o uno. | Si falta la hora, H vale cero y no aporta puntos a la recomendación. |
 | **supported** | Estado de respuesta respaldada por citas. | Se recuperó evidencia. La etiqueta no certifica que las cifras concuerden. |
 | **no_evidence** | Estado de búsqueda sin respaldo suficiente. | No se encontró una cita adecuada. No demuestra que el hecho no ocurriera. |
 | **different_counts** | Estado de discrepancia entre cantidades. | Se muestran ambos balances sin generar un total. |
-| **NON_EVENT** | Patrón de exclusión de hechos negados o simulados. | Ayuda a descartar frases como «no hubo inundación». |
+| **NON_EVENT** | Patrón de exclusión de hechos negados o simulados. | Ayuda a descartar frases como “no hubo inundación”. |
 | **Prueba funcional** | Verificación de la conducta ante una entrada conocida. | El programa pytest comprueba, entre otros casos, que el generador no se invoque ante un conflicto. |
 
 **Tabla 1 (continuación). Aprendizaje automático y lectura de los diagramas**
@@ -245,7 +245,7 @@ Un analista recibe dos partes sobre una inundación en Puno. El primero registra
 
 ### Problema y alcance del proyecto
 
-Los reportes complementarios del Instituto Nacional de Defensa Civil (INDECI, s. f.) distribuyen la información entre títulos, narraciones, tablas y referencias a partes previos. La palabra «inundación» identifica la clase de peligro, pero dos inundaciones pueden afectar distritos distintos el mismo día. La unidad que se clasifica es el texto; la unidad que se intenta reconstruir es el incidente.
+Los reportes complementarios del Instituto Nacional de Defensa Civil (INDECI, s. f.) distribuyen la información entre títulos, narraciones, tablas y referencias a partes previos. La palabra “inundación” identifica la clase de peligro, pero dos inundaciones pueden afectar distritos distintos el mismo día. La unidad que se clasifica es el texto; la unidad que se intenta reconstruir es el incidente.
 
 #### Pregunta de investigación
 
@@ -285,15 +285,15 @@ El prototipo no asigna recursos de emergencia ni determina la veracidad de las f
 
 #### De la oración al dato verificable
 
-El PLN permite convertir texto libre en información que un programa puede consultar. En NCrisis, la *segmentación* delimita oraciones sin dividir decimales como «4.5». La *extracción* identifica fragmentos que cumplen una función: en «Inundación en Puno», la primera palabra activa una categoría y «Puno» señala un lugar. Una *mención* reúne esos datos con la oración que los respalda.
+El PLN permite convertir texto libre en información que un programa puede consultar. En NCrisis, la *segmentación* delimita oraciones sin dividir decimales como “4.5”. La *extracción* identifica fragmentos que cumplen una función: en “Inundación en Puno”, la primera palabra activa una categoría y “Puno” señala un lugar. Una *mención* reúne esos datos con la oración que los respalda.
 
-La *normalización* permite comparar «PERÚ» y «Perú» sin alterar el original. Esta distinción importa porque la interfaz usa posiciones de caracteres para resaltar la evidencia. Un campo puede proceder de los metadatos del documento aunque no exista un fragmento que lo exprese.
+La *normalización* permite comparar “PERÚ” y “Perú” sin alterar el original. Esta distinción importa porque la interfaz usa posiciones de caracteres para resaltar la evidencia. Un campo puede proceder de los metadatos del documento aunque no exista un fragmento que lo exprese.
 
 #### De las palabras al significado
 
 La búsqueda léxica compara términos. La búsqueda semántica representa una oración como una lista de números o *vector*. El coseno compara la dirección de dos vectores: cuanto más próximos a uno sean los valores, más semejantes resultan las representaciones. Reimers y Gurevych (2019) proponen comparar oraciones mediante sus vectores. Su trabajo posterior (Reimers y Gurevych, 2020) explica cómo extender esa comparación a varios idiomas.
 
-Por ejemplo, «el río salió de su cauce» puede parecerse a una descripción de inundación aunque no comparta esa palabra. La semejanza ayuda a recuperar el pasaje, pero no prueba que el hecho haya ocurrido en Puno. Por ello, una ubicación solicitada restringe la búsqueda antes de ordenar los resultados.
+Por ejemplo, “el río salió de su cauce” puede parecerse a una descripción de inundación aunque no comparta esa palabra. La semejanza ayuda a recuperar el pasaje, pero no prueba que el hecho haya ocurrido en Puno. Por ello, una ubicación solicitada restringe la búsqueda antes de ordenar los resultados.
 
 #### Recuperar, generar y abstenerse
 
@@ -459,7 +459,7 @@ El programa carga el tokenizador y el modelo causal desde archivos ya instalados
 
 #### Por qué la respuesta no modifica la red
 
-En «El río se desbordó», el modelo recibe el comienzo «El río» y asigna probabilidades a las continuaciones posibles. Si asigna poca probabilidad a «se», la pérdida es mayor. Durante el aprendizaje se ajustan los pesos para reducirla y se repite el proceso con otros contextos. La ficha de Qwen distingue el preentrenamiento del ajuste posterior (Qwen Team, 2024). NCrisis carga la variante preparada para seguir instrucciones. No ejecuta esas etapas ni aprende de las conversaciones.
+En “El río se desbordó”, el modelo recibe el comienzo “El río” y asigna probabilidades a las continuaciones posibles. Si asigna poca probabilidad a “se”, la pérdida es mayor. Durante el aprendizaje se ajustan los pesos para reducirla y se repite el proceso con otros contextos. La ficha de Qwen distingue el preentrenamiento del ajuste posterior (Qwen Team, 2024). NCrisis carga la variante preparada para seguir instrucciones. No ejecuta esas etapas ni aprende de las conversaciones.
 
 #### Qué se ajustó con los 240 reportes
 
@@ -503,9 +503,9 @@ La Tabla 3 permite seguir cada transformación desde el archivo hasta la respues
 
 #### Extracción léxica y ambigüedad
 
-El léxico bilingüe reconoce seis clases: inundación, sismo, incendio, tormenta, deslizamiento y sequía. Agrupa los huaicos con los deslizamientos y las lluvias intensas con las tormentas. Los patrones administrativos recuperan nombres tras expresiones como «distrito de»; otros identifican lugares en títulos de distancia y dirección.
+El léxico bilingüe reconoce seis clases: inundación, sismo, incendio, tormenta, deslizamiento y sequía. Agrupa los huaicos con los deslizamientos y las lluvias intensas con las tormentas. Los patrones administrativos recuperan nombres tras expresiones como “distrito de”; otros identifican lugares en títulos de distancia y dirección.
 
-En el ejemplo sintético «Lluvias intensas causaron deslizamiento en el distrito de Totos, afectando 12 viviendas.», se activan dos clases. Las menciones comparten «Totos» $[58,63)$ y «12 viviendas» $[75,87)$. Esta ambigüedad impide recomendar automáticamente el par como fuerte.
+En el ejemplo sintético “Lluvias intensas causaron deslizamiento en el distrito de Totos, afectando 12 viviendas.”, se activan dos clases. Las menciones comparten “Totos” $[58,63)$ y “12 viviendas” $[75,87)$. Esta ambigüedad impide recomendar automáticamente el par como fuerte.
 
 #### Cómo se extrae una mención de Puno
 
@@ -528,11 +528,11 @@ Por cada coincidencia, el extractor obtiene las posiciones inicial y final de la
 
 #### Qué representa cada coincidencia
 
-La palabra «Inundación» activa el patrón de peligro. Las reglas de lugar y cantidad recuperan «Puno» y «12 viviendas». Cada mención conserva la oración original y sus límites. Si la frase menciona lluvias intensas y un deslizamiento, las dos categorías pueden compartir la cifra. La marca de ambigüedad evita recomendar el vínculo como fuerte. En el modo estrictamente léxico, una oración sin disparador no produce una mención.
+La palabra “Inundación” activa el patrón de peligro. Las reglas de lugar y cantidad recuperan “Puno” y “12 viviendas”. Cada mención conserva la oración original y sus límites. Si la frase menciona lluvias intensas y un deslizamiento, las dos categorías pueden compartir la cifra. La marca de ambigüedad evita recomendar el vínculo como fuerte. En el modo estrictamente léxico, una oración sin disparador no produce una mención.
 
 ### Vinculación de reportes: el caso de Puno
 
-Se introdujeron dos textos sintéticos en una base temporal. El primero fue «Inundación en Puno: 12 viviendas afectadas.» y el segundo solo cambió 12 por 15. La Tabla 4 descompone la primera oración. Los intervalos empiezan en cero, incluyen el inicio y excluyen el final. Así, $[14,18)$ recupera cuatro caracteres.
+Se introdujeron dos textos sintéticos en una base temporal. El primero fue “Inundación en Puno: 12 viviendas afectadas.” y el segundo solo cambió 12 por 15. La Tabla 4 descompone la primera oración. Los intervalos empiezan en cero, incluyen el inicio y excluyen el final. Así, $[14,18)$ recupera cuatro caracteres.
 
 **Tabla 4. Evidencia conservada por el extractor léxico**
 
@@ -541,7 +541,7 @@ Se introdujeron dos textos sintéticos en una base temporal. El primero fue «In
 | Disparador del evento | Inundación | $[0,10)$ |
 | Lugar | Puno | $[14,18)$ |
 | Cantidad y unidad | 12 viviendas | $[20,32)$ |
-| Oración completa | Desde «Inundación» hasta el punto | $[0,43)$ |
+| Oración completa | Desde “Inundación” hasta el punto | $[0,43)$ |
 
 #### Cómo se obtiene la recomendación
 
@@ -592,11 +592,11 @@ kind, score = REFERENCES[best][0], scores[best]
 inferred = kind if kind != 'other' and score >= 0.44 else None
 ```
 
-MiniLM solo propone una clase distinta de «otro» si la similitud alcanza 0,44.
+MiniLM solo propone una clase distinta de “otro” si la similitud alcanza 0,44.
 
 #### Qué aporta MiniLM
 
-El codificador multilingüe transforma una oración en 384 valores (Sentence Transformers, s. f.). En extracción híbrida se excluyen expresiones como «no hubo» o «simulacro». Se conserva un disparador explícito; en su ausencia, se comparan 15 frases de referencia escritas para el proyecto. Si la más próxima no pertenece a «otro» y alcanza un coseno de 0,44, se propone su clase sin inventar una palabra disparadora.
+El codificador multilingüe transforma una oración en 384 valores (Sentence Transformers, s. f.). En extracción híbrida se excluyen expresiones como “no hubo” o “simulacro”. Se conserva un disparador explícito; en su ausencia, se comparan 15 frases de referencia escritas para el proyecto. Si la más próxima no pertenece a “otro” y alcanza un coseno de 0,44, se propone su clase sin inventar una palabra disparadora.
 
 En una consulta, el objetivo cambia: se ordenan los pasajes que superaron los filtros. Se suman al coseno 0,15 puntos por término coincidente. En modo léxico solo cuenta esa coincidencia. Esta regla ordena pasajes y no estima la probabilidad de que un evento sea real.
 
@@ -620,13 +620,13 @@ El operador @ calcula el producto escalar de la pregunta normalizada con cada pa
 
 #### Qué cambia entre clasificar y recuperar
 
-La configuración de MiniLM usa doce capas y promedia las representaciones de los tokens válidos para obtener 384 valores (Sentence Transformers, s. f.). Al normalizar los vectores, el producto escalar equivale al coseno. En extracción se excluyen negaciones y simulacros y se respeta el disparador explícito. Si falta, el prototipo más próximo debe superar o igualar 0,44 y no pertenecer a «otro». Para ordenar citas se suman 0,15 puntos por término coincidente.
+La configuración de MiniLM usa doce capas y promedia las representaciones de los tokens válidos para obtener 384 valores (Sentence Transformers, s. f.). Al normalizar los vectores, el producto escalar equivale al coseno. En extracción se excluyen negaciones y simulacros y se respeta el disparador explícito. Si falta, el prototipo más próximo debe superar o igualar 0,44 y no pertenecer a “otro”. Para ordenar citas se suman 0,15 puntos por término coincidente.
 
 ### Consulta con citas y control de la respuesta
 
 #### Entrada y recuperación
 
-La pregunta «¿Cuántas viviendas se reportan en Puno?» pide una cantidad, una unidad y una ubicación. El asistente compara esos requisitos con las menciones activas. También admite filtros por evento, fecha y necesidad. Para una continuación como «¿Y qué necesitan?», recupera los identificadores aún válidos de la consulta anterior.
+La pregunta “¿Cuántas viviendas se reportan en Puno?” pide una cantidad, una unidad y una ubicación. El asistente compara esos requisitos con las menciones activas. También admite filtros por evento, fecha y necesidad. Para una continuación como “¿Y qué necesitan?”, recupera los identificadores aún válidos de la consulta anterior.
 
 El sistema elimina repeticiones con la misma versión documental y el mismo intervalo. Devuelve hasta seis extractos con su procedencia. El estado *supported* identifica una respuesta con respaldo recuperado; *no_evidence* indica que no se encontró una cita adecuada en la ventana consultada.
 
@@ -837,7 +837,7 @@ Se ejecutaron cuatro consultas controladas en bases temporales. Se utilizó el e
 
 #### Qué demuestra la prueba
 
-La última respuesta conserva las citas, pero no advierte que falta un dato necesario para comparar los balances. Una mejora concreta es mostrar «fecha insuficiente para comparar» cuando coincidan el tipo, la unidad y el lugar, y las cantidades difieran. El caso sin fecha debería conservar ambas citas y activar ese aviso sin afirmar que se trata del mismo incidente.
+La última respuesta conserva las citas, pero no advierte que falta un dato necesario para comparar los balances. Una mejora concreta es mostrar “fecha insuficiente para comparar” cuando coincidan el tipo, la unidad y el lugar, y las cantidades difieran. El caso sin fecha debería conservar ambas citas y activar ese aviso sin afirmar que se trata del mismo incidente.
 
 También se ejecutaron 15 pruebas del asistente y de la interfaz de programación (API); todas pasaron. Una prueba sustituye al generador por una función que falla si se invoca ante cifras conflictivas. Otras simulan semejanzas para comprobar los filtros. Estos controles verifican comportamiento, no la calidad lingüística de MiniLM o Qwen en condiciones reales.
 
@@ -847,7 +847,7 @@ Los archivos *linking-evaluation.json* y *link-calibration.json* documentan las 
 
 En la comparación USGS–GDACS se descartaron también pares separados por más de 300 km o por más de una hora de origen. Para construir la referencia se usó una regla más estricta: distancia máxima de 50 km y diferencia temporal máxima de 120 segundos. La hora participa tanto en la referencia como en una variante del puntaje. Esta dependencia limita la interpretación.
 
-En una primera muestra de 130 documentos, reconocer títulos de distancia como «36 km WNW of Ollagüe, Chile» y corregir la comparación horaria elevó la proporción de primeras posiciones correctas de 0,333 a 0,958 en 24 consultas con hora. Los textos con lugar recuperado pasaron de 24 a 108. La calibración posterior utilizó otros períodos de evaluación.
+En una primera muestra de 130 documentos, reconocer títulos de distancia como “36 km WNW of Ollagüe, Chile” y corregir la comparación horaria elevó la proporción de primeras posiciones correctas de 0,333 a 0,958 en 24 consultas con hora. Los textos con lugar recuperado pasaron de 24 a 108. La calibración posterior utilizó otros períodos de evaluación.
 
 **Tabla 8. Umbral de 0,46 en dos períodos de 2026 con hora de origen**
 
@@ -970,9 +970,9 @@ Sentence Transformers. (s. f.). *Paraphrase-multilingual-MiniLM-L12-v2* [Modelo 
 
 ### Ensayo de Puno
 
-1. Usar una base vacía. Seleccionar análisis y consulta léxicos, sin historial ni generación. Registrar como sintético «Inundación en Puno: 12 viviendas afectadas.» con hora de ocurrencia 2026-12-14T09:00:00Z.
+1. Usar una base vacía. Seleccionar análisis y consulta léxicos, sin historial ni generación. Registrar como sintético “Inundación en Puno: 12 viviendas afectadas.” con hora de ocurrencia 2026-12-14T09:00:00Z.
 
-1. Analizar el texto y preguntar «¿Cuántas viviendas se reportan en Puno?». Incorporar otro registro con identidad distinta, la misma hora y 15 en vez de 12. Repetir la pregunta y luego sustituir Puno por Cusco.
+1. Analizar el texto y preguntar “¿Cuántas viviendas se reportan en Puno?”. Incorporar otro registro con identidad distinta, la misma hora y 15 en vez de 12. Repetir la pregunta y luego sustituir Puno por Cusco.
 
 1. En una segunda base, cargar y analizar los dos textos sin hora de ocurrencia. Repetir la consulta de Puno. Contrastar el estado, las citas y las cantidades con la Tabla 7 y el archivo assistant-puno.json.
 

@@ -8,6 +8,7 @@
 \newcommand{\notastotal}{29}
 \input{tema-unap}
 \input{../diagramas}
+\input{iconos}
 \ifdefined\modonotas
   \setbeameroption{show only notes}
   \setbeamertemplate{background}{}
@@ -27,7 +28,7 @@
 % =============================================================================
 % 01 · PORTADA
 % =============================================================================
-{\setbeamertemplate{background}{\darkcanvas}
+{\setbeamertemplate{background}{\includegraphics[width=\paperwidth]{fotos/portada.jpg}}
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
   \node[fill=white,rounded corners=1.8mm,inner sep=1.4mm,anchor=north west] (l1)
@@ -51,13 +52,12 @@
     at ([xshift=12mm,yshift=7mm]current page.south west)
     {\textbf{Rendo Alfonte Tarqui}\enspace{\color{frosted}Código 228526}\\[0.8mm]
      {\color{frosted}Docente: Ing. Ubaldo Allca Mamani\enspace\textperiodcentered\enspace Puno, diciembre de 2026}};
-  \begin{scope}[shift={([xshift=-33mm,yshift=14mm]current page.south east)}]
-    \tokenstream{0}{0}{0.4}
-  \end{scope}
+  \creditofoto{Piura, marzo de 2017. Ministerio de Defensa del Perú, CC BY 2.0}
 \end{tikzpicture}
 \end{frame}}
 \nota{18}{Presentar el asistente y la decisión que se va a examinar.}{Soy Rendo Alfonte Tarqui. NCrisis permite consultar reportes de emergencia y volver a la frase que respalda cada cifra. Voy a mostrar el problema con dos partes ficticios y después contrastaré el resultado con documentos del COEN.}
 
+\newcommand{\recorte}[1]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{.4pt}\color{rulegray}\fbox{\resizebox{\dimexpr\linewidth-.8pt\relax}{!}{#1}}}}
 \newcommand{\idea}[1]{\par\vspace{2mm}{\color{teal}\bfseries #1\par}}
 \newcommand{\dato}[2]{\par{\color{teal}\fontsize{27}{30}\selectfont\bfseries #1\par}\vspace{1mm}#2\par}
 \newcommand{\etapa}[2]{\par\noindent\textcolor{teal}{\textbf{#1}}\enspace #2\par\vspace{2mm}}
@@ -72,53 +72,56 @@
   \fill[#4] (0,0) rectangle (#2,.32);
   \end{tikzpicture}\hspace{2mm}\textbf{#3}\par\vspace{1.6mm}}
 
-\section{Problema y objetivos}
+\section{Problema y propuesta}
 \begin{frame}{¿Son 27 viviendas afectadas?}
 \framesubtitle{Puno, 14 de diciembre. Dos partes ficticios sobre una inundación.}
 \begin{columns}[T,onlytextwidth]
-\column{.47\textwidth}\dato{12 viviendas}{Parte A. Una primera estimación de los daños.}
-\column{.47\textwidth}\dato{15 viviendas}{Parte B. La misma localidad y hora de ocurrencia.}
-\end{columns}
-\vspace{3mm}
+\column{.57\textwidth}\raggedright
+\begin{minipage}[t]{.47\linewidth}\raggedright\dato{\emoji[9mm]{casa}\enspace 12}{\textbf{viviendas, parte A}\par Primera estimación.}\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}\raggedright\dato{\emoji[9mm]{casa}\enspace 15}{\textbf{viviendas, parte B}\par Mismo lugar y hora.}\end{minipage}\par
+\vspace{2mm}
 \idea{Sumarlas podría contar dos veces las mismas viviendas.}
-El analista necesita comprobar si el segundo parte actualiza al primero o si describe otra zona.
+\column{.39\textwidth}
+\includegraphics[width=\linewidth,trim=0 130 0 230,clip]{fotos/inundacion.jpg}\par\vspace{.6mm}
+{\fontsize{7.5}{9}\selectfont\color{muted}Foto de contexto: Piura, 22 de marzo de 2017.\\Ministerio de Defensa del Perú, CC BY 2.0.\par}
+\end{columns}
 \src{Ensayo sintético de Puno, 17 de diciembre de 2026. Informe, Tabla 4.}
 \end{frame}
 \nota{29}{Preguntar por el total antes de mostrar el procedimiento.}{Si el segundo parte reemplaza al primero, 27 sería incorrecto. Pero tampoco sabemos si 15 es el total: podría describir otro sector. Los dos textos hablan de una inundación y eso solo resuelve la clasificación. Falta identificar el incidente y el alcance de cada balance.}
 
 \begin{frame}{¿Qué debe poder comprobar el analista?}
 \framesubtitle{Objetivo: consultar y vincular reportes sin perder la evidencia original.}
-\etapa{Extraer}{Localizar el evento, el lugar y la cifra en la oración.}
-\etapa{Vincular}{Ordenar antecedentes y revisar los pares propuestos.}
-\etapa{Responder}{Mostrar cada dato con su cita y señalar discrepancias.}
-\etapa{Evaluar}{Contrastar las salidas con documentos y casos controlados.}
+\etapa{\emoji[7mm]{marcador}\enspace Extraer}{Localizar el evento, el lugar y la cifra en la oración.}
+\etapa{\emoji[7mm]{enlace}\enspace Vincular}{Ordenar antecedentes y revisar los pares propuestos.}
+\etapa{\emoji[7mm]{clip}\enspace Responder}{Mostrar cada dato con su cita y señalar discrepancias.}
+\etapa{\emoji[7mm]{portapapeles}\enspace Evaluar}{Contrastar las salidas con documentos y casos controlados.}
 \idea{Proyecto individual. Una computadora, un usuario, dos idiomas.}
 \src{Objetivos y criterios de evaluación del proyecto. Informe, Tabla 2.}
 \end{frame}
 \nota{26}{Relacionar los objetivos con la EV4 y con el alcance real del equipo.}{El proyecto integrador es un asistente conversacional en español e inglés. El análisis puede ejecutarse en el procesador de una computadora personal. La búsqueda por palabras no requiere descargas de modelos. El sistema sirve para revisar reportes; no despacha recursos ni verifica la verdad del hecho.}
 
-\section{Diseño e implementación}
 \begin{frame}{Arquitectura de NCrisis 2.0}
 \framesubtitle{La consulta y el análisis comparten una base local.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{arquitectura}}
+\centering\resizebox{!}{49mm}{\ncIlustrado{arquitectura}}
 \par\raggedright\src{Informe, Figura 2. src/ncrisis/api.py, líneas 72--74.}
 \end{frame}
 \nota{28}{La consulta y el análisis comparten una base local.}{Arriba está lo que ve el analista. La API comunica el navegador con el servicio local. Las tareas de análisis escriben en SQLite y el asistente consulta esa misma base. A la derecha quedan las descargas y Jev. Una vez guardados los documentos, la vía léxica funciona sin conexión.}
 \begin{frame}{De la fuente al documento registrado}
 \framesubtitle{Tres tipos de entrada convergen en una verificación común.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{entradas}}
+\centering\resizebox{!}{44mm}{\ncIlustrado[4.93cm]{entradas}}
 \par\raggedright\src{Informe, Figura 4. src/ncrisis/sources.py, línea 335.}
 \end{frame}
 \nota{27}{Tres tipos de entrada convergen en una verificación común.}{A la izquierda están las entradas. El conector peruano lee un PDF; la carga propia admite texto o archivos por filas. Las alertas ya traen campos estructurados. En los tres casos se valida la identidad y la versión. Repetir la descarga de un parte idéntico no crea otro incidente.}
+\section{Modelos y datos}
 \begin{frame}{Cómo aprende un codificador multilingüe}
 \framesubtitle{El ejemplo de entrenamiento y la ejecución local son procesos distintos.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{entrenamiento}}
+\centering\resizebox{!}{44mm}{\ncIlustrado[5.35cm]{entrenamiento}}
 \par\raggedright\src{Informe, Figura 6. src/ncrisis/neural.py, líneas 30--31.}
 \end{frame}
 \nota{32}{El ejemplo de entrenamiento y la ejecución local son procesos distintos.}{El maestro da un vector objetivo. El estudiante intenta producir ese mismo vector para la frase original y su traducción. El error sirve para actualizar los pesos del estudiante. Esa es la idea de la destilación. En NCrisis ejecutamos la última fila: cargamos el modelo entrenado y comparamos frases sin cambiar sus pesos.}
 \begin{frame}{Qué se ajustó con los 240 reportes}
 \framesubtitle{La calibración busca un umbral. Los pesos de la red permanecen fijos.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{calibracion}}
+\centering\resizebox{!}{44mm}{\ncIlustrado[5.3cm]{calibracion}}
 \par\raggedright\src{Informe, Figura 8. scripts/indeci-evaluation.py, líneas 92--93.}
 \end{frame}
 \nota{29}{La calibración busca un umbral. Los pesos de la red permanecen fijos.}{Aquí sí intervienen los 240 reportes. En una mitad revisamos reglas y comparamos cortes; en la otra medimos. No hubo un umbral que cumpliera la meta de error en desarrollo. El valor 0,86 era una política previa. Con hora coincidieron 26 de 31 propuestas en prueba.}
@@ -127,32 +130,34 @@ El analista necesita comprobar si el segundo parte actualiza al primero o si des
 \begin{frame}{Qué datos se ocultan durante la evaluación}
 \framesubtitle{Reporte 17203: incendio forestal en Omate, Moquegua.}
 \begin{columns}[T,onlytextwidth]
-\column{.46\textwidth}
-\textbf{Referencia del documento}\par\medskip
-El título identifica el peligro, el distrito y el departamento.\par\medskip
-\textcolor{teal}{\textbf{Moquegua}} es la etiqueta esperada.
-\column{.48\textwidth}
-\textbf{Entrada del extractor}\par\medskip
-Solo se analizan la descripción y el contexto.\par\medskip
-En el contexto, \textcolor{midfg}{\textbf{Moquegua}} nombra al centro regional que informa.
+\column{.45\textwidth}
+{\small\emoji{candado}\enspace\textbf{Referencia: el título, oculto}\par}\vspace{1mm}
+\recorte{\includegraphics[width=\linewidth]{fotos/coen-titulo.png}}\par\vspace{1.2mm}
+\begin{minipage}[c]{.47\linewidth}\recorte{\includegraphics{fotos/coen-mapa.png}}\end{minipage}\hfill
+\begin{minipage}[c]{.48\linewidth}\raggedright\small \textcolor{teal}{\textbf{Moquegua}} es la etiqueta esperada.\end{minipage}
+\column{.51\textwidth}
+{\small\emoji{lupa}\enspace\textbf{Entrada: descripción y contexto}\par}\vspace{1mm}
+\recorte{\includegraphics[width=\linewidth]{fotos/coen-descripcion.png}}\par\vspace{1.2mm}
+\recorte{\includegraphics[width=\linewidth]{fotos/coen-contexto.png}}
 \end{columns}
-\idea{Ocultar el título permite medir qué recupera el modelo.}
-\src{Instituto Nacional de Defensa Civil [INDECI] (2026), reporte complementario 17203.}
+\idea{En el contexto, \textcolor{midfg}{Moquegua} nombra al centro que informa.}
+\src{Recortes del reporte complementario 17203, INDECI (2026). Resaltado propio.}
 \end{frame}
 \nota{30}{Explicar la supervisión distante a partir de un documento real.}{A la izquierda está la referencia. A la derecha, la única información que puede leer el extractor durante esta prueba. Las etiquetas se obtienen de otra parte del mismo documento y no de jueces independientes. Copiar el título como predicción haría que el resultado pareciera mejor de lo que es.}
 
 \begin{frame}{Cómo se extrae una mención de Puno}
 \framesubtitle{La vía léxica reconoce palabras y conserva posiciones del original.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{lexico}}
+\centering\resizebox{!}{44mm}{\ncIlustrado{lexico}}
 \par\raggedright\src{Informe, Figura 9. src/ncrisis/nlp.py, líneas 98--99.}
 \end{frame}
 \nota{26}{La vía léxica reconoce palabras y conserva posiciones del original.}{Primero se separan las oraciones. La palabra inundación activa el evento y luego se recuperan Puno y doce viviendas. Los números indican las posiciones que permiten volver al texto. Si una oración contiene dos peligros, se conserva la ambigüedad para evitar contar dos veces el daño.}
 
 
+\section{Vínculos y respuestas}
 \begin{frame}{La hora cambia la recomendación}
 \framesubtitle{Mismo tipo de evento. Solo cambia la cifra: 12 o 15 viviendas.}
 \centering
-\textbf{Puntaje} $=0{,}20+0{,}30\,\text{texto}+0{,}30\,\text{lugar}+0{,}20\,\text{hora}$\par
+\textbf{Puntaje} = 0,20 + 0,30 texto + 0,30 lugar + 0,20 hora\par
 \vspace{3mm}\raggedright
 \barra{Sin hora}{79.3}{0,793}{muted}
 \barra{Misma hora}{99.3}{0,993}{teal}
@@ -165,37 +170,37 @@ Coinciden 42 de 43 caracteres y el lugar. La hora añade 0,20 y permite superar 
 
 \begin{frame}{MiniLM: de la oración al vector}
 \framesubtitle{Un mismo codificador permite sugerir una clase u ordenar citas.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{minilm}}
+\centering\resizebox{!}{44mm}{\ncIlustrado{minilm}}
 \par\raggedright\src{Informe, Figura 12. src/ncrisis/neural.py, línea 55.}
 \end{frame}
 \nota{28}{Un mismo codificador permite sugerir una clase u ordenar citas.}{MiniLM transforma cada frase en 384 números. A la izquierda compara con quince ejemplos escritos a mano para sugerir una clase si falta el disparador. A la derecha ayuda a ordenar citas que ya pasaron los filtros. Comparar significado no demuestra que un reporte sea verdadero.}
 \begin{frame}{Cómo responde el asistente}
 \framesubtitle{La evidencia disponible determina si hay una respuesta, un aviso o una abstención.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{asistente}}
+\centering\resizebox{!}{44mm}{\ncIlustrado[5.2cm]{asistente}}
 \par\raggedright\src{Informe, Figura 13. src/ncrisis/assistant.py, líneas 182--183.}
 \end{frame}
 \nota{27}{La evidencia disponible determina si hay una respuesta, un aviso o una abstención.}{La pregunta selecciona lugar y unidad. Si no quedan citas, el asistente comunica que no encontró evidencia. Si las cifras son comparables y difieren, muestra las dos y bloquea el borrador. Solo se puede pedir una reformulación si no hay un conflicto detectado.}
 \begin{frame}{Qwen2.5: generación y control del texto}
 \framesubtitle{El borrador es opcional. Las citas se conservan aunque falle la generación.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{qwen}}
+\centering\resizebox{!}{44mm}{\ncIlustrado{qwen}}
 \par\raggedright\src{Informe, Figura 14. src/ncrisis/neural.py, líneas 126--127.}
 \end{frame}
 \nota{27}{El borrador es opcional. Las citas se conservan aunque falle la generación.}{Qwen trabaja con el primer extracto, no con toda la base. Produce una unidad de texto por vez hasta terminar o llegar al límite. Después comparamos cifras, lugares, tipo de evento y negaciones. Si algo falla, se conservan las citas sin mostrar el borrador.}
 
 
 \begin{frame}{El asistente conserva las dos cifras}
-\framesubtitle{Captura de una demostración anterior con dos partes ficticios de Lima.}
+\framesubtitle{Captura de la aplicación local con los dos partes ficticios de Puno.}
 \begin{columns}[T,onlytextwidth]
-\column{.64\textwidth}
-\includegraphics[width=\linewidth]{v2-assistant-conflict-desktop-crop.png}
-\column{.325\textwidth}
+\column{.7\textwidth}
+\recorte{\includegraphics[width=\linewidth]{v2-assistant-puno-es.png}}
+\column{.27\textwidth}
 \textbf{Salida observada}\par\medskip
 Dos citas, un aviso y ningún total.\par\medskip
 La discrepancia bloquea el borrador de Qwen.
 \end{columns}
-\src{Informe, Figura B8. src/ncrisis/assistant.py:199 · \texttt{\detokenize{if generate and not different:}}}
+\src{Captura propia, 22 de diciembre de 2026. src/ncrisis/assistant.py:199 · \texttt{\detokenize{if generate and not different:}}}
 \end{frame}
-\nota{26}{Señalar la pregunta, la advertencia y las dos citas de Lima.}{La captura es de Lima, no del ensayo de Puno. La pregunta aparece arriba; abajo se muestran 12 y 15 viviendas con referencias independientes. Sin conflicto detectado, Qwen podría reformular el primer extracto. Se revisan números, lugares, evento y expresiones de negación o simulacro. Esos controles reducen riesgos, pero no prueban fidelidad completa.}
+\nota{26}{Señalar la pregunta, la advertencia y las dos citas de Puno.}{Este es el caso de Puno en la aplicación. La pregunta aparece arriba; abajo se muestran 15 y 12 viviendas, cada una con su cita. Sin conflicto detectado, Qwen podría reformular el primer extracto. Se revisan números, lugares, evento y expresiones de negación o simulacro. Esos controles reducen riesgos, pero no prueban fidelidad completa.}
 
 \section{Resultados y análisis crítico}
 \begin{frame}{¿Qué cambia cuando falta la fecha?}
@@ -203,10 +208,10 @@ La discrepancia bloquea el borrador de Qwen.
 \renewcommand{\arraystretch}{1.17}
 \begin{tabularx}{\linewidth}{@{}X c l@{}}\toprule
 \textbf{Entrada} & \textbf{Citas} & \textbf{Salida}\\\midrule
-Puno, un parte con fecha & 1 & 12 viviendas\\
-Puno, dos partes del mismo día & 2 & \textcolor{teal}{\textbf{Aviso: 15 y 12}}\\
-Cusco, solo hay partes de Puno & 0 & Sin evidencia\\
-Puno, dos partes sin fecha & 2 & \textcolor{midfg}{\textbf{15 y 12 sin aviso}}\\\bottomrule
+Puno, un parte con fecha & 1 & \emoji{si}\enspace 12 viviendas\\
+Puno, dos partes del mismo día & 2 & \emoji{si}\enspace\textcolor{teal}{\textbf{Aviso: 15 y 12}}\\
+Cusco, solo hay partes de Puno & 0 & \emoji{si}\enspace Sin evidencia\\
+Puno, dos partes sin fecha & 2 & \emoji{aviso}\enspace\textcolor{midfg}{\textbf{15 y 12 sin aviso}}\\\bottomrule
 \end{tabularx}
 \idea{Mejora propuesta: advertir que falta la fecha para comparar.}
 \src{Ensayo sintético propio, 17 de diciembre de 2026. Informe, Tabla 7 y Anexo A.}
@@ -225,7 +230,7 @@ La cobertura no mide cuántas predicciones adicionales eran correctas.
 \end{frame}
 \nota{32}{Explicar el denominador antes de interpretar el 100 por ciento.}{Cada barra representa la fracción de reportes en los que se recuperó la etiqueta disponible. Cuatro peligros estaban fuera de las seis categorías, por eso el primer denominador es 116. Antes de los patrones en español se recuperaban 47. Otros campos tienen referencias distintas. La barra más corta motivó una segunda revisión.}
 
-\begin{frame}{El nombre del departamento aparecía en 103 de 119 textos}
+\begin{frame}{El departamento aparecía en 103 de 119 textos}
 \framesubtitle{Auditoría del departamento en la descripción y el contexto.}
 \begin{tikzpicture}[x=1.12mm]
 \fill[teal] (0,0) rectangle (28,1.04);
@@ -247,9 +252,9 @@ En el reporte 17203, Moquegua identifica al centro que informa. El incendio se l
 \framesubtitle{Se compararon 7\,140 pares con título. Las citas conectaban 42 pares.}
 \begin{columns}[T,onlytextwidth]
 \column{.46\textwidth}
-\dato{22 de 23}{\textbf{Consultas} con un antecedente conectado en primer lugar.}
+\dato{\emoji[9mm]{lupa}\enspace 22 de 23}{\textbf{Consultas} con un antecedente conectado en primer lugar.}
 \column{.48\textwidth}
-\dato{26 de 31}{\textbf{Pares recomendados} que coincidieron con las citas al incluir la hora.}
+\dato{\emoji[9mm]{enlace}\enspace 26 de 31}{\textbf{Pares recomendados} que coincidieron con las citas al incluir la hora.}
 \end{columns}
 \vspace{3mm}
 \idea{Quedaron 16 de los 42 vínculos sin recomendación fuerte.}
@@ -261,9 +266,9 @@ El primer resultado orienta la lectura; la persona decide el vínculo.
 \begin{frame}{Cuatro discrepancias comparten una cadena}
 \framesubtitle{Las flechas muestran qué número cita cada reporte de Sapillica.}
 \begin{center}
-\begin{tikzpicture}[b/.style={fill=palebg,rounded corners=1mm,inner sep=2mm,font=\bfseries}]
+\begin{tikzpicture}[b/.style={inner sep=2mm,font=\bfseries}]
 \foreach \n/\x in {17308/0,17299/2.55,17290/5.1,17270/7.65}{\node[b] (x\n) at (\x,0) {\n};}
-\node[b,fill=midbg,text=midfg,align=center] (c) at (10.9,0){17251\\Chongoyape};
+\node[b,text=midfg,align=center] (c) at (10.9,0){17251\\Chongoyape};
 \foreach \a/\b in {17308/17299,17299/17290,17290/17270}{\draw[-{Stealth},thick,teal] (x\a)--(x\b);}
 \draw[-{Stealth},thick,midfg] (x17270)--(c);
 \end{tikzpicture}
@@ -278,13 +283,13 @@ El primer resultado orienta la lectura; la persona decide el vínculo.
 \section{Aplicación y conclusiones}
 \begin{frame}{Quién propone y quién decide}
 \framesubtitle{La fuente informa, NCrisis compara y el analista decide.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{roles}}
+\centering\resizebox{!}{44mm}{\ncIlustrado{roles}}
 \par\raggedright\src{Informe, Figura 3. src/ncrisis/api.py, línea 238.}
 \end{frame}
 \nota{27}{La fuente informa, NCrisis compara y el analista decide.}{Cada fila muestra quién actúa. La institución publica el parte y NCrisis sugiere antecedentes. La persona vuelve a la fuente y decide si vincula o mantiene separados los registros. La versión y el motivo quedan guardados. Son responsabilidades de trabajo, no tres perfiles de acceso.}
 
 
-{\setbeamertemplate{background}{\darkcanvas}
+{\setbeamertemplate{background}{\includegraphics[width=\paperwidth]{fotos/cierre.jpg}}
 \begin{frame}[plain]
 \vspace{6mm}\hspace{3mm}\begin{minipage}{.74\linewidth}\raggedright
 {\color{onnavy}\bfseries CONCLUSIONES}\par\vspace{4mm}
@@ -293,45 +298,47 @@ El primer resultado orienta la lectura; la persona decide el vínculo.
 {\color{frosted}El primer antecedente coincidió en 22 de 23 consultas. Los cinco pares discrepantes exigen revisar los originales.\par\medskip
 \textbf{Siguiente paso:} distinguir el lugar del hecho de la entidad informante y advertir si falta la fecha.\par}
 \end{minipage}
+\begin{tikzpicture}[remember picture,overlay]\creditofoto{Piura, marzo de 2017. Ministerio de Defensa del Perú, CC BY 2.0}\end{tikzpicture}
 \end{frame}}
 \nota{27}{Volver a la pregunta inicial y cerrar la exposición.}{La respuesta responsable es mostrar 12 y 15 con sus citas. La evidencia respalda usar el asistente para encontrar qué leer primero, no para consolidar automáticamente. La siguiente validación debe separar incidentes completos y contar con dos anotadores independientes. Aquí termina la exposición. Las páginas siguientes incluyen cuatro diagramas de apoyo y cuatro anexos.}
 
 \section{Diagramas de apoyo}
 \begin{frame}{Cómo aprende un generador causal}
 \framesubtitle{Al entrenar se conoce el token siguiente. Al responder hay que predecirlo.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{aprendizajeqwen}}
+\centering\resizebox{!}{44mm}{\ncIlustrado[4.9cm]{aprendizajeqwen}}
 \par\raggedright\src{Informe, Figura 7. src/ncrisis/neural.py, líneas 38--39.}
 \end{frame}
 \nota{0}{Al entrenar se conoce el token siguiente. Al responder hay que predecirlo.}{Este ejemplo ilustra el principio de predicción, no una muestra del corpus de Qwen. En entrenamiento, el texto real da la respuesta para medir el error. En uso, el siguiente token se elige con parámetros fijos y el borrador pasa por controles.}
 
 \begin{frame}{Cómo se comparan dos reportes}
 \framesubtitle{Una recomendación fuerte y un par incierto llegan a revisión humana.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{vinculacion}}
+\centering\resizebox{!}{44mm}{\ncIlustrado[5.25cm]{vinculacion}}
 \par\raggedright\src{Informe, Figura 10. src/ncrisis/store.py, líneas 191--193.}
 \end{frame}
 \nota{0}{Una recomendación fuerte y un par incierto llegan a revisión humana.}{La hora lleva el ejemplo de Puno de 0,793 a 0,993. En ambos casos revisa una persona. La regla de 0,46 corresponde solo a dos catálogos sísmicos con hora; usarla para el COEN cambiaría la política sin evidencia.}
 \begin{frame}{Ollama: selección de candidatos locales}
 \framesubtitle{La ruta está desactivada de forma predeterminada.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{ollama}}
+\centering\resizebox{!}{44mm}{\ncIlustrado{ollama}}
 \par\raggedright\src{Informe, Figura 15. src/ncrisis/providers.py, líneas 214--216.}
 \end{frame}
 \nota{0}{La ruta está desactivada de forma predeterminada.}{Ollama es el servicio, no el nombre de la red. En la configuración actual la ruta se detiene de inmediato. Si se habilita, el modelo solo selecciona identificadores existentes. No debe confundirse esta selección con el borrador del asistente.}
 \begin{frame}{Jev: aceptación, rechazo y abstención}
 \framesubtitle{Una sola respuesta incierta detiene la selección de todo el documento.}
-\centering\resizebox{!}{44mm}{\ncDiagrama{jevdecision}}
+\centering\resizebox{!}{44mm}{\ncIlustrado[5.35cm]{jevdecision}}
 \par\raggedright\src{Informe, Figura 17. src/ncrisis/providers.py, línea 204.}
 \end{frame}
 \nota{0}{Una sola respuesta incierta detiene la selección de todo el documento.}{Con 0,92 y 0,42 no se conserva únicamente el primer candidato: el segundo obliga a abstenerse sobre ambos. El cero permite rechazar y 0,61 ya permite aceptar. Es una política del proyecto aplicada a probabilidades externas.}
 \section{Anexos}
 \begin{frame}{Anexo A. Qué hace cada componente}
+\vspace{4mm}\small
 \renewcommand{\arraystretch}{1.28}
-\begin{tabularx}{\linewidth}{@{}l X X@{}}\toprule
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}\toprule
 \textbf{Componente} & \textbf{Entrada y método} & \textbf{Salida}\\\midrule
-Léxico & Patrones sobre oraciones & Menciones y posiciones\\
-MiniLM & Compara vectores de frases & Clase sugerida u orden de citas\\
-Qwen2.5 & Reformula o traduce el primer pasaje & Borrador sujeto a controles\\
-Jev & Valora candidatos del léxico & Selección o abstención\\
-Ollama & Selecciona entre identificadores & Opción local desactivada\\\bottomrule
+\makebox[6mm][l]{\emoji[4.4mm]{python}}Léxico & Patrones sobre oraciones & Menciones y posiciones\\
+\makebox[6mm][l]{\emoji[4.4mm]{huggingface}}MiniLM & Compara vectores de frases & Clase sugerida u orden de citas\\
+\makebox[6mm][l]{\emoji[4.4mm]{qwen}}Qwen2.5 & Reformula o traduce el primer pasaje & Borrador sujeto a controles\\
+\makebox[6mm][l]{}Jev & Valora candidatos del léxico & Selección o abstención\\
+\makebox[6mm][l]{\emoji[4.4mm]{ollama}}Ollama & Selecciona entre identificadores & Opción local desactivada\\\bottomrule
 \end{tabularx}
 \src{Informe, Figuras 11 y 16. Reimers y Gurevych (2019, 2020); Qwen Team (2024).}
 \end{frame}
@@ -349,9 +356,9 @@ Ollama & Selecciona entre identificadores & Opción local desactivada\\\bottomru
 
 \begin{frame}{Anexo C. Cómo comprobar la salida de Totos}
 \framesubtitle{Ejemplo sintético para verificar intervalos y ambigüedad.}
-{\large «Lluvias intensas causaron deslizamiento en el distrito de \textbf{\textcolor{teal}{Totos}}, afectando \textbf{\textcolor{midfg}{12 viviendas}}.»}\par\medskip
+{\large “Lluvias intensas causaron deslizamiento en el distrito de \textbf{\textcolor{teal}{Totos}}, afectando \textbf{\textcolor{midfg}{12 viviendas}}.”}\par\medskip
 \etapa{Eventos}{Tormenta y deslizamiento en una sola oración.}
-\etapa{Posiciones}{Totos: $[58,63)$. Cantidad con unidad: $[75,87)$.}
+\etapa{Posiciones}{Totos: [58, 63). Cantidad con unidad: [75, 87).}
 \idea{Ambas menciones comparten la cifra. No son dos balances.}
 \src{Ejecución del extractor bilingüe, 17 de diciembre de 2026. Informe, implementación modular.}
 \end{frame}
@@ -362,7 +369,8 @@ Ollama & Selecciona entre identificadores & Opción local desactivada\\\bottomru
 \etapa{Documentos}{INDECI (s. f.). \href{https://portal.indeci.gob.pe/wp-json/wp/v2/media}{\textcolor{teal}{Catálogo de documentos}}. INDECI (2026). \href{https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17203-10DIC2026-INCENDIO-FORESTAL-EN-EL-DISTRITO-DE-OMATE-MOQUEGUA-2.pdf}{\textcolor{teal}{\textit{Reporte 17203: Omate}}}.}
 \etapa{Modelos}{Reimers y Gurevych (\href{https://doi.org/10.18653/v1/D19-1410}{\textcolor{teal}{2019}}, \href{https://doi.org/10.18653/v1/2020.emnlp-main.365}{\textcolor{teal}{2020}}). Representaciones de oraciones. Qwen Team (2024). \href{https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct}{\textcolor{teal}{\textit{Qwen2.5-0.5B-Instruct}}}.}
 \etapa{Validación}{Clopper y Pearson (\href{https://doi.org/10.1093/biomet/26.4.404}{\textcolor{teal}{1934}}). Límites binomiales. Alam et al. (\href{https://doi.org/10.1609/icwsm.v15i1.18115}{\textcolor{teal}{2021}}). \textit{CrisisBench}.}
-\idea{\href{https://github.com/ForLess01/NLP_NCrisis_Project}{Repositorio de NCrisis: código, datos de evaluación y anexos}}
+\etapa{Imágenes}{Fotos: Ministerio de Defensa del Perú (2017), CC BY 2.0, recortadas. Logotipos: svgl. Emojis: Fluent (Microsoft).}
+\idea{\emoji{github}\enspace\href{https://github.com/ForLess01/NLP_NCrisis_Project}{Repositorio de NCrisis: código, datos de evaluación y anexos}}
 \src{Informe: guía de diagramas y referencias. Evidencias: reports/evidence/.}
 \end{frame}
 \nota{0}{Acceso a las fuentes para el intercambio con el jurado.}{Los enlaces conducen a publicaciones y al repositorio. La bibliografía completa está en el informe. Los anexos A y C del informe permiten comprobar el procedimiento y localizar las evidencias por criterio de la rúbrica.}
