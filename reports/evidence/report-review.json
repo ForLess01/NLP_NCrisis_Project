@@ -1,35 +1,273 @@
 {
-  "scope": "NCrisis 2.0 report: content, bundled typography, compilation and visual layout; not application certification",
-  "pages": 15,
-  "compile": "Two offline XeLaTeX passes with shell escape disabled",
+  "scope": "SIS321 EV4, academic report and supporting evidence, 2026-12-17",
+  "pages": 55,
+  "pdf_sha256": "d01e856b83f5f5ee1033c329257cccc2b51606c88f90f7a92af5616c167ec5b0",
+  "compile": "XeLaTeX, shell escape disabled, cross-references resolved",
   "primary_fonts": [
-    "Google Sans",
-    "Montserrat",
-    "Raleway"
+    "Times New Roman"
   ],
+  "body_pt": 12,
   "fonts_embedded": true,
-  "images": [
-    "v2-sources-desktop.png",
-    "v2-review-pair-desktop.png",
-    "v2-assistant-desktop-crop.png",
-    "v2-assistant-conflict-desktop-crop.png",
-    "v2-first-run-desktop-crop.png",
-    "v2-datasets-desktop-crop.png",
-    "v2-overview-desktop.png",
-    "v2-overview-mobile-375.png",
-    "v2-document-detail-desktop.png"
+  "figures": 27,
+  "tables": 10,
+  "references": 9,
+  "appendices": [
+    "Verification protocol",
+    "Application walkthrough",
+    "Rubric evidence map"
   ],
-  "architecture_figure": "TikZ, no image file",
-  "visual_inspection": "All 15 pages rendered and inspected; checked Peru evaluation tables on page 6 and verification on page 12. No overfull boxes, missing characters or undefined references in the final log.",
+  "visual_inspection": "Rendered all pages and inspected the overview, diagrams, table layout and rubric map. No overfull boxes, missing characters or undefined references in final log.",
+  "validation": {
+    "indeci": "Recomputed extraction and both linking configurations on the 120 test reports from the local cache of 240; matched archived counts.",
+    "department_audit": "119 labeled reports: 28 extracted, 75 literal name matches without extraction, 16 without a literal match. No inference about administrative roles.",
+    "assistant": "Four controlled lexical queries on synthetic Puno data. Missing event times prevent the different_counts warning.",
+    "tests": "15 passed: tests/test_assistant.py and tests/test_api.py. Functional checks only."
+  },
   "numbers_source": [
     "reports/evidence/indeci-evaluation.json",
+    "reports/evidence/indeci-departments.json",
+    "reports/evidence/assistant-puno.json",
     "reports/evidence/v2-evidence.json",
     "reports/evidence/linking-evaluation.json",
     "reports/evidence/link-calibration.json",
     "reports/evidence/jev-calibration-dsm.json",
     "reports/evidence/jev-calibration-crisislex.json"
   ],
-  "provider_calls": "0 while compiling; the calibration evidence it cites came from 5,045 recorded Jev calls",
-  "ollama_accessed": false,
-  "pdf_sha256": "8b95a52af9f227a603ca6c75923f7181ca4570202496d8b7948599b4a92929b0"
+  "glossary": {
+    "table": 1,
+    "pages": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "entries": 105
+  },
+  "code_excerpts": [
+    {
+      "figure": 1,
+      "path": "src/ncrisis/store.py",
+      "lines": [
+        168,
+        169
+      ]
+    },
+    {
+      "figure": 2,
+      "path": "src/ncrisis/api.py",
+      "lines": [
+        72,
+        74
+      ]
+    },
+    {
+      "figure": 3,
+      "path": "src/ncrisis/api.py",
+      "lines": [
+        238,
+        238
+      ]
+    },
+    {
+      "figure": 4,
+      "path": "src/ncrisis/sources.py",
+      "lines": [
+        335,
+        335
+      ]
+    },
+    {
+      "figure": 5,
+      "path": "src/ncrisis/assistant.py",
+      "lines": [
+        149,
+        150
+      ]
+    },
+    {
+      "figure": 6,
+      "path": "src/ncrisis/neural.py",
+      "lines": [
+        30,
+        31
+      ]
+    },
+    {
+      "figure": 7,
+      "path": "src/ncrisis/neural.py",
+      "lines": [
+        38,
+        39
+      ]
+    },
+    {
+      "figure": 8,
+      "path": "scripts/indeci-evaluation.py",
+      "lines": [
+        92,
+        93
+      ]
+    },
+    {
+      "figure": 9,
+      "path": "src/ncrisis/nlp.py",
+      "lines": [
+        98,
+        99
+      ]
+    },
+    {
+      "figure": 10,
+      "path": "src/ncrisis/store.py",
+      "lines": [
+        191,
+        193
+      ]
+    },
+    {
+      "figure": 11,
+      "path": "src/ncrisis/neural.py",
+      "lines": [
+        94,
+        95
+      ]
+    },
+    {
+      "figure": 12,
+      "path": "src/ncrisis/neural.py",
+      "lines": [
+        55,
+        55
+      ]
+    },
+    {
+      "figure": 13,
+      "path": "src/ncrisis/assistant.py",
+      "lines": [
+        182,
+        183
+      ]
+    },
+    {
+      "figure": 14,
+      "path": "src/ncrisis/neural.py",
+      "lines": [
+        126,
+        127
+      ]
+    },
+    {
+      "figure": 15,
+      "path": "src/ncrisis/providers.py",
+      "lines": [
+        214,
+        216
+      ]
+    },
+    {
+      "figure": 16,
+      "path": "src/ncrisis/providers.py",
+      "lines": [
+        23,
+        24
+      ]
+    },
+    {
+      "figure": 17,
+      "path": "src/ncrisis/providers.py",
+      "lines": [
+        204,
+        204
+      ]
+    },
+    {
+      "figure": 18,
+      "path": "src/ncrisis/evaluation.py",
+      "lines": [
+        306,
+        307
+      ]
+    },
+    {
+      "figure": 19,
+      "path": "src/ncrisis/evaluation.py",
+      "lines": [
+        335,
+        336
+      ]
+    },
+    {
+      "figure": 20,
+      "path": "src/ncrisis/static/app.js",
+      "lines": [
+        181,
+        183
+      ]
+    },
+    {
+      "figure": 21,
+      "path": "src/ncrisis/sources.py",
+      "lines": [
+        340,
+        343
+      ]
+    },
+    {
+      "figure": 22,
+      "path": "src/ncrisis/store.py",
+      "lines": [
+        110,
+        111
+      ]
+    },
+    {
+      "figure": 23,
+      "path": "src/ncrisis/static/field.js",
+      "lines": [
+        9,
+        11
+      ]
+    },
+    {
+      "figure": 24,
+      "path": "src/ncrisis/static/app.js",
+      "lines": [
+        493,
+        493
+      ]
+    },
+    {
+      "figure": 25,
+      "path": "src/ncrisis/nlp.py",
+      "lines": [
+        155,
+        155
+      ]
+    },
+    {
+      "figure": 26,
+      "path": "src/ncrisis/assistant.py",
+      "lines": [
+        196,
+        197
+      ]
+    },
+    {
+      "figure": 27,
+      "path": "src/ncrisis/assistant.py",
+      "lines": [
+        154,
+        155
+      ]
+    }
+  ],
+  "diagram_guide": {
+    "index_page": 11,
+    "diagrams": 13,
+    "pdf_sha256": "38fb7a44a393a6c1594db0aeea86d9e14922c300b6afee912c929413f9a4d6a0",
+    "source": "reports/diagramas.tex"
+  }
 }

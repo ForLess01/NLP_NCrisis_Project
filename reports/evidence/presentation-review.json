@@ -1,21 +1,20 @@
 {
+  "scope": "SIS321 EV4, oral presentation and speaker notes, 2026-12-17",
   "status": "pass",
-  "pages": 24,
-  "compile": "pdfLaTeX through latexmk (scripts/build-latex-slides.sh); deck and speaker notes",
-  "source": "reports/presentacion/presentacion.tex with the UNAP theme reports/presentacion/tema-unap.tex",
-  "visual": "Slide and note contact sheets inspected, with larger checks of revised diagrams and evidence. Final 110 dpi renders; no overfull boxes or missing characters in either log.",
-  "palette_source": "src/ncrisis/static/field.css over style.css; navy #102B30, teal #006E5B, mint #E0F4EF",
-  "pdf_sha256": "fe0d5e75405ada19f27ba3067e9a8c313be7d81f14e1499be1ac264a2342fe43",
-  "notes_sha256": "7267a35bdd9930b1ec73d19e6a691e6d993161d5e41254929be55525e2996260",
+  "pages": 29,
+  "talk": "21 slides, estimated 600 seconds (10:00), followed by four diagrams and four reference slides for questions.",
+  "compile": "XeLaTeX, slides before notes. Times New Roman, 12 pt document size.",
+  "source": "reports/presentacion/presentacion.tex, tema-unap.tex, presentacion-notas.tex and reports/diagramas.tex",
+  "visual": "Reviewed slide and notes contact sheets, inspected revised diagrams, closing text and pagination. No overfull boxes or missing characters in final logs.",
+  "palette_source": "src/ncrisis/static/field.css; navy #102B30, teal #006E5B, mint #E0F4EF",
+  "pdf_sha256": "b0f1e95a357d487802234b03daf62f0511e1009b55b7f1eba67b541ba61bc50c",
+  "notes_sha256": "7a40232931337d90764b24071eeab8201150805b78ef11bf3fa28122c9c17e41",
   "numbers_source": [
     "reports/evidence/indeci-evaluation.json",
-    "reports/evidence/v2-evidence.json",
-    "reports/evidence/linking-evaluation.json",
+    "reports/evidence/indeci-departments.json",
+    "reports/evidence/assistant-puno.json",
     "reports/evidence/link-calibration.json",
-    "reports/evidence/jev-calibration-dsm.json",
-    "reports/evidence/jev-calibration-crisislex.json"
+    "reports/evidence/jev-calibration-dsm.json"
   ],
-  "provider_calls": 0,
-  "talk": "24 pages; checked each speaker note page and cumulative timestamp against the source. Total 573 s (9:33), estimated, not timed live.",
-  "unit_i_contrast": "section 02 compares Unit I, assumed to work ideally, with NCrisis 2.0"
+  "provider_calls": 0
 }

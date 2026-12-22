@@ -5,7 +5,7 @@ BUILD=$(mktemp -d "${TMPDIR:-/tmp}/ncrisis-latex.XXXXXX")
 trap 'rm -rf "$BUILD"' EXIT HUP INT TERM
 cd "$ROOT/reports"
 if ! command -v xelatex >/dev/null 2>&1; then
-  printf 'XeLaTeX is required to embed the bundled Google Fonts.\n' >&2
+  printf 'XeLaTeX and an installed copy of Times New Roman are required.\n' >&2
   exit 1
 fi
 xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error -output-directory="$BUILD" NCrisis-Final-Report.tex > "$BUILD/build.log"

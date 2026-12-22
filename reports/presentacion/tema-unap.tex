@@ -3,10 +3,11 @@
 % Componentes institucionales con la paleta de la interfaz de NCrisis.
 % =============================================================================
 
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Times New Roman}
+\setmonofont{Times New Roman}
 \usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
-\usepackage[regular,bold,lining,proportional,scale=0.86]{montserrat}
 \usepackage{amsmath,amssymb}
 \usepackage{microtype}
 \usepackage{booktabs}
@@ -52,7 +53,7 @@
 \setbeamercolor{normal text}{fg=ink,bg=white}
 \setbeamercolor{structure}{fg=amethyst}
 \setbeamercolor{alerted text}{fg=berry}
-\setbeamerfont{normal text}{size=\small}
+\setbeamerfont{normal text}{size=\normalsize}
 \usefonttheme{professionalfonts}
 
 \setbeamertemplate{itemize item}{\raisebox{0.18ex}{\tikz\fill[berry] (0,0) rectangle (3.2pt,3.2pt);}}
@@ -73,6 +74,8 @@
 \sbox{\logounapL}{\includegraphics[height=17mm]{Logo_UNAP.png}}
 \newsavebox{\logosisL}
 \sbox{\logosisL}{\includegraphics[height=17mm]{Sistemas.png}}
+\newsavebox{\logoncrisis}
+\sbox{\logoncrisis}{\includegraphics[height=2.8mm]{NCrisis_Logo.pdf}}
 
 \setbeamertemplate{background}{%
   \begin{tikzpicture}
@@ -105,7 +108,7 @@
 \setbeamertemplate{footline}{%
   \leavevmode\hbox to\paperwidth{%
     \hspace*{9mm}{\fontsize{6.2}{7}\selectfont\color{muted}Rendo Alfonte Tarqui\enspace\textperiodcentered\enspace UNAP · Ingeniería de Sistemas}%
-    \hfill{\fontsize{6.2}{7}\selectfont\color{muted}NCrisis 2.0 · Procesamiento de Lenguaje Natural}%
+    \hfill\raisebox{-0.55mm}{\usebox{\logoncrisis}}\hspace*{1.2mm}{\fontsize{6.2}{7}\selectfont\color{muted}NCrisis 2.0 · Procesamiento de Lenguaje Natural}%
     \hfill{\fontsize{7}{8}\selectfont\color{berry}\bfseries\insertframenumber}{\fontsize{6.2}{7}\selectfont\color{muted}\,/\,\inserttotalframenumber}\hspace*{9mm}}%
   \vspace*{3.4mm}%
 }
@@ -168,7 +171,7 @@
 
 \newcommand{\bignum}[2][berry]{{\color{#1}\fontsize{22}{24}\selectfont\bfseries #2}}
 \newcommand{\chip}[2][amethyst]{\tikz[baseline=(c.base)]\node[fill=#1,text=white,rounded corners=1.2pt,inner xsep=2.2pt,inner ysep=1.3pt,font=\tiny\bfseries](c){#2};}
-\newcommand{\src}[1]{{\fontsize{5.8}{7}\selectfont\color{muted}\textit{Fuente:} #1}}
+\newcommand{\src}[1]{\par\vfill{\fontsize{8}{9.5}\selectfont\color{muted}\textit{Fuente:} #1\par}\vspace{1.5mm}}
 \providecommand{\notastotal}{?}
 
 % ---------------------------------------------------------------- Gráficos
@@ -207,8 +210,9 @@
   \vspace*{1mm}%
   {\fontsize{7.5}{9}\selectfont\bfseries
     \textcolor{berry}{PÁGINA \insertpagenumber\,/\,\notastotal}\hfill
+    \ifnum#1=0\textcolor{muted}{Anexo para preguntas}\else
     \textcolor{muted}{\faClock[regular]\ \notareloj{#1}\quad
-      \textcolor{amethyst}{al terminar: \notareloj{\the\notaacum}}}\par}%
+      \textcolor{amethyst}{al terminar: \notareloj{\the\notaacum}}}\fi\par}%
   \vspace{1mm}{\color{rulegray}\hrule height 0.4pt}\vspace{2.5mm}%
   \noindent
   \begin{minipage}[t]{62mm}

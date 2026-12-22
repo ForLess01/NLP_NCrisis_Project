@@ -1,13 +1,13 @@
 % =============================================================================
 % Presentación: NCrisis 2.0. De reportes reales de emergencia a evidencia citada
 % y revisable. Procesamiento de Lenguaje Natural, UNAP.
-% Compilar con: latexmk -pdf -outdir=build presentacion.tex
-% Notas del orador: latexmk -pdf -outdir=build presentacion-notas.tex
-% Cifras: reports/evidence/*.json y README.md del repositorio (15/12/2026).
+% Compilar con: sh scripts/build-latex-slides.sh
+% Cifras: reports/evidence/*.json, jev-rows-dsm.jsonl y código fuente (17/12/2026).
 % =============================================================================
-\documentclass[aspectratio=169,11pt,t,xcolor={table}]{beamer}
-\newcommand{\notastotal}{24}
+\documentclass[aspectratio=169,12pt,t,xcolor={table}]{beamer}
+\newcommand{\notastotal}{29}
 \input{tema-unap}
+\input{../diagramas}
 \ifdefined\modonotas
   \setbeameroption{show only notes}
   \setbeamertemplate{background}{}
@@ -25,10 +25,10 @@
 \begin{document}
 
 % =============================================================================
-% PORTADA
+% 01 · PORTADA
 % =============================================================================
 {\setbeamertemplate{background}{\darkcanvas}
-\begin{frame}[plain,noframenumbering]
+\begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
   \node[fill=white,rounded corners=1.8mm,inner sep=1.4mm,anchor=north west] (l1)
     at ([xshift=12mm,yshift=-8mm]current page.north west) {\includegraphics[height=10mm]{Logo_UNAP.png}};
@@ -38,13 +38,15 @@
     {UNIVERSIDAD NACIONAL DEL ALTIPLANO\\[0.6mm]{\color{frosted}\mdseries Facultad de Ingeniería Mecánica Eléctrica, Electrónica y Sistemas}\\[0.3mm]{\color{frosted}\mdseries Escuela Profesional de Ingeniería de Sistemas}};
   \node[anchor=north west,text=onnavy,font=\scriptsize\bfseries]
     at ([xshift=12mm,yshift=-29mm]current page.north west)
-    {PROCESAMIENTO DE LENGUAJE NATURAL\enspace\textperiodcentered\enspace PROYECTO FINAL};
-  \node[anchor=north west,text=white,text width=110mm,align=left,inner sep=0pt,font=\fontsize{26}{30}\selectfont\bfseries]
-    at ([xshift=12mm,yshift=-35mm]current page.north west)
+    {PROCESAMIENTO DE LENGUAJE NATURAL\enspace\textperiodcentered\enspace SIS321 · UNIDAD II · EV4};
+  \node[anchor=north west,inner sep=0pt] (nlogo)
+    at ([xshift=12mm,yshift=-36mm]current page.north west)
+    {\includegraphics[height=11mm]{NCrisis_Logo.pdf}};
+  \node[anchor=west,text=white,inner sep=0pt,font=\fontsize{26}{30}\selectfont\bfseries,right=3.5mm of nlogo]
     {NCrisis 2.0};
   \node[anchor=north west,text=frosted,text width=96mm,align=left,inner sep=0pt,font=\small]
-    at ([xshift=12mm,yshift=-48mm]current page.north west)
-    {Cómo identificar una emergencia y sus actualizaciones en los reportes del COEN-INDECI del Perú};
+    at ([xshift=12mm,yshift=-50.5mm]current page.north west)
+    {Asistente con citas para consultar y vincular reportes de emergencia en el Perú};
   \node[anchor=south west,text=white,font=\scriptsize,align=left,inner sep=0pt]
     at ([xshift=12mm,yshift=7mm]current page.south west)
     {\textbf{Rendo Alfonte Tarqui}\enspace{\color{frosted}Código 228526}\\[0.8mm]
@@ -54,566 +56,314 @@
   \end{scope}
 \end{tikzpicture}
 \end{frame}}
-\nota{20}{Presentarse y enunciar el proyecto en una frase.}{%
-Buenos días. Soy Rendo Alfonte Tarqui y presento NCrisis 2.0, mi proyecto de Procesamiento de Lenguaje Natural.
+\nota{18}{Presentar el asistente y la decisión que se va a examinar.}{Soy Rendo Alfonte Tarqui. NCrisis permite consultar reportes de emergencia y volver a la frase que respalda cada cifra. Voy a mostrar el problema con dos partes ficticios y después contrastaré el resultado con documentos del COEN.}
 
-Cuando llega otro reporte de un deslizamiento en el Perú, ¿cómo sabemos si describe un nuevo incidente o actualiza el anterior?}
+\newcommand{\idea}[1]{\par\vspace{2mm}{\color{teal}\bfseries #1\par}}
+\newcommand{\dato}[2]{\par{\color{teal}\fontsize{27}{30}\selectfont\bfseries #1\par}\vspace{1mm}#2\par}
+\newcommand{\etapa}[2]{\par\noindent\textcolor{teal}{\textbf{#1}}\enspace #2\par\vspace{2mm}}
+\newcommand{\flujo}[3]{\par\centering
+  \begin{tikzpicture}[box/.style={rounded corners=2mm,fill=palebg,minimum height=20mm,text width=37mm,inner sep=1.8mm,align=center},arr/.style={-{Stealth},teal,thick}]
+  \node[box] (a) {#1};\node[box,right=7mm of a] (b) {#2};
+  \node[box,right=7mm of b,fill=frosted] (c) {#3};
+  \draw[arr](a)--(b);\draw[arr](b)--(c);
+  \end{tikzpicture}\par\raggedright}
+\newcommand{\barra}[4]{\par\noindent\makebox[31mm][l]{#1}\begin{tikzpicture}[baseline=-.6ex,x=.75mm]
+  \fill[rulegray] (0,0) rectangle (100,.32);
+  \fill[#4] (0,0) rectangle (#2,.32);
+  \end{tikzpicture}\hspace{2mm}\textbf{#3}\par\vspace{1.6mm}}
 
-% =============================================================================
-% AGENDA
-% =============================================================================
-\begin{frame}{¿Otro incidente o una actualización?}
-\begin{tikzpicture}[x=1mm,y=1mm]
-  \foreach \nn/\tit/\desc [count=\ri] in {
-    01/El problema/{Un mismo sismo llega por dos fuentes con textos distintos},
-    02/Unidad I frente a NCrisis 2.0/{Qué falta aun si el clasificador siempre acierta},
-    03/Cómo funciona/{Del PDF del COEN-INDECI a una decisión humana},
-    04/Evidencia/{Qué se recupera del texto y qué sugieren las citas},
-    05/Cierre/{Límites de la medición y tareas pendientes}}{
-    \node[anchor=west,font=\fontsize{17}{17}\selectfont\bfseries,text=berry] at (0,-\ri*10.6) {\nn};
-    \node[anchor=west,font=\small\bfseries,text=amethyst] at (15,-\ri*10.6+1.9) {\tit};
-    \node[anchor=north west,font=\tiny,text=muted,text width=78mm,align=left,inner ysep=0pt] at (15,-\ri*10.6-0.4) {\desc};
-    \draw[rulegray] (0,-\ri*10.6-5.4) -- (92,-\ri*10.6-5.4);
-  }
-  \fill[amethyst,rounded corners=2mm] (99,-3) rectangle (141.5,-59);
-  \foreach \val/\lab/\col [count=\ri] in {
-    {240}/reportes del COEN-INDECI/onnavy,
-    {116\,/\,116}/con el tipo esperado en prueba/white,
-    {22\,/\,23}/con el incidente en primer lugar/white,
-    {5\,/\,31}/sugerencias en desacuerdo/onnavy}{
-    \node[anchor=west,font=\fontsize{13}{13}\selectfont\bfseries,text=\col] at (103,-\ri*13+3) {\val};
-    \node[anchor=west,font=\tiny,text=frosted] at (103,-\ri*13-2.2) {\lab};
-  }
-\end{tikzpicture}
-\end{frame}
-\nota{20}{Dos preguntas distintas: qué ocurrió y si ya se informó.}{%
-Primero mostraré por qué clasificar bien un texto no resuelve el problema. Después veremos cómo usamos 240 reportes peruanos para medir dos tareas.
-
-Una es identificar qué ocurrió. La otra es reconocer si ya se había informado.}
-
-% =============================================================================
-% 01. EL PROBLEMA
-% =============================================================================
-\sectionslide{01}{El problema}{Las fuentes repiten un mismo evento con textos, cifras y lugares distintos}
-\nota{5}{Transición breve.}{%
-Empiezo por el problema: las fuentes repiten un mismo evento con textos distintos.}
-
-\begin{frame}{Un sismo, dos reportes}
-\framesubtitle{El sismo del 28 de octubre de 2026 en Filipinas, tal como lo publican USGS y GDACS}
+\section{Problema y objetivos}
+\begin{frame}{¿Son 27 viviendas afectadas?}
+\framesubtitle{Puno, 14 de diciembre. Dos partes ficticios sobre una inundación.}
 \begin{columns}[T,onlytextwidth]
-\column{0.56\textwidth}
-\begin{card}[teal]{\faGlobeAmericas\enspace USGS}
-\texttt{M 4.7 - 9 km WNW of Balangonan, Philippines (earthquake)}\\[0.4mm]
-{\color{muted}Hora de origen en la fuente: 12:14:54,984 UTC}
-\end{card}\par\vspace{1.2mm}
-\begin{card}[berry]{\faBell\enspace GDACS}
-\texttt{Green M 4.9 Earthquake in Philippines at: 28 Oct 2026 12:14:49.}\\[0.4mm]
-{\color{muted}Hora de origen en la fuente: 12:14:49 UTC}
-\end{card}\par\vspace{1.2mm}
-\begin{plaincard}[midbg]
-{\color{midfg}\bfseries 4{,}7 frente a 4{,}9, lugar a distinta escala y 6\,s de diferencia.}
-\end{plaincard}
-\column{0.40\textwidth}
-\begin{card}[amethyst]{Lo que necesita una persona}
-\begin{itemize}\setlength{\itemsep}{0.6mm}
-\item \textbf{Qué dice cada fuente}, con su texto original.
-\item Si dos reportes son \textbf{el mismo evento}, sin fusionarlos a ciegas.
-\item \textbf{No sumar} cifras que se contradicen.
-\item \textbf{Respuestas con cita}.
-\end{itemize}
-\end{card}\par\vspace{1.6mm}
-\begin{darkbanner}
-{\footnotesize\bfseries\color{frosted}Pregunta de PLN}\par\vspace{0.4mm}
-¿Cómo pasar de texto heterogéneo a evidencia verificable?
-\end{darkbanner}
-\end{columns}
-\end{frame}
-\nota{35}{El mismo sismo llega con cifras, lugar y hora distintos: el texto solo no basta.}{%
-Este es un caso real. El 28 de octubre de 2026, USGS publicó un sismo de magnitud 4,7 a 9 kilómetros de Balangonan, en Filipinas. GDACS publicó el mismo sismo como magnitud 4,9 en Filipinas, con seis segundos de diferencia.
-
-Una persona necesita saber qué dice cada fuente, si son el mismo evento y no sumar cifras que se contradicen. La pregunta de PLN es cómo pasar de este texto heterogéneo a evidencia verificable sin inventar nada.}
-
-% =============================================================================
-% 02. UNIDAD I FRENTE A NCRISIS 2.0
-% =============================================================================
-\sectionslide{02}{Unidad I frente a NCrisis 2.0}{La diferencia clave, suponiendo que la Unidad I hubiera funcionado de forma ideal}
-\nota{5}{Transición breve.}{%
-Ahora la comparación con la Unidad I, suponiendo que hubiera funcionado de forma ideal.}
-
-\begin{frame}{La Unidad I en su mejor versión}
-\framesubtitle{Supuesto: Jev y Ollama clasifican siempre bien. ¿Qué sistema queda?}
-\begin{tikzpicture}[x=1mm,y=1mm,
-  stage/.style={fill=palebg,rounded corners=1.5mm,text width=21mm,minimum height=15mm,align=center,inner sep=1.4mm,font=\tiny},
-  ideal/.style={stage,fill=okbg,text=okfg},
-  arr/.style={-{Stealth[length=1.6mm]},amethyst,line width=0.6pt}]
-  \node[stage] (a) at (0,0) {{\scriptsize\bfseries\color{amethyst}\faFileImport}\\[0.6mm]\textbf{Importar}\\CSV o JSONL que trae el usuario};
-  \node[stage,right=3.6mm of a] (b) {{\scriptsize\bfseries\color{amethyst}\faSpellCheck}\\[0.6mm]\textbf{Léxico bilingüe}\\candidatos con offsets};
-  \node[ideal,right=3.6mm of b] (c) {{\scriptsize\bfseries\faRobot}\\[0.6mm]\textbf{Jev / Ollama}\\clasificación perfecta (supuesto)};
-  \node[stage,right=3.6mm of c] (d) {{\scriptsize\bfseries\color{amethyst}\faUserCheck}\\[0.6mm]\textbf{Revisión}\\mismo, nuevo o rechazar};
-  \node[stage,right=3.6mm of d] (e) {{\scriptsize\bfseries\color{amethyst}\faFileExport}\\[0.6mm]\textbf{Exportar}\\evidencia y decisiones};
-  \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[arr] (\x) -- (\y);
-  \node[anchor=north west,text width=62mm,align=left,font=\scriptsize] at (-8,-13) {%
-    {\color{berry}\bfseries Qué resolvía}\\[0.5mm]
-    \textbullet\ \emph{¿Este texto habla de una crisis y de qué tipo?}\\
-    \textbullet\ Procedencia: hash SHA-256, offsets, versión.\\
-    \textbullet\ Ocho vistas, importación validada y revisión humana.};
-  \node[anchor=north west,text width=62mm,align=left,font=\scriptsize] at (60,-13) {%
-    {\color{berry}\bfseries Con qué evidencia se medía}\\[0.5mm]
-    \textbullet\ F1 = 1{,}0 sobre 8 textos sintéticos cuyas etiquetas salían del propio extractor (circular).\\
-    \textbullet\ Datos reales: 10 filas de HumSet, sin métrica.\\
-    \textbullet\ Umbrales 0{,}9\,/\,0{,}1 y 0{,}86 fijados a mano.};
-\end{tikzpicture}
-\vfill\src{informe de la Unidad I, commit bd7d7e7 del repositorio (secciones 3, 5, 10 y 11)}
-\end{frame}
-\nota{35}{Aun con un clasificador perfecto, la Unidad I respondía otra pregunta.}{%
-Para ser justo con la Unidad I, supongamos que Jev y Ollama clasifican siempre bien. Queda un flujo sólido: importar un archivo, extraer candidatos con el léxico, clasificarlos, revisarlos y exportarlos.
-
-Ese sistema responde una pregunta: ¿este texto habla de una crisis y de qué tipo? Pero su evidencia era un F1 de 1,0 sobre ocho textos sintéticos, cuyas etiquetas salían del mismo extractor, y sus umbrales estaban fijados a mano.}
-
-\begin{frame}{Clasificar no identifica el incidente}
-\framesubtitle{Un clasificador mejor responde mejor la misma pregunta; NCrisis 2.0 cambia la pregunta}
-{\fontsize{6.4}{7.6}\selectfont
-\renewcommand{\arraystretch}{1.0}
-\begin{tabularx}{\textwidth}{@{}>{\bfseries\leavevmode\color{amethyst}}p{20mm}>{\RaggedRight\arraybackslash}X>{\RaggedRight\arraybackslash}X@{}}
-\toprule
- & {\color{muted}Unidad I (funcionamiento ideal)} & {\color{berry}NCrisis 2.0 (medido)}\\\midrule
-Pregunta & ¿Este texto habla de una crisis? & ¿Qué pasó, según qué fuente, y es el mismo evento?\\
-Datos & Los que el usuario importa & COEN-INDECI, USGS y GDACS a demanda; también reportes propios\\
-Identidad & Puntaje de texto, lugar y hora & Descarte por metadatos y revisión de candidatos\\
-Medición & F1 sintético y circular & Etiquetas de las fuentes y tuits anotados por personas\\
-Umbrales & Fijados a mano & Verificación por fuente; sin umbral certificado para el COEN-INDECI\\
-Consulta & No existía & Asistente que responde con hasta seis frases citadas\\
-Proveedor & Externo y central & Local; Jev es opcional y se abstiene si duda\\\bottomrule
-\end{tabularx}}
-\vspace{1mm}
-\begin{darkbanner}
-{\footnotesize\bfseries\color{frosted}Diferencia clave}\par\vspace{0.2mm}
-La Unidad I, aun perfecta, \textbf{clasificaba texto}. NCrisis 2.0 también \textbf{compara reportes} y muestra la evidencia para que una persona decida.
-\end{darkbanner}
-\end{frame}
-\nota{30}{La Unidad I clasificaba texto; NCrisis 2.0 compara reportes.}{%
-Esta es la diferencia clave. Un clasificador mejor responde mejor la misma pregunta. NCrisis 2.0 cambia la pregunta: qué pasó, según qué fuente, y si dos reportes son el mismo evento.
-
-Ahora podemos consultar directamente al COEN-INDECI y comparar sus reportes. Para medir el resultado usamos referencias de la propia fuente, no las predicciones del extractor.}
-
-\begin{frame}{Por qué un clasificador perfecto no bastaba}
-\framesubtitle{Tres huecos que ningún modelo de clasificación cierra por sí solo}
-\begin{columns}[T,onlytextwidth]
-\column{0.32\textwidth}
-\begin{card}[berry]{\faDatabase\enspace Sin datos propios}
-Un clasificador espera que alguien le traiga el texto. NCrisis 2.0 consulta fuentes públicas a demanda, con hosts fijos, 8\,MiB y 20\,s por consulta, y sin datos de respaldo inventados.
-\end{card}
-\column{0.32\textwidth}
-\begin{card}[teal]{\faProjectDiagram\enspace Sin identidad entre fuentes}
-Clasificar bien cada texto no dice si dos textos son el mismo sismo. Con 104 sismos reales, el puntaje textual dejaba 5\,350 pares para revisar a mano.
-\end{card}
-\column{0.32\textwidth}
-\begin{card}[amethyst]{\faBalanceScale\enspace Sin forma de medirse}
-Un F1 de 1{,}0 sobre etiquetas que produce el propio sistema no mide nada. Hace falta una etiqueta que el sistema no controle.
-\end{card}
+\column{.47\textwidth}\dato{12 viviendas}{Parte A. Una primera estimación de los daños.}
+\column{.47\textwidth}\dato{15 viviendas}{Parte B. La misma localidad y hora de ocurrencia.}
 \end{columns}
 \vspace{3mm}
-\begin{plaincard}[lowbg]
-{\color{lowfg}\bfseries El caso de Jev.} Con el umbral anterior de 0{,}1, 114 de los 646 tuits rechazados en la prueba sí eran relevantes.
-\end{plaincard}
-\vfill\src{reports/NCrisis-Final-Report.md (cola 5\,350 $\to$ 30); reports/evidence/jev-calibration-dsm.json}
+\idea{Sumarlas podría contar dos veces las mismas viviendas.}
+El analista necesita comprobar si el segundo parte actualiza al primero o si describe otra zona.
+\src{Ensayo sintético de Puno, 17 de diciembre de 2026. Informe, Tabla 4.}
 \end{frame}
-\nota{25}{El clasificador no resuelve el acceso, la identidad ni la evaluación.}{%
-Un clasificador necesita que alguien consiga los datos. Y aunque identifique un sismo en dos textos, no dice si es el mismo.
+\nota{29}{Preguntar por el total antes de mostrar el procedimiento.}{Si el segundo parte reemplaza al primero, 27 sería incorrecto. Pero tampoco sabemos si 15 es el total: podría describir otro sector. Los dos textos hablan de una inundación y eso solo resuelve la clasificación. Falta identificar el incidente y el alcance de cada balance.}
 
-También necesitamos referencias externas. Por ejemplo, las etiquetas humanas revelaron que Jev descartaba tuits relevantes con el umbral inicial.}
+\begin{frame}{¿Qué debe poder comprobar el analista?}
+\framesubtitle{Objetivo: consultar y vincular reportes sin perder la evidencia original.}
+\etapa{Extraer}{Localizar el evento, el lugar y la cifra en la oración.}
+\etapa{Vincular}{Ordenar antecedentes y revisar los pares propuestos.}
+\etapa{Responder}{Mostrar cada dato con su cita y señalar discrepancias.}
+\etapa{Evaluar}{Contrastar las salidas con documentos y casos controlados.}
+\idea{Proyecto individual. Una computadora, un usuario, dos idiomas.}
+\src{Objetivos y criterios de evaluación del proyecto. Informe, Tabla 2.}
+\end{frame}
+\nota{26}{Relacionar los objetivos con la EV4 y con el alcance real del equipo.}{El proyecto integrador es un asistente conversacional en español e inglés. El análisis puede ejecutarse en el procesador de una computadora personal. La búsqueda por palabras no requiere descargas de modelos. El sistema sirve para revisar reportes; no despacha recursos ni verifica la verdad del hecho.}
 
-% =============================================================================
-% 03. CÓMO FUNCIONA
-% =============================================================================
-\sectionslide{03}{Cómo funciona}{Extracción con evidencia, vinculación consciente de la fuente, revisión humana y asistente con citas}
-\nota{5}{Transición breve.}{%
-Paso a cómo funciona el sistema.}
+\section{Diseño e implementación}
+\begin{frame}{Arquitectura de NCrisis 2.0}
+\framesubtitle{La consulta y el análisis comparten una base local.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{arquitectura}}
+\par\raggedright\src{Informe, Figura 2. src/ncrisis/api.py, líneas 72--74.}
+\end{frame}
+\nota{28}{La consulta y el análisis comparten una base local.}{Arriba está lo que ve el analista. La API comunica el navegador con el servicio local. Las tareas de análisis escriben en SQLite y el asistente consulta esa misma base. A la derecha quedan las descargas y Jev. Una vez guardados los documentos, la vía léxica funciona sin conexión.}
+\begin{frame}{De la fuente al documento registrado}
+\framesubtitle{Tres tipos de entrada convergen en una verificación común.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{entradas}}
+\par\raggedright\src{Informe, Figura 4. src/ncrisis/sources.py, línea 335.}
+\end{frame}
+\nota{27}{Tres tipos de entrada convergen en una verificación común.}{A la izquierda están las entradas. El conector peruano lee un PDF; la carga propia admite texto o archivos por filas. Las alertas ya traen campos estructurados. En los tres casos se valida la identidad y la versión. Repetir la descarga de un parte idéntico no crea otro incidente.}
+\begin{frame}{Cómo aprende un codificador multilingüe}
+\framesubtitle{El ejemplo de entrenamiento y la ejecución local son procesos distintos.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{entrenamiento}}
+\par\raggedright\src{Informe, Figura 6. src/ncrisis/neural.py, líneas 30--31.}
+\end{frame}
+\nota{32}{El ejemplo de entrenamiento y la ejecución local son procesos distintos.}{El maestro da un vector objetivo. El estudiante intenta producir ese mismo vector para la frase original y su traducción. El error sirve para actualizar los pesos del estudiante. Esa es la idea de la destilación. En NCrisis ejecutamos la última fila: cargamos el modelo entrenado y comparamos frases sin cambiar sus pesos.}
+\begin{frame}{Qué se ajustó con los 240 reportes}
+\framesubtitle{La calibración busca un umbral. Los pesos de la red permanecen fijos.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{calibracion}}
+\par\raggedright\src{Informe, Figura 8. scripts/indeci-evaluation.py, líneas 92--93.}
+\end{frame}
+\nota{29}{La calibración busca un umbral. Los pesos de la red permanecen fijos.}{Aquí sí intervienen los 240 reportes. En una mitad revisamos reglas y comparamos cortes; en la otra medimos. No hubo un umbral que cumpliera la meta de error en desarrollo. El valor 0,86 era una política previa. Con hora coincidieron 26 de 31 propuestas en prueba.}
 
-\begin{frame}{Una arquitectura centrada en la evidencia}
-\framesubtitle{Un solo flujo local: FastAPI, SQLite y una interfaz web en un único origen}
-\begin{tikzpicture}[x=1mm,y=1mm,
-  box/.style={fill=palebg,rounded corners=1.5mm,text width=21mm,minimum height=14mm,align=center,inner sep=1.4mm,font=\tiny},
-  key/.style={box,fill=amethyst,text=white},
-  arr/.style={-{Stealth[length=1.6mm]},amethyst,line width=0.6pt}]
-  \node[box] (src) at (0,0) {{\scriptsize\bfseries\color{amethyst}Fuentes}\\[0.6mm]COEN-INDECI, USGS, GDACS y reportes propios};
-  \node[box,right=4mm of src] (reg) {{\scriptsize\bfseries\color{amethyst}Registro}\\[0.6mm]documentos, versiones y metadatos de la fuente (SQLite)};
-  \node[key,right=4mm of reg] (nlp) {{\scriptsize\bfseries\color{frosted}Extracción}\\[0.6mm]menciones, cifras y lugares con offsets exactos};
-  \node[box,right=6mm of nlp,yshift=8.5mm] (link) {{\scriptsize\bfseries\color{amethyst}Vinculación}\\[0.6mm]reglas de fuente, puntaje y abstención};
-  \node[box,right=6mm of nlp,yshift=-8.5mm] (ask) {{\scriptsize\bfseries\color{amethyst}Asistente}\\[0.6mm]hasta 500 menciones activas, respuestas citadas};
-  \draw[arr] (src) -- (reg); \draw[arr] (reg) -- (nlp);
-  \draw[arr] (nlp.east) -- (link.west); \draw[arr] (nlp.east) -- (ask.west);
-  \node[box,fill=okbg,text=okfg,anchor=west,text width=17mm,minimum height=12mm] (rev) at ([xshift=4mm]link.east) {\textbf{Revisión humana}\\decisión versionada};
-  \draw[arr] (link) -- (rev);
-\end{tikzpicture}
-\vspace{2mm}
+
+\begin{frame}{Qué datos se ocultan durante la evaluación}
+\framesubtitle{Reporte 17203: incendio forestal en Omate, Moquegua.}
 \begin{columns}[T,onlytextwidth]
-\column{0.49\textwidth}
-\begin{plaincard}
-{\color{amethyst}\bfseries Procedencia.} Cada afirmación conserva su documento, versión y posición. El sistema distingue los metadatos de lo que extrae del texto.
-\end{plaincard}
-\column{0.49\textwidth}
-\begin{plaincard}
-{\color{amethyst}\bfseries Revisión humana.} Las reglas descartan pares incompatibles. Una persona decide si dos menciones describen el mismo incidente.
-\end{plaincard}
+\column{.46\textwidth}
+\textbf{Referencia del documento}\par\medskip
+El título identifica el peligro, el distrito y el departamento.\par\medskip
+\textcolor{teal}{\textbf{Moquegua}} es la etiqueta esperada.
+\column{.48\textwidth}
+\textbf{Entrada del extractor}\par\medskip
+Solo se analizan la descripción y el contexto.\par\medskip
+En el contexto, \textcolor{midfg}{\textbf{Moquegua}} nombra al centro regional que informa.
 \end{columns}
+\idea{Ocultar el título permite medir qué recupera el modelo.}
+\src{Instituto Nacional de Defensa Civil [INDECI] (2026), reporte complementario 17203.}
 \end{frame}
-\nota{30}{La extracción alimenta dos caminos y una persona tiene la última palabra.}{%
-La arquitectura es un solo flujo. Las fuentes llegan a un registro en SQLite que conserva documentos, versiones y metadatos. La extracción produce menciones con posiciones exactas y alimenta dos caminos: la vinculación, que termina en la revisión humana, y el asistente.
+\nota{30}{Explicar la supervisión distante a partir de un documento real.}{A la izquierda está la referencia. A la derecha, la única información que puede leer el extractor durante esta prueba. Las etiquetas se obtienen de otra parte del mismo documento y no de jueces independientes. Copiar el título como predicción haría que el resultado pareciera mejor de lo que es.}
 
-Dos principios: la procedencia va primero, y nada se fusiona solo. Las reglas de la fuente solo descartan pares.}
-
-\begin{frame}{El PDF aporta el relato y la referencia}
-\framesubtitle{Perú · Los 30 reportes complementarios más recientes del COEN-INDECI, a demanda y sin clave}
-\begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}
-\begin{card}[amethyst]{Referencia de la fuente}
-\textbf{Título:} tipo de evento, distrito y departamento.\\[1mm]
-\textbf{Tablas:} provincia, si se puede leer.\\[1mm]
-La hora de ocurrencia, el número y la secuencia del reporte también son metadatos, no predicciones.
-\end{card}
-\column{0.48\textwidth}
-\begin{card}[teal]{Extracción del relato}
-Para evaluar el léxico bilingüe usamos solo la \textbf{descripción de los hechos y el contexto}, sin el título.\\[1.5mm]
-«distrito de \textbf{Totos}»\enspace$\to$\enspace\chip[teal]{Totos}\\[1mm]
-Cada mención conserva su posición en el texto.
-\end{card}
-\end{columns}
-\vspace{3mm}
-\begin{darkbanner}
-\textbf{Supervisión distante:} comparamos lo que detecta el sistema con otras partes del mismo PDF. No son etiquetas de anotadores humanos.
-\end{darkbanner}
-\vfill\src{portal.indeci.gob.pe; src/ncrisis/sources.py, nlp.py y evaluation.py}
+\begin{frame}{Cómo se extrae una mención de Puno}
+\framesubtitle{La vía léxica reconoce palabras y conserva posiciones del original.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{lexico}}
+\par\raggedright\src{Informe, Figura 9. src/ncrisis/nlp.py, líneas 98--99.}
 \end{frame}
-\nota{35}{No dar al extractor el título que se usa para evaluarlo.}{%
-El portal del COEN-INDECI publica reportes complementarios en español. NCrisis consulta el listado público y lee los PDF sin necesidad de una clave.
+\nota{26}{La vía léxica reconoce palabras y conserva posiciones del original.}{Primero se separan las oraciones. La palabra inundación activa el evento y luego se recuperan Puno y doce viviendas. Los números indican las posiciones que permiten volver al texto. Si una oración contiene dos peligros, se conserva la ambigüedad para evitar contar dos veces el daño.}
 
-El título nos da el tipo esperado, el distrito y el departamento. La provincia sale de las tablas. Para evaluar la extracción ocultamos el título y leemos solo el relato. Por ejemplo, después de «distrito de», el patrón reconoce Totos. Así podemos contrastar la predicción con la fuente.}
 
-\begin{frame}{Los metadatos reducen la cola de revisión}
-\framesubtitle{Ejemplo previo: sismos de USGS y GDACS. Los números de reporte del COEN no son identificadores de incidente.}
-\begin{columns}[T,onlytextwidth]
-\column{0.40\textwidth}
-\begin{plaincard}[palebg]
+\begin{frame}{La hora cambia la recomendación}
+\framesubtitle{Mismo tipo de evento. Solo cambia la cifra: 12 o 15 viviendas.}
 \centering
-{\color{muted}\tiny Pares inciertos en la cola de revisión}\\[1mm]
-\bignum[muted]{5\,350}\par\vspace{0.5mm}
-{\tiny\color{muted}solo puntaje textual, 104 sismos de USGS}\\[2mm]
-\bignum[berry]{30}\par\vspace{0.5mm}
-{\tiny\color{ink}con USGS + GDACS y reglas de fuente;\\todos son el mismo sismo en dos fuentes}
-\end{plaincard}
-\column{0.56\textwidth}
-\begin{card}[amethyst]{Tres reglas que solo descartan}
-\begin{enumerate}\setlength{\itemsep}{0.6mm}
-\item Dos registros de USGS (o de GDACS) con distinto ID son eventos distintos: la propia fuente lo afirma.
-\item Coordenadas a más de 300\,km: eventos distintos.
-\item Entre USGS y GDACS, horas de origen a más de 1\,h: eventos distintos.
-\end{enumerate}
-\end{card}\par\vspace{1.6mm}
-\begin{plaincard}[midbg]
-{\color{midfg}\bfseries Dos nombres de lugar no bastan para descartar:} «Alaska» y «United States» describen la ubicación a distinta escala.
-\end{plaincard}
-\end{columns}
-\vfill\src{reports/NCrisis-Final-Report.md, medición sobre datos reales del 14/12/2026}
+\textbf{Puntaje} $=0{,}20+0{,}30\,\text{texto}+0{,}30\,\text{lugar}+0{,}20\,\text{hora}$\par
+\vspace{3mm}\raggedright
+\barra{Sin hora}{79.3}{0,793}{muted}
+\barra{Misma hora}{99.3}{0,993}{teal}
+\smallskip
+Coinciden 42 de 43 caracteres y el lugar. La hora añade 0,20 y permite superar el umbral de 0,86.
+\idea{Una propuesta fuerte aún necesita revisión humana.}
+\src{src/ncrisis/nlp.py:155 · \texttt{\detokenize{score = round(0.2 + 0.3*similarity + 0.3*place + 0.2*time_match, 3)}}}
 \end{frame}
-\nota{30}{Las reglas de la fuente bajaron la cola de 5\,350 a 30 pares sin fusionar nada.}{%
-La vinculación usa lo que la fuente ya sabe. Con solo el puntaje textual, 104 sismos generaban 5\,350 pares inciertos: imposible de revisar.
+\nota{32}{Distinguir puntaje, probabilidad y decisión.}{Las barras van de cero a uno. El lugar y la hora valen uno cuando coinciden y cero si no aportan evidencia. Sin hora, incluso un texto idéntico alcanza como máximo 0,80. La segunda barra supera el umbral. Eso no equivale a una certeza del 99,3 por ciento ni autoriza a sumar los balances.}
 
-Con USGS y GDACS, las reglas sobre identificadores, distancia y hora dejaron 30 pares para revisar. No se pueden tratar así los números del COEN: dos reportes distintos pueden describir el mismo incidente.}
-
-\begin{frame}{Revisión humana y asistente con citas}
-\framesubtitle{Una persona decide; el asistente recupera evidencia en lugar de inventarla}
-\begin{columns}[T,onlytextwidth]
-\column{0.55\textwidth}
-\includegraphics[width=\linewidth]{v2-assistant-slide.png}\par
-\src{captura anterior, 14/12/2026 · USGS y GDACS, no COEN-INDECI}
-\column{0.41\textwidth}
-\begin{card}[teal]{Revisión}
-Mismo incidente, separados o rechazar; cada decisión exige justificación y la versión vigente.
-\end{card}\par\vspace{1.4mm}
-\begin{card}[berry]{Asistente}
-Hasta seis frases citadas, filtradas por tipo, lugar, fecha y unidad. Ante cifras en conflicto lo declara y no redacta. El borrador de Qwen2.5-0.5B se retiene si no conserva números, lugares y tipo de evento.
-\end{card}
-\end{columns}
+\begin{frame}{MiniLM: de la oración al vector}
+\framesubtitle{Un mismo codificador permite sugerir una clase u ordenar citas.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{minilm}}
+\par\raggedright\src{Informe, Figura 12. src/ncrisis/neural.py, línea 55.}
 \end{frame}
-\nota{25}{El asistente cita; si no puede verificar el borrador, lo retiene.}{%
-La revisión humana decide entre mismo incidente, incidentes separados o rechazar, siempre con una justificación.
-
-Esta captura anterior corresponde a USGS y GDACS. Para Chile, el asistente mostró cuatro citas y retuvo el borrador porque no pudo verificarlo. Pasemos ahora a los reportes peruanos.}
-
-% =============================================================================
-% 04. EVIDENCIA
-% =============================================================================
-\sectionslide{04}{Evidencia}{¿Qué recupera el sistema en los reportes del Perú y cuándo falla?}
-\nota{5}{Transición breve.}{%
-Separamos la extracción de datos de la vinculación de reportes.}
-
-\begin{frame}{Solo se recupera el 23{,}5\,\% de los departamentos}
-\framesubtitle{COEN-INDECI · 120 reportes más recientes para desarrollo y 120 más antiguos para prueba}
-\begin{columns}[T,onlytextwidth]
-\column{0.43\textwidth}
-\begin{plaincard}[okbg]
-{\bfseries Tipo esperado en prueba}\par\vspace{1.5mm}
-\bignum{116\,/\,116}\par\vspace{1mm}
-Antes de ampliar los patrones: \textbf{47 de 116}. Cuatro reportes quedan fuera de los seis tipos previstos.
-\end{plaincard}\par\vspace{1.8mm}
-\begin{plaincard}[midbg]
-{\color{midfg}\bfseries No es precisión.} En 23 reportes el extractor también detectó otros tipos de evento.
-\end{plaincard}
-\column{0.53\textwidth}
-{\footnotesize\bfseries Lugares recuperados en prueba}\par\vspace{2mm}
-\begin{tikzpicture}[x=1mm,y=1mm]
-  \foreach \nivel/\casos/\pct/\valor/\c [count=\i] in {
-    Distrito/{109 de 119}/{91{,}6}/91.6/teal,
-    Provincia/{106 de 113}/{93{,}8}/93.8/teal,
-    Departamento/{28 de 119}/{23{,}5}/23.5/midfg}{
-    \node[anchor=west,inner sep=0pt,font=\scriptsize] at (0,-\i*11) {\nivel\enspace{\color{muted}\casos}};
-    \node[anchor=east,inner sep=0pt,font=\scriptsize\bfseries,text=\c] at (72,-\i*11) {\pct\,\%};
-    \fill[rulegray] (0,-\i*11-5) rectangle ++(72,2.5);
-    \fill[\c] (0,-\i*11-5) rectangle ++(0.72*\valor,2.5);
-  }
-\end{tikzpicture}\par\vspace{1mm}
-{\scriptsize Solo cuentan los reportes con etiqueta para cada nivel. No se penalizan lugares adicionales.}
-\end{columns}
-\vfill\src{reports/evidence/indeci-evaluation.json · extracción antes y después, partición de prueba}
+\nota{28}{Un mismo codificador permite sugerir una clase u ordenar citas.}{MiniLM transforma cada frase en 384 números. A la izquierda compara con quince ejemplos escritos a mano para sugerir una clase si falta el disparador. A la derecha ayuda a ordenar citas que ya pasaron los filtros. Comparar significado no demuestra que un reporte sea verdadero.}
+\begin{frame}{Cómo responde el asistente}
+\framesubtitle{La evidencia disponible determina si hay una respuesta, un aviso o una abstención.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{asistente}}
+\par\raggedright\src{Informe, Figura 13. src/ncrisis/assistant.py, líneas 182--183.}
 \end{frame}
-\nota{38}{Se recupera el tipo esperado, pero apenas uno de cada cuatro departamentos.}{%
-Ajusté los patrones con los 120 reportes más recientes y reservé los 120 anteriores para la prueba. En cuatro casos el evento no pertenecía a las seis categorías.
+\nota{27}{La evidencia disponible determina si hay una respuesta, un aviso o una abstención.}{La pregunta selecciona lugar y unidad. Si no quedan citas, el asistente comunica que no encontró evidencia. Si las cifras son comparables y difieren, muestra las dos y bloquea el borrador. Solo se puede pedir una reformulación si no hay un conflicto detectado.}
+\begin{frame}{Qwen2.5: generación y control del texto}
+\framesubtitle{El borrador es opcional. Las citas se conservan aunque falle la generación.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{qwen}}
+\par\raggedright\src{Informe, Figura 14. src/ncrisis/neural.py, líneas 126--127.}
+\end{frame}
+\nota{27}{El borrador es opcional. Las citas se conservan aunque falle la generación.}{Qwen trabaja con el primer extracto, no con toda la base. Produce una unidad de texto por vez hasta terminar o llegar al límite. Después comparamos cifras, lugares, tipo de evento y negaciones. Si algo falla, se conservan las citas sin mostrar el borrador.}
 
-De los 116 restantes, antes recuperábamos el tipo esperado en 47 y ahora en todos. No es precisión perfecta: en 23 aparecen otros tipos. Por ejemplo, lluvia e inundación. El distrito y la provincia superan el 90\,\%, pero el relato rara vez menciona el departamento.}
 
-\begin{frame}{El incidente citado encabeza 22 de 23 listas}
-\framesubtitle{COEN-INDECI · Las citas entre reportes permiten identificar los antecedentes.}
+\begin{frame}{El asistente conserva las dos cifras}
+\framesubtitle{Captura de una demostración anterior con dos partes ficticios de Lima.}
 \begin{columns}[T,onlytextwidth]
-\column{0.43\textwidth}
-\begin{card}[teal]{¿Cuál aparece primero?}
-En 23 consultas había al menos un antecedente según las citas.\\[1.5mm]
-\textbf{Hits@1 = 0{,}957}\enspace · \enspace MRR = 0{,}957\\[1mm]
-El resultado se mantiene con y sin la hora de ocurrencia.
-\end{card}
-\column{0.53\textwidth}
-\begin{card}[amethyst]{¿Qué pares alcanzan el umbral de 0{,}86?}
-En prueba: 7\,140 pares, 42 positivos según las citas.\\[1mm]
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{@{}Xrr@{}}
- & \textbf{Fuertes} & \textbf{Desacuerdos}\\\midrule
-Solo texto & 0 & 0\\
-Texto y hora & \textbf{31} & \textbf{5}\\
+\column{.64\textwidth}
+\includegraphics[width=\linewidth]{v2-assistant-conflict-desktop-crop.png}
+\column{.325\textwidth}
+\textbf{Salida observada}\par\medskip
+Dos citas, un aviso y ningún total.\par\medskip
+La discrepancia bloquea el borrador de Qwen.
+\end{columns}
+\src{Informe, Figura 27. src/ncrisis/assistant.py:199 · \texttt{\detokenize{if generate and not different:}}}
+\end{frame}
+\nota{26}{Señalar la pregunta, la advertencia y las dos citas de Lima.}{La captura es de Lima, no del ensayo de Puno. La pregunta aparece arriba; abajo se muestran 12 y 15 viviendas con referencias independientes. Sin conflicto detectado, Qwen podría reformular el primer extracto. Se revisan números, lugares, evento y expresiones de negación o simulacro. Esos controles reducen riesgos, pero no prueban fidelidad completa.}
+
+\section{Resultados y análisis crítico}
+\begin{frame}{¿Qué cambia cuando falta la fecha?}
+\framesubtitle{Cuatro consultas controladas con búsqueda léxica y sin generación.}
+\renewcommand{\arraystretch}{1.17}
+\begin{tabularx}{\linewidth}{@{}X c l@{}}\toprule
+\textbf{Entrada} & \textbf{Citas} & \textbf{Salida}\\\midrule
+Puno, un parte con fecha & 1 & 12 viviendas\\
+Puno, dos partes del mismo día & 2 & \textcolor{teal}{\textbf{Aviso: 15 y 12}}\\
+Cusco, solo hay partes de Puno & 0 & Sin evidencia\\
+Puno, dos partes sin fecha & 2 & \textcolor{midfg}{\textbf{15 y 12 sin aviso}}\\\bottomrule
 \end{tabularx}
-\end{card}
-\end{columns}
-\vspace{2.5mm}
-\begin{darkbanner}
-Con solo \textbf{18 pares positivos en desarrollo}, ningún umbral certificó el límite de error del 5\,\%. El 0{,}86 orienta la revisión; no hay fusión automática.
-\end{darkbanner}
-\vfill\src{reports/evidence/indeci-evaluation.json · vinculación con título, descripción y contexto; hora de ocurrencia del COEN}
+\idea{Mejora propuesta: advertir que falta la fecha para comparar.}
+\src{Ensayo sintético propio, 17 de diciembre de 2026. Informe, Tabla 7 y Anexo A.}
 \end{frame}
-\nota{40}{Ordenar candidatos y recomendar pares son dos preguntas distintas.}{%
-Para vincular sí incluimos el título. Si una cadena de citas conecta dos reportes, los consideramos del mismo incidente. En 22 de 23 consultas con antecedentes, el primero de la lista coincidió con esa referencia.
+\nota{31}{Contrastar la segunda fila con la última.}{Se mantuvieron las dos frases y se retiró la hora de ocurrencia en una base nueva. La búsqueda siguió devolviendo ambas citas, pero el control necesita conocer el día. Por eso faltó el aviso. La mejora propuesta es distinguir que no se pudieron comparar de que los datos sí coinciden. También pasaron 15 pruebas funcionales del asistente y la API.}
 
-El umbral responde otra pregunta. Con solo texto ningún par llegó a 0,86. Al añadir la hora de ocurrencia llegaron 31, pero cinco contradicen las citas. Con 18 positivos en desarrollo no podemos certificar el umbral.}
+\begin{frame}{El extractor recuperó el tipo en 116 de 116 casos}
+\framesubtitle{COEN: 120 reportes de desarrollo y 120 de prueba. Extracción sin título.}
+\barra{Tipo}{100}{116/116}{teal}
+\barra{Distrito}{91.6}{109/119}{teal}
+\barra{Provincia}{93.8}{106/113}{teal}
+\barra{Departamento}{23.5}{28/119}{midfg}
+\idea{En 23 casos se detectó otro tipo además del esperado.}
+La cobertura no mide cuántas predicciones adicionales eran correctas.
+\src{Evaluación propia sobre reportes de INDECI (s. f.). Informe, Tabla 5.}
+\end{frame}
+\nota{32}{Explicar el denominador antes de interpretar el 100 por ciento.}{Cada barra representa la fracción de reportes en los que se recuperó la etiqueta disponible. Cuatro peligros estaban fuera de las seis categorías, por eso el primer denominador es 116. Antes de los patrones en español se recuperaban 47. Otros campos tienen referencias distintas. La barra más corta motivó una segunda revisión.}
 
-\begin{frame}{Una cita dudosa explica cuatro desacuerdos}
-\framesubtitle{COEN-INDECI · Revisión de las cinco discrepancias entre las sugerencias fuertes y las citas}
+\begin{frame}{El nombre del departamento aparecía en 103 de 119 textos}
+\framesubtitle{Auditoría del departamento en la descripción y el contexto.}
+\begin{tikzpicture}[x=1.12mm]
+\fill[teal] (0,0) rectangle (28,1.04);
+\fill[midbg] (28,0) rectangle (103,1.04);
+\fill[rulegray] (103,0) rectangle (119,1.04);
+\node[white,font=\large\bfseries] at (14,.52){28};
+\node[midfg,font=\large\bfseries] at (65.5,.52){75};
+\node[ink,font=\large\bfseries] at (111,.52){16};
+\end{tikzpicture}\par
+\textcolor{teal}{\textbf{28 recuperados}}\quad\textcolor{midfg}{\textbf{75 presentes sin extraer}}\quad\textbf{16 sin coincidencia}
+\vspace{3mm}\par
+En el reporte 17203, Moquegua identifica al centro que informa. El incendio se localiza en el distrito de Omate.
+\idea{Hay que distinguir quién informa de dónde ocurrió el hecho.}
+\src{Informe, Figura 18. src/ncrisis/evaluation.py:307 · \texttt{\detokenize{_place_key(gold[level]) in found}}}
+\end{frame}
+\nota{34}{Explicar qué mide y qué no mide la coincidencia de nombres.}{Se buscó el nombre completo sin distinguir tildes ni mayúsculas y sin leer el título. Los segmentos verde y amarillo suman 103. De los 91 casos sin extracción, 75 sí contenían el nombre. No podemos contarlos todos como errores de localización: el topónimo puede nombrar una institución. La próxima evaluación debe anotar esa diferencia.}
+
+\begin{frame}{Ordenar y recomendar son tareas distintas}
+\framesubtitle{Se compararon 7\,140 pares con título. Las citas conectaban 42 pares.}
 \begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}
-\begin{plaincard}[okbg]
-\bignum{4}\quad{\bfseries Sapillica}\par\vspace{2mm}
-El sistema vinculó actualizaciones del deslizamiento con su primer reporte. Una de ellas cita otro incidente en \textbf{Chongoyape}, probable error de copia.
-\end{plaincard}
-\column{0.48\textwidth}
-\begin{plaincard}[midbg]
-\bignum[midfg]{1}\quad{\bfseries Pasco}\par\vspace{2mm}
-La provincia y la hora coinciden, pero los reportes corresponden a \textbf{distritos distintos}. La coincidencia no basta para confirmar el vínculo.
-\end{plaincard}
+\column{.46\textwidth}
+\dato{22 de 23}{\textbf{Consultas} con un antecedente conectado en primer lugar.}
+\column{.48\textwidth}
+\dato{26 de 31}{\textbf{Pares recomendados} que coincidieron con las citas al incluir la hora.}
 \end{columns}
 \vspace{3mm}
-\begin{darkbanner}
-\textbf{¿Qué debe revisar la persona?} El texto original, la ubicación y la cadena de citas. Un desacuerdo no identifica por sí solo quién se equivocó.
-\end{darkbanner}
-\vfill\src{README.md · análisis de discrepancias de vinculación del COEN-INDECI; reports/evidence/indeci-evaluation.json}
+\idea{Quedaron 16 de los 42 vínculos sin recomendación fuerte.}
+El primer resultado orienta la lectura; la persona decide el vínculo.
+\src{Evaluación propia, indeci-evaluation.json. Informe, Tabla 6.}
 \end{frame}
-\nota{28}{Una discrepancia no equivale necesariamente a un error del sistema.}{%
-Volvamos a la pregunta inicial. Cuatro sugerencias relacionaban reportes de un deslizamiento en Sapillica. Una referencia a Chongoyape parece un error de copia y afecta a los cuatro pares.
+\nota{31}{No comparar los dos cocientes como si tuvieran el mismo denominador.}{A la izquierda contamos una vez cada consulta con antecedente. A la derecha contamos todos los pares que superan la política de 0,86. Con el texto solo, el primer puesto fue igual de útil, pero ningún par pudo llegar al umbral. Con hora, 26 coincidieron y cinco discreparon. Vamos a reconstruir esas diferencias.}
 
-En Pasco ocurre lo contrario: dos distritos comparten provincia y hora. Por eso una persona revisa las fuentes antes de decidir.}
-
-\begin{frame}{En sismos, corregir tres reglas mejoró el orden}
-\framesubtitle{Las coordenadas y la hora de origen de la fuente etiquetan qué pares son el mismo sismo}
-\begin{columns}[T,onlytextwidth]
-\column{0.50\textwidth}
-\begin{tikzpicture}
-\begin{axis}[unap,ybar,width=66mm,height=44mm,ymin=0,ymax=1.08,bar width=7mm,
-  symbolic x coords={Hits@1,MRR},xtick=data,enlarge x limits=0.5,
-  ylabel={valor (24 pares reales)},legend style={at={(0.5,1.03)},anchor=south},legend columns=2,
-  nodes near coords,every node near coord/.append style={font=\tiny,color=ink,/pgf/number format/precision=3}]
-\addplot[fill=rulegray,draw=none] coordinates {(Hits@1,0.333) (MRR,0.435)};
-\addplot[fill=berry,draw=none] coordinates {(Hits@1,0.958) (MRR,0.962)};
-\legend{antes,después}
-\end{axis}
+\begin{frame}{Cuatro discrepancias comparten una cadena}
+\framesubtitle{Las flechas muestran qué número cita cada reporte de Sapillica.}
+\begin{center}
+\begin{tikzpicture}[b/.style={fill=palebg,rounded corners=1mm,inner sep=2mm,font=\bfseries}]
+\foreach \n/\x in {17308/0,17299/2.55,17290/5.1,17270/7.65}{\node[b] (x\n) at (\x,0) {\n};}
+\node[b,fill=midbg,text=midfg,align=center] (c) at (10.9,0){17251\\Chongoyape};
+\foreach \a/\b in {17308/17299,17299/17290,17290/17270}{\draw[-{Stealth},thick,teal] (x\a)--(x\b);}
+\draw[-{Stealth},thick,midfg] (x17270)--(c);
 \end{tikzpicture}
-\column{0.46\textwidth}
-\begin{card}[amethyst]{Supervisión distante}
-Un par USGS--GDACS es el mismo sismo si sus coordenadas están a $\leq$\,50\,km y sus horas a $\leq$\,120\,s. La etiqueta sale de la fuente, no del extractor.
-\end{card}\par\vspace{1.6mm}
-\begin{card}[berry]{Tres defectos encontrados y corregidos}
-Lugares en frases de distancia, horas comparadas como instantes y lugares a distinta escala tratados como conflicto. Ningún par verdadero se descarta.
-\end{card}
-\end{columns}
-\vfill\src{reports/evidence/linking-evaluation.json; comando \texttt{python -m ncrisis evaluate-linking}}
-\end{frame}
-\nota{27}{La referencia de los sismos no es la del COEN.}{%
-Para evaluar sin circularidad usé supervisión distante: si dos registros de USGS y GDACS están a menos de 50 kilómetros y 120 segundos, son el mismo sismo. Esa etiqueta sale de la fuente, no del extractor.
-
-Esa evaluación encontró tres defectos. Al corregirlos, Hits@1 pasó de 0,333 a 0,958 y el MRR de 0,435 a 0,962.}
-
-\begin{frame}{El umbral de 0{,}46 solo se verificó para sismos}
-\framesubtitle{USGS y GDACS con hora de origen · Calibración: jul.--sep. de 2026. Prueba: oct.--nov. de 2026.}
-\begin{columns}[T,onlytextwidth]
-\column{0.54\textwidth}
-\begin{tikzpicture}
-\begin{axis}[unap,width=74mm,height=50mm,xmin=0.38,xmax=0.92,ymin=0,ymax=0.92,
-  xlabel={umbral de recomendación fuerte},ylabel={recall},
-  xtick={0.4,0.46,0.6,0.8,0.86},grid=major,legend pos=south west,
-  xticklabel style={/pgf/number format/precision=2,/pgf/number format/fixed}]
-\addplot[amethyst,thick,mark=*,mark size=1pt] coordinates {(0.40,0.84)(0.46,0.84)(0.50,0.809)(0.55,0.764)(0.60,0.631)(0.65,0.631)(0.70,0.631)(0.75,0.631)(0.80,0.362)(0.86,0)(0.90,0)};
-\addplot[berry,thick,mark=square*,mark size=1pt] coordinates {(0.40,0.797)(0.46,0.797)(0.50,0.78)(0.55,0.726)(0.60,0.609)(0.65,0.609)(0.70,0.609)(0.75,0.609)(0.80,0.241)(0.86,0)(0.90,0)};
-\draw[teal,dashed] (axis cs:0.46,0) -- (axis cs:0.46,0.92);
-\draw[muted,dashed] (axis cs:0.86,0) -- (axis cs:0.86,0.92);
-\legend{calibración (2\,731 pares),test (2\,461 pares)}
-\end{axis}
-\end{tikzpicture}
-\column{0.42\textwidth}
-{\fontsize{6.9}{8.3}\selectfont
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{@{}l>{\RaggedLeft\arraybackslash}X>{\RaggedLeft\arraybackslash}X@{}}
-\toprule
-Umbral & 0{,}86 (antes) & \textbf{0{,}46}\\\midrule
-Recomendados (test) & 0 & \textbf{878}\\
-Erróneos & 0 & \textbf{7}\\
-Recall & 0 & \textbf{0{,}80}\\
-Cota sup. 95\,\% & -- & \textbf{1{,}5\,\%}\\\bottomrule
-\end{tabularx}}\par\vspace{2mm}
-\begin{plaincard}[okbg]
-{\color{okfg}\bfseries Criterio previo:} más aciertos con cota de error (Clopper-Pearson) $\leq$\,5\,\%.
-\end{plaincard}\par\vspace{1.4mm}
-\begin{plaincard}[midbg]
-{\color{midfg}\bfseries COEN-INDECI y usuarios:} el umbral sigue en 0{,}86.
-\end{plaincard}
-\end{columns}
-\vfill\src{reports/evidence/link-calibration.json (6\,405 registros públicos)}
-\end{frame}
-\nota{33}{El umbral de 0,46 corresponde solo a sismos de USGS y GDACS con hora de origen.}{%
-Con 6\,405 registros públicos de sismos elegí el umbral usando julio a septiembre y lo verifiqué con octubre y noviembre. En esta prueba, 0,86 no recomendaba ningún par.
-
-Con 0,46 hubo siete errores en 878 recomendaciones y una cota superior de error del 1,5\,\%. Este resultado no se traslada al COEN-INDECI ni a reportes de usuarios.}
-
-\begin{frame}{Jev rechazó 114 tuits relevantes con 0{,}1}
-\framesubtitle{Disasters on Social Media: dev para elegir, test para verificar; modelo fijado en jev-1.14.0}
-\begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}
-{\fontsize{6.9}{8.3}\selectfont
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{@{}l>{\RaggedLeft\arraybackslash}X>{\RaggedLeft\arraybackslash}X@{}}
-\toprule
-Test (1\,710 tweets) & 0{,}9\,/\,0{,}1 (antes) & \textbf{0{,}61\,/\,nunca}\\\midrule
-Aceptados correctos & 28\,/\,28 & \textbf{78\,/\,79}\\
-Rechazos erróneos & \textcolor{cred}{\textbf{114\,/\,646}} & \textbf{0}\\
-Decididos & 39{,}4\,\% & 4{,}6\,\%\\
-Cota sup. aceptación & 10{,}2\,\% & 5{,}9\,\%\\\bottomrule
-\end{tabularx}}\par\vspace{2mm}
-\begin{plaincard}[palebg]
-{\color{amethyst}\bfseries Línea base léxica en el mismo test:} precisión 0{,}763, recall 0{,}195, F1 0{,}311.
-\end{plaincard}\par\vspace{1.4mm}
-\begin{plaincard}[midbg]
-{\color{midfg}\bfseries CrisisLexT26 no sirve para calibrar:} su ``Not related'' incluye tweets sobre \emph{otros} sismos reales.
-\end{plaincard}
-\column{0.48\textwidth}
-\begin{card}[cred]{Rechazar no es seguro}
-Con 0{,}1, el 17{,}6\,\% de los rechazos eran relevantes; ningún umbral de rechazo cumplió el 5\,\% en ningún conjunto. Jev ya no rechaza: se abstiene.
-\end{card}\par\vspace{1.4mm}
-\begin{card}[camber]{Aceptar: casi, sin certificar}
-0{,}61 acertó 59/59 en dev y 78/79 en test; la cota en test es 5{,}9\,\%, sobre el objetivo. Se informa así, sin reajustar.
-\end{card}
-\end{columns}
-\vfill\src{reports/evidence/jev-calibration-dsm.json (5\,045 respuestas reales de Jev en total, $\approx$\,USD\,0{,}08)}
-\end{frame}
-\nota{36}{De los 646 tuits rechazados, 114 eran relevantes.}{%
-Este último experimento trata de relevancia, no de vinculación. Medí a Jev con tuits en inglés etiquetados por personas. Con el umbral anterior, 114 de los 646 rechazos eran relevantes. Ningún umbral de rechazo cumplió el objetivo.
-
-Con el nuevo umbral de aceptación acertó 78 de 79, pero la cota del 5,9\,\% supera el objetivo. Además, solo decidió sobre el 4,6\,\% de los tuits de prueba.}
-
-% =============================================================================
-% 05. CIERRE
-% =============================================================================
-\sectionslide{05}{Cierre}{Límites, siguientes pasos y conclusiones}
-\nota{5}{Transición breve.}{%
-Para cerrar.}
-
-\begin{frame}{Qué queda pendiente de la propuesta}
-\begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}
-\begin{card}[cred]{Límites}
-\begin{itemize}\setlength{\itemsep}{0.5mm}
-\item El léxico distingue seis tipos de evento.
-\item La supervisión distante no mide la precisión ni el F1 de las entidades.
-\item Las citas pueden contener errores y faltan pares positivos para certificar un umbral en los reportes del Perú.
-\end{itemize}
-\end{card}
-\column{0.48\textwidth}
-\begin{card}[cgreen]{Trabajo pendiente}
-\begin{itemize}\setlength{\itemsep}{1mm}
-\item \textbf{P5 · Priorización} de emergencias.
-\item \textbf{P8 · Relaciones} entre entidades.
-\item \textbf{Comparación de modelos} con el léxico sobre un mismo corpus en español con doble anotación.
-\end{itemize}
-\end{card}
-\end{columns}
-\end{frame}
-\nota{27}{No confundir la vinculación de reportes con las relaciones de P8.}{%
-Quedan pendientes la priorización de emergencias de P5 y las relaciones de P8. Ordenar reportes anteriores por similitud no equivale a priorizar la atención de una emergencia.
-
-También falta comparar modelos con el léxico sobre un mismo corpus en español con doble anotación. Así podremos medir tanto precisión como cobertura.}
-
-\begin{frame}{El sistema propone y una persona decide}
-{\fontsize{8}{9.6}\selectfont
-\renewcommand{\arraystretch}{1.12}
-\begin{tabularx}{\textwidth}{@{}l>{\RaggedRight\arraybackslash}X@{}}
-\chip[amethyst]{01} & \textbf{Extracción.} El relato permitió recuperar el tipo esperado en 116 de 116 casos evaluables, pero solo 28 de 119 departamentos.\\[2mm]
-\chip[amethyst]{02} & \textbf{Vinculación.} En 22 de 23 consultas, el primer resultado coincidió con la cadena de citas del COEN-INDECI.\\[2mm]
-\chip[amethyst]{03} & \textbf{Revisión.} Cinco de las 31 sugerencias fuertes discreparon de las citas. El umbral de 0{,}86 sigue sin certificarse.\\
-\end{tabularx}}
+\end{center}
 \vspace{2mm}
-\begin{darkbanner}
-{\footnotesize\bfseries\color{onnavy}Frente a la Unidad I}\par\vspace{0.6mm}
-Además de clasificar, NCrisis 2.0 permite contrastar cada sugerencia con los reportes originales antes de decidir si describen el mismo incidente.
-\end{darkbanner}
+\etapa{Sapillica}{El sistema propone el 17249. Hay que verificar la cita del 17270 antes de corregirla.}
+\etapa{Pasco}{El quinto par comparte provincia y hora, pero los distritos difieren.}
+\src{Informe, Figura 19. src/ncrisis/evaluation.py:336 · \texttt{\detokenize{parent[root(report['number'])] = root(cited)}}}
 \end{frame}
-\nota{22}{Volver a la pregunta inicial y al aporte frente a la Unidad I.}{%
-El tipo de evento se recuperó en todos los casos evaluables. Pero para reconocer una actualización necesitamos comparar reportes.
+\nota{33}{Explicar la diferencia entre una discrepancia y un error confirmado.}{El 17308 cita al 17299, este al 17290 y luego al 17270, que remite al 17251 de Chongoyape. El sistema propone el 17249 de Sapillica para los cuatro. No podemos declarar una errata sin revisar los originales. En Pasco, Chaupimarca y Simón Bolívar comparten provincia. La localidad más específica puede cambiar la interpretación.}
 
-Frente a la Unidad I, ahora podemos proponer un antecedente y mostrar la evidencia para que una persona decida.}
+\section{Aplicación y conclusiones}
+\begin{frame}{Quién propone y quién decide}
+\framesubtitle{La fuente informa, NCrisis compara y el analista decide.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{roles}}
+\par\raggedright\src{Informe, Figura 3. src/ncrisis/api.py, línea 238.}
+\end{frame}
+\nota{27}{La fuente informa, NCrisis compara y el analista decide.}{Cada fila muestra quién actúa. La institución publica el parte y NCrisis sugiere antecedentes. La persona vuelve a la fuente y decide si vincula o mantiene separados los registros. La versión y el motivo quedan guardados. Son responsabilidades de trabajo, no tres perfiles de acceso.}
+
 
 {\setbeamertemplate{background}{\darkcanvas}
-\begin{frame}[plain,noframenumbering]
-\begin{tikzpicture}[remember picture,overlay]
-  \node[anchor=north west,text=onnavy,font=\scriptsize\bfseries] at ([xshift=14mm,yshift=-16mm]current page.north west) {MENSAJE FINAL};
-  \node[anchor=north west,text=white,text width=112mm,align=left,inner sep=0pt,font=\fontsize{15}{20}\selectfont\bfseries]
-    at ([xshift=14mm,yshift=-22mm]current page.north west)
-    {Dos reportes pueden describir \textcolor{onnavy}{una sola emergencia}.};
-  \node[anchor=north west,text=frosted,text width=105mm,align=left,inner sep=0pt,font=\small]
-    at ([xshift=14mm,yshift=-46mm]current page.north west)
-    {NCrisis 2.0 muestra qué coincide, qué se contradice y dónde comprobarlo.};
-  \node[anchor=south west,text=white,font=\fontsize{26}{28}\selectfont\bfseries,inner sep=0pt] at ([xshift=14mm,yshift=17mm]current page.south west) {¡Gracias!};
-  \node[anchor=south west,text=frosted,font=\scriptsize,inner sep=0pt] at ([xshift=14mm,yshift=9mm]current page.south west)
-    {¿Preguntas?\enspace\textperiodcentered\enspace Rendo Alfonte Tarqui\enspace\textperiodcentered\enspace UNAP · Procesamiento de Lenguaje Natural};
-  \node[fill=white,rounded corners=1.8mm,inner sep=1.4mm,anchor=south east] (l2) at ([xshift=-12mm,yshift=9mm]current page.south east) {\includegraphics[height=9mm]{Sistemas.png}};
-  \node[fill=white,rounded corners=1.8mm,inner sep=1.4mm,anchor=east,left=2mm of l2] {\includegraphics[height=9mm]{Logo_UNAP.png}};
-\end{tikzpicture}
+\begin{frame}[plain]
+\vspace{6mm}\hspace{3mm}\begin{minipage}{.74\linewidth}\raggedright
+{\color{onnavy}\bfseries CONCLUSIONES}\par\vspace{4mm}
+{\color{white}\fontsize{20}{22}\selectfont\bfseries Los dos partes no confirman\\un total de 27 viviendas.\par}
+\vspace{5mm}
+{\color{frosted}El primer antecedente coincidió en 22 de 23 consultas. Los cinco pares discrepantes exigen revisar los originales.\par\medskip
+\textbf{Siguiente paso:} distinguir el lugar del hecho de la entidad informante y advertir si falta la fecha.\par}
+\end{minipage}
 \end{frame}}
-\nota{12}{Cerrar con el mensaje y abrir la ronda de preguntas.}{%
-Dos reportes pueden describir una sola emergencia. Antes de sumar sus cifras, hay que revisar las fuentes.
+\nota{27}{Volver a la pregunta inicial y cerrar la exposición.}{La respuesta responsable es mostrar 12 y 15 con sus citas. La evidencia respalda usar el asistente para encontrar qué leer primero, no para consolidar automáticamente. La siguiente validación debe separar incidentes completos y contar con dos anotadores independientes. Aquí termina la exposición. Las páginas siguientes incluyen cuatro diagramas de apoyo y cuatro anexos.}
 
-Muchas gracias. Quedo atento a sus preguntas.}
+\section{Diagramas de apoyo}
+\begin{frame}{Cómo aprende un generador causal}
+\framesubtitle{Al entrenar se conoce el token siguiente. Al responder hay que predecirlo.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{aprendizajeqwen}}
+\par\raggedright\src{Informe, Figura 7. src/ncrisis/neural.py, líneas 38--39.}
+\end{frame}
+\nota{0}{Al entrenar se conoce el token siguiente. Al responder hay que predecirlo.}{Este ejemplo ilustra el principio de predicción, no una muestra del corpus de Qwen. En entrenamiento, el texto real da la respuesta para medir el error. En uso, el siguiente token se elige con parámetros fijos y el borrador pasa por controles.}
 
+\begin{frame}{Cómo se comparan dos reportes}
+\framesubtitle{Una recomendación fuerte y un par incierto llegan a revisión humana.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{vinculacion}}
+\par\raggedright\src{Informe, Figura 10. src/ncrisis/store.py, líneas 191--193.}
+\end{frame}
+\nota{0}{Una recomendación fuerte y un par incierto llegan a revisión humana.}{La hora lleva el ejemplo de Puno de 0,793 a 0,993. En ambos casos revisa una persona. La regla de 0,46 corresponde solo a dos catálogos sísmicos con hora; usarla para el COEN cambiaría la política sin evidencia.}
+\begin{frame}{Ollama: selección de candidatos locales}
+\framesubtitle{La ruta está desactivada de forma predeterminada.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{ollama}}
+\par\raggedright\src{Informe, Figura 15. src/ncrisis/providers.py, líneas 214--216.}
+\end{frame}
+\nota{0}{La ruta está desactivada de forma predeterminada.}{Ollama es el servicio, no el nombre de la red. En la configuración actual la ruta se detiene de inmediato. Si se habilita, el modelo solo selecciona identificadores existentes. No debe confundirse esta selección con el borrador del asistente.}
+\begin{frame}{Jev: aceptación, rechazo y abstención}
+\framesubtitle{Una sola respuesta incierta detiene la selección de todo el documento.}
+\centering\resizebox{!}{44mm}{\ncDiagrama{jevdecision}}
+\par\raggedright\src{Informe, Figura 17. src/ncrisis/providers.py, línea 204.}
+\end{frame}
+\nota{0}{Una sola respuesta incierta detiene la selección de todo el documento.}{Con 0,92 y 0,42 no se conserva únicamente el primer candidato: el segundo obliga a abstenerse sobre ambos. El cero permite rechazar y 0,61 ya permite aceptar. Es una política del proyecto aplicada a probabilidades externas.}
+\section{Anexos}
+\begin{frame}{Anexo A. Qué hace cada componente}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{@{}l X X@{}}\toprule
+\textbf{Componente} & \textbf{Entrada y método} & \textbf{Salida}\\\midrule
+Léxico & Patrones sobre oraciones & Menciones y posiciones\\
+MiniLM & Compara vectores de frases & Clase sugerida u orden de citas\\
+Qwen2.5 & Reformula o traduce el primer pasaje & Borrador sujeto a controles\\
+Jev & Valora candidatos del léxico & Selección o abstención\\
+Ollama & Selecciona entre identificadores & Opción local desactivada\\\bottomrule
+\end{tabularx}
+\src{Informe, Figuras 11 y 16. Reimers y Gurevych (2019, 2020); Qwen Team (2024).}
+\end{frame}
+\nota{0}{Apoyo técnico: distinguir opciones de etapas obligatorias.}{Las filas no describen cinco modelos ejecutados en serie. La vía léxica funciona por sí sola. En extracción híbrida, MiniLM compara con 15 frases de referencia. El generador no se usa si se detecta conflicto. Jev requiere conexión y Ollama queda desactivado.}
+
+\begin{frame}{Anexo B. Un umbral no sirve para todas las fuentes}
+\framesubtitle{Cota superior del error al 95\,\%. Objetivo previo: como máximo 5\,\%.}
+\etapa{COEN, 0,86}{5 discrepancias de 31 pares. Cota: 31,0\,\%. Los pares comparten documentos.}
+\etapa{Sismos, 0,46}{7 errores de 878 recomendaciones USGS--GDACS con hora. Cota: 1,5\,\%.}
+\etapa{Jev, 0,61}{1 error en 79 aceptaciones de mensajes. Cota: 5,9\,\%. Sin decisión en 1\,631 de 1\,710 casos.}
+\idea{Solo el contraste sísmico alcanzó la meta en prueba.}
+\src{Clopper y Pearson (1934); Alam et al. (2021). Informe, Tablas 6, 8 y 9.}
+\end{frame}
+\nota{0}{Apoyo estadístico: la cota no es la tasa observada.}{Una cota incorpora el tamaño de la muestra. En Jev, un error entre 79 aceptaciones no basta para verificar la meta. Además, la tarea es relevancia de mensajes, no vinculación. El umbral sísmico se eligió de julio a septiembre y se verificó de octubre a noviembre; no se aplica al COEN.}
+
+\begin{frame}{Anexo C. Cómo comprobar la salida de Totos}
+\framesubtitle{Ejemplo sintético para verificar intervalos y ambigüedad.}
+{\large «Lluvias intensas causaron deslizamiento en el distrito de \textbf{\textcolor{teal}{Totos}}, afectando \textbf{\textcolor{midfg}{12 viviendas}}.»}\par\medskip
+\etapa{Eventos}{Tormenta y deslizamiento en una sola oración.}
+\etapa{Posiciones}{Totos: $[58,63)$. Cantidad con unidad: $[75,87)$.}
+\idea{Ambas menciones comparten la cifra. No son dos balances.}
+\src{Ejecución del extractor bilingüe, 17 de diciembre de 2026. Informe, implementación modular.}
+\end{frame}
+\nota{0}{Ejemplo alternativo para una pregunta sobre extracción.}{La frase es didáctica, no una transcripción del COEN. Al contar desde cero, Totos ocupa cinco caracteres. Las dos categorías comparten la oración y la cantidad; la ambigüedad impide tratar automáticamente el vínculo como fuerte.}
+
+\begin{frame}{Anexo D. Fuentes y evidencia}
+\small
+\etapa{Documentos}{INDECI (s. f.). \href{https://portal.indeci.gob.pe/wp-json/wp/v2/media}{\textcolor{teal}{Catálogo de documentos}}. INDECI (2026). \href{https://portal.indeci.gob.pe/wp-content/uploads/2026/12/REPORTE-COMPLEMENTARIO-N.o-17203-10DIC2026-INCENDIO-FORESTAL-EN-EL-DISTRITO-DE-OMATE-MOQUEGUA-2.pdf}{\textcolor{teal}{\textit{Reporte 17203: Omate}}}.}
+\etapa{Modelos}{Reimers y Gurevych (\href{https://doi.org/10.18653/v1/D19-1410}{\textcolor{teal}{2019}}, \href{https://doi.org/10.18653/v1/2020.emnlp-main.365}{\textcolor{teal}{2020}}). Representaciones de oraciones. Qwen Team (2024). \href{https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct}{\textcolor{teal}{\textit{Qwen2.5-0.5B-Instruct}}}.}
+\etapa{Validación}{Clopper y Pearson (\href{https://doi.org/10.1093/biomet/26.4.404}{\textcolor{teal}{1934}}). Límites binomiales. Alam et al. (\href{https://doi.org/10.1609/icwsm.v15i1.18115}{\textcolor{teal}{2021}}). \textit{CrisisBench}.}
+\idea{\href{https://github.com/ForLess01/NLP_NCrisis_Project}{Repositorio de NCrisis: código, datos de evaluación y anexos}}
+\src{Informe: guía de diagramas y referencias. Evidencias: reports/evidence/.}
+\end{frame}
+\nota{0}{Acceso a las fuentes para el intercambio con el jurado.}{Los enlaces conducen a publicaciones y al repositorio. La bibliografía completa está en el informe. Los anexos A y C del informe permiten comprobar el procedimiento y localizar las evidencias por criterio de la rúbrica.}
 \end{document}

@@ -1,0 +1,721 @@
+{
+  "date": "2026-12-17",
+  "source": "INDECI test split, 120 reports sorted by ascending report number, 119 labeled",
+  "method": "Whole-name match with word boundaries on _place_key(description + two newlines + context) vs. exact _place_key of any extracted location, title excluded. Name match does not establish administrative level.",
+  "rows": [
+    {
+      "report": "13001",
+      "department": "ÁNCASH",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17041",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17198",
+      "department": "PASCO",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17199",
+      "department": "PASCO",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17200",
+      "department": "LAMBAYEQUE",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17201",
+      "department": "PASCO",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17202",
+      "department": "PASCO",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17203",
+      "department": "MOQUEGUA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17204",
+      "department": "LAMBAYEQUE",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17205",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17206",
+      "department": "LA LIBERTAD",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17207",
+      "department": "PASCO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17208",
+      "department": "CAJAMARCA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17209",
+      "department": "PUNO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17210",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17212",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17213",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17214",
+      "department": "PUNO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17215",
+      "department": "PIURA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17216",
+      "department": "AREQUIPA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17217",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17218",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17219",
+      "department": "MOQUEGUA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17220",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17221",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17223",
+      "department": "APURIMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17224",
+      "department": "LAMBAYEQUE",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17225",
+      "department": "LIMA",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17226",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17227",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17228",
+      "department": "PIURA",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17229",
+      "department": "LIMA",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17230",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17231",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17232",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17233",
+      "department": "LIMA METROPOLITANA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17234",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17235",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17236",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17237",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17238",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17239",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17240",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17241",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17242",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17243",
+      "department": "CAJAMARCA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17244",
+      "department": "AREQUIPA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17245",
+      "department": "AREQUIPA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17246",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17247",
+      "department": "PIURA",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17248",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17249",
+      "department": "PIURA",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17250",
+      "department": "HUANCAVELICA",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17251",
+      "department": "LAMBAYEQUE",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17252",
+      "department": "LAMBAYEQUE",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17253",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17254",
+      "department": "LA LIBERTAD",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17255",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17257",
+      "department": "PASCO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17258",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17259",
+      "department": "PASCO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17261",
+      "department": "CAJAMARCA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17262",
+      "department": "LIMA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17263",
+      "department": "JUNÍN",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17264",
+      "department": "AYACUCHO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17265",
+      "department": "CUSCO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17266",
+      "department": "LAMBAYEQUE",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17267",
+      "department": "MOQUEGUA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17268",
+      "department": "CUSCO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17269",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17270",
+      "department": "PIURA",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17271",
+      "department": "AREQUIPA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17272",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17273",
+      "department": "PASCO",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17274",
+      "department": "LIMA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17275",
+      "department": "CUSCO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17276",
+      "department": "CUSCO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17277",
+      "department": "MADRE DE DIOS",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17278",
+      "department": "CAJAMARCA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17279",
+      "department": "TACNA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17280",
+      "department": "PIURA",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17281",
+      "department": "JUNÍN",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17282",
+      "department": "PIURA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17283",
+      "department": "LAMBAYEQUE",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17284",
+      "department": "PIURA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17285",
+      "department": "PIURA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17286",
+      "department": "LAMBAYEQUE",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17287",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17288",
+      "department": "AREQUIPA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17290",
+      "department": "PIURA",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17291",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "017292",
+      "department": "PASCO",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17293",
+      "department": "PIURA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17294",
+      "department": "LIMA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17295",
+      "department": "LIMA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17296",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17297",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17298",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17299",
+      "department": "PIURA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17300",
+      "department": "AREQUIPA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17301",
+      "department": "LAMBAYEQUE",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17302",
+      "department": "APURÍMAC",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17304",
+      "department": "PASCO",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17305",
+      "department": "TUMBES",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17306",
+      "department": "LORETO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17307",
+      "department": "ICA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17308",
+      "department": "PIURA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17309",
+      "department": "PASCO",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17310",
+      "department": "PIURA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17311",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17312",
+      "department": "PIURA",
+      "present": false,
+      "extracted": false
+    },
+    {
+      "report": "17313",
+      "department": "LIMA",
+      "present": true,
+      "extracted": true
+    },
+    {
+      "report": "17314",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17315",
+      "department": "LIMA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17316",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17317",
+      "department": "HUANCAVELICA",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17318",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17319",
+      "department": "ÁNCASH",
+      "present": true,
+      "extracted": false
+    },
+    {
+      "report": "17320",
+      "department": "PASCO",
+      "present": false,
+      "extracted": false
+    }
+  ]
+}

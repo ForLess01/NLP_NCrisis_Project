@@ -1,0 +1,31 @@
+\documentclass[12pt]{article}
+\usepackage{fontspec,graphicx,tikz}
+\usepackage[paperwidth=25cm,paperheight=16cm,left=1.4cm,right=1.4cm,top=1cm,bottom=1cm]{geometry}
+\setmainfont{Times New Roman}
+\setmonofont{Times New Roman}
+\pagestyle{empty}\setlength{\parindent}{0pt}
+\input{diagramas}
+\newcommand{\lamina}[7]{\clearpage\raggedright\color{ncInk}
+  {\bfseries\color{ncGreen} NCrisis 2.0\quad / \quad #1\hfill #2\enspace / \enspace 13\par}
+  \vspace{2mm}{\color{ncLine}\hrule}\vspace{3mm}
+  {\bfseries\fontsize{23}{26}\selectfont #3\par}\vspace{1mm}
+  {\fontsize{15}{17}\selectfont #4\par}\vfill
+  \makebox[\linewidth][c]{\resizebox{!}{7.55cm}{\ncDiagrama{#5}}}\par\vfill
+  {\color{ncLine}\hrule}\vspace{2.4mm}
+  \textbf{\color{ncGreen}Código}\quad #6\par\vspace{1mm}
+  {\ttfamily #7\par}}
+\begin{document}
+\lamina{Diseño}{01}{Arquitectura de NCrisis 2.0}{La consulta y el análisis comparten una base local.}{arquitectura}{src/ncrisis/api.py, líneas 72--74}{\detokenize{store = Store(db_path or os.getenv('NCRISIS_DB', 'runtime/ncrisis.sqlite'))}\\\detokenize{providers = providers or Providers()}\\\detokenize{jobs = Jobs(store, providers)}}
+\lamina{Diseño}{02}{Quién propone y quién decide}{La fuente informa, NCrisis compara y el analista decide.}{roles}{src/ncrisis/api.py, línea 238}{\detokenize{return store.review(identifier, body.decision, body.version, body.note)}}
+\lamina{Diseño}{03}{De la fuente al documento registrado}{Tres tipos de entrada convergen en una verificación común.}{entradas}{src/ncrisis/sources.py, línea 335}{\detokenize{identifier, status = self.store.add_document(normalize(to_row(item)))}}
+\lamina{Aprendizaje y evaluación}{04}{Cómo aprende un codificador multilingüe}{El ejemplo de entrenamiento y la ejecución local son procesos distintos.}{entrenamiento}{src/ncrisis/neural.py, líneas 30--31}{\detokenize{return SentenceTransformer(str(MODEL_DIR / 'minilm'), device='cpu', local_files_only=True,}\\\quad \quad \quad \quad \quad \quad \detokenize{trust_remote_code=False, model_kwargs={'use_safetensors': True})}}
+\lamina{Aprendizaje y evaluación}{05}{Cómo aprende un generador causal}{Al entrenar se conoce el token siguiente. Al responder hay que predecirlo.}{aprendizajeqwen}{src/ncrisis/neural.py, líneas 38--39}{\detokenize{return (AutoTokenizer.from_pretrained(path, local_files_only=True),}\\\quad \quad \detokenize{AutoModelForCausalLM.from_pretrained(path, local_files_only=True, use_safetensors=True))}}
+\lamina{Aprendizaje y evaluación}{06}{Qué se ajustó con los 240 reportes}{La calibración busca un umbral. Los pesos de la red permanecen fijos.}{calibracion}{scripts/indeci-evaluation.py, líneas 92--93}{\detokenize{chosen = choose_link_threshold(pairs['development'])}\\\detokenize{result['chosen_on_development'] = chosen}}
+\lamina{Procesamiento del lenguaje}{07}{Cómo se extrae una mención de Puno}{La vía léxica reconoce palabras y conserva posiciones del original.}{lexico}{src/ncrisis/nlp.py, líneas 98--99}{\detokenize{for kind, match in found:}\\\quad \detokenize{start, end = sentence.start(), sentence.end()}}
+\lamina{Procesamiento del lenguaje}{08}{Cómo se comparan dos reportes}{Una recomendación fuerte y un par incierto llegan a revisión humana.}{vinculacion}{src/ncrisis/store.py, líneas 191--193}{\detokenize{if source_difference(document, dict(candidate)):}\\\quad \detokenize{continue}\\\detokenize{score = score_candidate(event, json.loads(candidate['data']), link_threshold(document, dict(candidate)))}}
+\lamina{Procesamiento del lenguaje}{09}{MiniLM: de la oración al vector}{Un mismo codificador permite sugerir una clase u ordenar citas.}{minilm}{src/ncrisis/neural.py, línea 55}{\detokenize{scores = [float(vectors[0] @ _vectors[p]) for p in passages]}}
+\lamina{Procesamiento del lenguaje}{10}{Cómo responde el asistente}{La evidencia disponible determina si hay una respuesta, un aviso o una abstención.}{asistente}{src/ncrisis/assistant.py, líneas 182--183}{\detokenize{rows = store.active_evidence(WINDOW + 1)}\\\detokenize{sources = retrieve(rows[:WINDOW], question, context, engine)}}
+\lamina{Procesamiento del lenguaje}{11}{Qwen2.5: generación y control del texto}{El borrador es opcional. Las citas se conservan aunque falle la generación.}{qwen}{src/ncrisis/neural.py, líneas 126--127}{\detokenize{output = model.generate(**tokens, max_new_tokens=80, do_sample=False,}\\\quad \quad \quad \quad \quad \quad \detokenize{temperature=None, top_p=None, top_k=None)}}
+\lamina{Proveedores alternativos}{12}{Ollama: selección de candidatos locales}{La ruta está desactivada de forma predeterminada.}{ollama}{src/ncrisis/providers.py, líneas 214--216}{\detokenize{for index, event in enumerate(events):}\\\quad \detokenize{candidate_id = f'event_{index}'}\\\quad \detokenize{if candidate_id in selected:}}
+\lamina{Proveedores alternativos}{13}{Jev: aceptación, rechazo y abstención}{Una sola respuesta incierta detiene la selección de todo el documento.}{jevdecision}{src/ncrisis/providers.py, línea 204}{\detokenize{if any(answer['decision'] == 'uncertain' for answer in decisions.values()):}}
+\end{document}

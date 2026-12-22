@@ -1,0 +1,284 @@
+% Diagramas compartidos por el informe, la exposición y el cuaderno de consulta.
+\usetikzlibrary{arrows.meta,shapes.geometric,calc}
+\definecolor{ncInk}{HTML}{102B30}
+\definecolor{ncGreen}{HTML}{006E5B}
+\definecolor{ncMint}{HTML}{E0F4EF}
+\definecolor{ncFog}{HTML}{F2F7F7}
+\definecolor{ncGray}{HTML}{486364}
+\definecolor{ncLine}{HTML}{95B6B2}
+\definecolor{ncGold}{HTML}{875215}
+\definecolor{ncSand}{HTML}{FFF2D9}
+\definecolor{ncRed}{HTML}{973D2F}
+\definecolor{ncRose}{HTML}{FCECE7}
+\tikzset{
+  ncbase/.style={font=\fontsize{12}{13.3}\selectfont,align=center,text=ncInk,
+    minimum width=3.82cm,minimum height=1.34cm,inner sep=3pt,rounded corners=3pt,
+    line width=.65pt,draw=ncLine,fill=white},
+  inicio/.style={ncbase,draw=ncInk,fill=ncInk,text=white},
+  paso/.style={ncbase,fill=ncFog},
+  salida/.style={ncbase,draw=ncGreen,fill=ncMint,text=ncGreen},
+  aviso/.style={ncbase,draw=ncRed!65,fill=ncRose,text=ncRed},
+  externo/.style={ncbase,dashed,draw=ncGray},
+  test/.style={diamond,aspect=2.1,align=center,font=\fontsize{10.95}{12}\selectfont\bfseries,
+    inner sep=.3pt,minimum width=3.88cm,draw=ncGold,fill=ncSand,text=ncGold,line width=.75pt},
+  ruta/.style={-{Stealth[length=2.6mm,width=1.95mm]},ncGreen,line width=1.05pt,rounded corners=1.6pt},
+  fuera/.style={ruta,ncRed},opcion/.style={ruta,dashed,ncGray},
+  ley/.style={font=\fontsize{10.5}{11.5}\selectfont\bfseries,text=ncGreen,fill=white,inner sep=1.1pt},
+  negativa/.style={ley,text=ncRed},
+  rotulo/.style={font=\fontsize{11}{12}\selectfont\bfseries,text=ncGray,align=left,anchor=west}
+}
+\newcommand{\ncDiagrama}[1]{%
+  \begin{tikzpicture}[x=4.94cm,y=-2.54cm]
+    \csname nc@#1\endcsname
+  \end{tikzpicture}}
+\newcommand{\ncFila}[3]{%
+  \fill[#3,rounded corners=4pt] (-.4,#1) ++(0,-.98cm) rectangle ++(18.8cm,1.96cm);
+  \node[rotulo] at (-.36,#1) {#2};}
+\newcommand{\ncPlano}[2]{\expandafter\def\csname nc@#1\endcsname{#2}}
+
+\ncPlano{arquitectura}{
+  \fill[ncFog,rounded corners=5pt] (-.46,-.5) rectangle (2.48,2.41);
+  \node[rotulo] at (-.4,-.36) {EQUIPO DEL ANALISTA};
+  \node[rotulo] at (2.58,-.36) {SERVICIOS EXTERNOS};
+  \node[inicio] (ui) at (0,.13) {\textbf{Navegador}\\Formularios y chat};
+  \node[paso,fill=white] (api) at (1,.13) {\textbf{API local}\\FastAPI};
+  \node[paso,fill=white] (src) at (2,.13) {\textbf{Conectores}\\Lectura de fuentes};
+  \node[externo] (feed) at (3,.13) {\textbf{COEN y catálogos}\\PDF y alertas};
+  \node[paso,fill=white] (ask) at (0,1.12) {\textbf{Asistente y citas}\\MiniLM y Qwen};
+  \node[inicio] (jobs) at (1,1.12) {\textbf{Análisis}\\Tareas de PLN};
+  \node[paso,fill=white] (providers) at (2,1.12) {\textbf{Proveedores}\\Selección del motor};
+  \node[externo] (jev) at (3,1.12) {\textbf{Jev opcional}\\Verificación remota};
+  \node[salida,minimum width=8.76cm] (db) at (.5,2.04) {\textbf{SQLite · almacenamiento local}\\Documentos, menciones, vínculos y revisiones};
+  \node[paso,fill=white] (models) at (2,2.04) {\textbf{Motores locales}\\Léxico o MiniLM};
+  \node[rotulo] at (2.58,2.04) {Las rutas discontinuas\\requieren conexión.};
+  \draw[ruta,<->](ui)--(api);\draw[ruta,<->](api)--(src);
+  \draw[opcion,<->](src)--(feed);\draw[opcion,<->](providers)--(jev);
+  \draw[ruta](api)--(jobs);\draw[ruta](api.south west)--(ask.north east);
+  \draw[ruta,<->](jobs)--(providers);\draw[ruta,<->](providers)--(models);
+  \draw[ruta](jobs.south)--(jobs.south |- db.north);
+  \draw[ruta](ask.south |- db.north)--(ask.south);
+}
+
+\ncPlano{roles}{
+  \ncFila{0}{FUENTE}{ncFog}
+  \ncFila{1}{NCRISIS}{ncMint!60}
+  \ncFila{2}{ANALISTA}{ncFog}
+  \node[inicio] (a) at (.63,0) {\textbf{Publica el parte}\\Hora, zona y daños};
+  \node[paso,fill=white] (b) at (.63,1) {\textbf{Extrae menciones}\\Conserva la cita};
+  \node[paso,fill=white] (c) at (1.74,1) {\textbf{Propone un par}\\Puntaje y motivo};
+  \node[paso,fill=white] (d) at (1.74,2) {\textbf{Coteja los partes}\\Lugar, hora y versión};
+  \node[inicio] (e) at (2.88,2) {\textbf{Decide y justifica}\\Unir, separar o rechazar};
+  \node[salida] (f) at (2.88,1) {\textbf{Guarda la revisión}\\Decisión y versión};
+  \node[externo] (g) at (1.74,0) {\textbf{Original disponible}\\Texto de referencia};
+  \draw[ruta](a)--(b);\draw[ruta](b)--(c);\draw[ruta](c)--(d);
+  \draw[ruta](d)--(e);\draw[ruta](e)--(f);\draw[ruta](a)--(g);
+  \draw[opcion](g.east)--++(.73cm,0) |- ([yshift=.39cm]d.east);
+}
+
+\ncPlano{entradas}{
+  \node[inicio] (pdf) at (0,0) {\textbf{PDF del COEN}\\Texto del documento};
+  \node[inicio] (manual) at (0,1) {\textbf{Carga propia}\\Texto, CSV o JSONL};
+  \node[inicio] (feed) at (0,2) {\textbf{USGS y GDACS}\\Alertas estructuradas};
+  \node[paso] (a) at (1,0) {\textbf{Separar secciones}\\Relato y metadatos};
+  \node[paso] (b) at (1,1) {\textbf{Leer registros}\\Un texto por fila};
+  \node[paso] (c) at (1,2) {\textbf{Adaptar campos}\\Identidad y ubicación};
+  \node[test] (check) at (2,1) {¿Registro\\válido?};
+  \node[aviso] (err) at (2,2) {\textbf{Rechazar}\\Informar el motivo};
+  \node[test] (version) at (3,1) {¿Versión\\nueva?};
+  \node[salida] (ok) at (3,0) {\textbf{Guardar en SQLite}\\Pendiente de análisis};
+  \node[paso] (dup) at (3,2) {\textbf{Comparar contenido}\\Duplicado o conflicto};
+  \draw[ruta](pdf)--(a);\draw[ruta](manual)--(b);\draw[ruta](feed)--(c);
+  \draw[ruta](a)-|(check);\draw[ruta](b)--(check);\draw[ruta](c.east)--++(.53cm,0) |- (check.west);
+  \draw[fuera](check)--node[negativa,right]{No}(err);
+  \draw[ruta](check)--node[ley,above]{Sí}(version);
+  \draw[ruta](version)--node[ley,right]{Sí}(ok);
+  \draw[ruta](version)--node[ley,right]{No}(dup);
+}
+
+\ncPlano{entrenamiento}{
+  \ncFila{0}{EJEMPLO\\ACADÉMICO}{ncFog}
+  \ncFila{1}{AJUSTE\\EXTERNO}{ncFog}
+  \ncFila{2}{USO EN\\NCRISIS}{ncMint!65}
+  \node[inicio] (a) at (.63,0) {\textbf{Oración original}\\«El río se desbordó»};
+  \node[paso,fill=white] (b) at (1.74,0) {\textbf{Modelo maestro}\\Parámetros fijos};
+  \node[paso,fill=white] (c) at (2.88,0) {\textbf{Vector objetivo}\\Representa el sentido};
+  \node[inicio] (d) at (.63,1) {\textbf{Par bilingüe}\\Original y traducción};
+  \node[paso,fill=white] (e) at (1.74,1) {\textbf{Modelo estudiante}\\Produce dos vectores};
+  \node[paso,fill=white] (f) at (2.88,1) {\textbf{Calcular el error}\\Distancia al objetivo};
+  \node[inicio] (g) at (.63,2) {\textbf{Modelo descargado}\\Pesos ya aprendidos};
+  \node[paso,fill=white] (h) at (1.74,2) {\textbf{Codificar un parte}\\Sin cambiar los pesos};
+  \node[salida] (i) at (2.88,2) {\textbf{Comparar vectores}\\Clase u orden de citas};
+  \draw[ruta](a)--(b);\draw[ruta](b)--(c);\draw[ruta](d)--(e);
+  \draw[ruta](e)--(f);\draw[ruta](c)--(f);
+  \draw[ruta](f.south)--++(0,-.45cm) -|node[ley,pos=.25]{Ajustar pesos y repetir}(e.south);
+  \draw[ruta](g)--(h);\draw[ruta](h)--(i);
+}
+
+\ncPlano{aprendizajeqwen}{
+  \ncFila{0}{EJEMPLO\\DIDÁCTICO}{ncFog}
+  \ncFila{1}{AJUSTE\\EXTERNO}{ncFog}
+  \ncFila{2}{USO EN\\NCRISIS}{ncMint!65}
+  \node[inicio] (a) at (.63,0) {\textbf{Contexto previo}\\«El río»};
+  \node[paso,fill=white] (b) at (1.74,0) {\textbf{Modelo causal}\\Predice probabilidades};
+  \node[paso,fill=white] (c) at (2.88,0) {\textbf{Token observado}\\«se» en «El río se…»};
+  \node[inicio] (d) at (.63,1) {\textbf{Actualizar pesos}\\Reducir el error};
+  \node[paso,fill=white] (e) at (1.74,1) {\textbf{Medir la pérdida}\\¿Qué valor recibió «se»?};
+  \node[paso,fill=white] (f) at (2.88,1) {\textbf{Objetivo conocido}\\Siguiente token real};
+  \draw[ruta](a)--(b);\draw[ruta](b)--(e);\draw[ruta](c)--(f);
+  \draw[ruta](f)--(e);\draw[ruta](e)--(d);\draw[ruta](d)--node[ley,right]{Repetir}(a);
+  \node[inicio] (g) at (.63,2) {\textbf{Qwen ya entrenado}\\Instrucción y cita};
+  \node[paso,fill=white] (h) at (1.74,2) {\textbf{Elegir el siguiente}\\Sin cambiar pesos};
+  \node[salida] (i) at (2.88,2) {\textbf{Texto generado}\\Pendiente de control};
+  \draw[ruta](g)--(h);\draw[ruta](h)--(i);
+}
+
+\ncPlano{calibracion}{
+  \node[inicio] (all) at (0,1) {\textbf{240 reportes}\\Orden por número};
+  \node[paso] (dev) at (1,0) {\textbf{120 más recientes}\\Desarrollo};
+  \node[paso] (test) at (1,2) {\textbf{120 anteriores}\\Prueba reservada};
+  \node[paso] (tune) at (2,0) {\textbf{Evaluar 81 cortes}\\De 0,20 a 1,00};
+  \node[test] (gate) at (3,0) {¿Cota de\\error ≤ 5\,\%?};
+  \node[aviso] (none) at (3,1) {\textbf{Ningún corte apto}\\18 pares positivos};
+  \node[paso] (rule) at (3,2) {\textbf{Política fija: 0,86}\\Sin recalibrar};
+  \node[salida] (eval) at (2,2) {\textbf{Medir con hora}\\26 de 31 concuerdan};
+  \node[salida] (opt) at (2,1) {\textbf{Elegir el mejor}\\Más aciertos válidos};
+  \draw[ruta](all.east)--++(.53cm,0) |- (dev.west);
+  \draw[ruta](all.east)--++(.53cm,0) |- (test.west);
+  \draw[ruta](dev)--(tune);\draw[ruta](tune)--(gate);
+  \draw[fuera](gate)--node[negativa,right]{No}(none);
+  \draw[opcion](gate.south west)--node[ley,above]{Sí}(opt.north east);
+  \draw[ruta](none)--(rule);\draw[ruta](rule)--(eval);\draw[ruta](test)--(eval);
+}
+
+\ncPlano{lexico}{
+  \node[inicio] (in) at (0,0) {\textbf{Texto de entrada}\\Parte de Puno};
+  \node[paso] (seg) at (1,0) {\textbf{Separar oraciones}\\Respetar decimales};
+  \node[test] (trig) at (2,0) {¿Hay un\\disparador?};
+  \node[aviso] (skip) at (3,0) {\textbf{Sin mención}\\Siguiente oración};
+  \node[paso] (type) at (2,1) {\textbf{Peligro}\\Inundación};
+  \node[paso] (place) at (1,1) {\textbf{Lugar}\\Puno · [14, 18)};
+  \node[paso] (count) at (0,1) {\textbf{Cantidad y unidad}\\12 viviendas · [20, 32)};
+  \node[salida,minimum width=8.75cm] (result) at (.5,2) {\textbf{Mención con posiciones y evidencia}\\«Inundación en Puno: 12 viviendas afectadas.»};
+  \node[test] (many) at (2,2) {¿Varias\\clases?};
+  \node[aviso] (flag) at (3,2) {\textbf{Marcar ambigüedad}\\Revisión del caso};
+  \draw[ruta](in)--(seg);\draw[ruta](seg)--(trig);
+  \draw[fuera](trig)--node[negativa,above]{No}(skip);
+  \draw[ruta](trig)--node[ley,right]{Sí}(type);
+  \draw[ruta](type)--(place);\draw[ruta](place)--(count);
+  \draw[ruta](count.south)--(count.south |- result.north);
+  \draw[ruta](result)--(many);\draw[fuera](many)--node[negativa,above]{Sí}(flag);
+  \node[salida] (normal) at (3,1) {\textbf{Una sola clase}\\Mención sin marca};
+  \draw[ruta](many.north east)--node[ley,above]{No}(normal.south west);
+}
+
+\ncPlano{vinculacion}{
+  \node[inicio] (a) at (0,0) {\textbf{Mención nueva}\\Mismo tipo de peligro};
+  \node[paso] (b) at (1,0) {\textbf{Buscar antecedentes}\\Hasta 100 candidatos};
+  \node[test] (c) at (2,0) {¿La fuente\\lo descarta?};
+  \node[aviso] (d) at (3,0) {\textbf{Excluir el par}\\Sin recomendación};
+  \node[paso] (e) at (2,1) {\textbf{Puntuar el par}\\Texto, lugar y hora};
+  \node[test] (f) at (1,1) {¿Corte y\\controles?};
+  \node[salida] (g) at (0,1) {\textbf{Propuesta fuerte}\\Puno con hora: 0,993};
+  \node[paso] (h) at (1,2) {\textbf{Par incierto}\\Sin hora: 0,793};
+  \node[inicio] (i) at (0,2) {\textbf{Revisión humana}\\Decisión justificada};
+  \node[paso,minimum width=8.76cm] (j) at (2.5,2) {\textbf{Corte según las fuentes}\\COEN: 0,86 · USGS y GDACS con hora: 0,46};
+  \draw[ruta](a)--(b);\draw[ruta](b)--(c);\draw[fuera](c)--node[negativa,above]{Sí}(d);
+  \draw[ruta](c)--node[ley,right]{No}(e);\draw[ruta](e)--(f);
+  \draw[ruta](f)--node[ley,above]{Sí}(g);\draw[ruta](f)--node[ley,right]{No}(h);
+  \draw[ruta](g)--(i);\draw[ruta](h)--(i);\draw[opcion](j.north)-|(e.south);
+}
+
+\ncPlano{minilm}{
+  \node[inicio] (a) at (0,0) {\textbf{Texto por comparar}\\Frase o pregunta};
+  \node[paso] (b) at (1,0) {\textbf{Tokenizar}\\Unidades de texto};
+  \node[paso] (c) at (2,0) {\textbf{Codificar}\\12 capas de contexto};
+  \node[paso] (d) at (3,0) {\textbf{Promediar}\\Vectores de los tokens};
+  \node[paso] (e) at (3,1) {\textbf{Normalizar}\\384 valores por frase};
+  \node[inicio] (f) at (2,1) {\textbf{Calcular el coseno}\\Comparar dos vectores};
+  \node[paso] (g) at (1,1) {\textbf{Clasificación}\\15 frases de referencia};
+  \node[test] (h) at (0,1) {¿Clase útil\\y ≥ 0,44?};
+  \node[salida] (i) at (0,2) {\textbf{Proponer la clase}\\Sin inventar palabras};
+  \node[aviso] (j) at (1,2) {\textbf{No inferir clase}\\Evidencia insuficiente};
+  \node[paso] (k) at (2,2) {\textbf{Consulta}\\Sumar aporte léxico};
+  \node[salida] (l) at (3,2) {\textbf{Ordenar pasajes}\\Hasta seis citas};
+  \draw[ruta](a)--(b);\draw[ruta](b)--(c);\draw[ruta](c)--(d);\draw[ruta](d)--(e);
+  \draw[ruta](e)--(f);\draw[ruta](f)--(g);\draw[ruta](g)--(h);
+  \draw[ruta](h)--node[ley,right]{Sí}(i);
+  \draw[fuera](h.south east)--node[negativa,above]{No}(j.north west);
+  \draw[ruta](f)--(k);\draw[ruta](k)--(l);
+}
+
+\ncPlano{asistente}{
+  \node[inicio] (a) at (0,0) {\textbf{Pregunta}\\Viviendas en Puno};
+  \node[paso] (b) at (1,0) {\textbf{Filtrar menciones}\\Lugar, fecha y unidad};
+  \node[paso] (c) at (2,0) {\textbf{Ordenar y depurar}\\Léxico o MiniLM};
+  \node[test] (d) at (3,0) {¿Quedan\\citas?};
+  \node[aviso] (e) at (3,1) {\textbf{Sin evidencia}\\No afirmar un total};
+  \node[test] (f) at (2,1) {¿Cifras en\\conflicto?};
+  \node[aviso] (g) at (2,2) {\textbf{Aviso y citas}\\12 y 15 por separado};
+  \node[test] (h) at (1,1) {¿Se pide\\borrador?};
+  \node[salida] (i) at (0,1) {\textbf{Responder con citas}\\Sin generación};
+  \node[paso] (j) at (1,2) {\textbf{Qwen opcional}\\Verificar el borrador};
+  \node[salida] (k) at (0,2) {\textbf{Conservar citas}\\Añadir texto si pasa};
+  \draw[ruta](a)--(b);\draw[ruta](b)--(c);\draw[ruta](c)--(d);
+  \draw[fuera](d)--node[negativa,right]{No}(e);
+  \draw[ruta](d.south west)--node[ley,above]{Sí}(f.north east);
+  \draw[fuera](f)--node[negativa,right]{Sí}(g);
+  \draw[ruta](f)--node[ley,above]{No}(h);
+  \draw[ruta](h)--node[ley,above]{No}(i);
+  \draw[ruta](h)--node[ley,right]{Sí}(j);\draw[ruta](j)--(k);
+}
+
+\ncPlano{qwen}{
+  \node[inicio] (a) at (0,0) {\textbf{Primera cita}\\Sin conflicto detectado};
+  \node[test] (b) at (1,0) {¿Hasta 400\\caracteres?};
+  \node[paso] (c) at (2,0) {\textbf{Dar la instrucción}\\Reformular o traducir};
+  \node[paso] (d) at (3,0) {\textbf{Tokenizar}\\Instrucción y texto};
+  \node[paso] (e) at (3,1) {\textbf{Predecir un token}\\24 capas causales};
+  \node[test] (f) at (2,1) {¿Fin o 80\\tokens?};
+  \node[paso] (g) at (2,2) {\textbf{Decodificar}\\Texto del borrador};
+  \node[test] (h) at (1,2) {¿Supera los\\controles?};
+  \node[aviso] (i) at (1,1) {\textbf{Omitir el borrador}\\Mantener las citas};
+  \node[salida] (j) at (0,2) {\textbf{Mostrar el texto}\\Junto a las citas};
+  \draw[ruta](a)--(b);\draw[ruta](b)--node[ley,above]{Sí}(c);
+  \draw[fuera](b)--node[negativa,right]{No}(i);
+  \draw[ruta](c)--(d);\draw[ruta](d)--(e);\draw[ruta](e)--(f);
+  \draw[ruta](f.south east)--++(.55cm,-.77cm) -|node[ley,pos=.25]{No: repetir}(e.south);
+  \draw[ruta](f)--node[ley,right]{Sí}(g);\draw[ruta](g)--(h);
+  \draw[fuera](h)--node[negativa,right]{No}(i);\draw[ruta](h)--node[ley,above]{Sí}(j);
+}
+
+\ncPlano{ollama}{
+  \node[inicio] (a) at (0,0) {\textbf{Selección local}\\Ollama opcional};
+  \node[test] (b) at (1,0) {¿Está\\habilitado?};
+  \node[aviso] (c) at (1,1) {\textbf{Detener la solicitud}\\Configuración actual};
+  \node[paso] (d) at (2,0) {\textbf{Aplicar el léxico}\\Hasta 64 candidatos};
+  \node[paso] (e) at (3,0) {\textbf{Preparar la lista}\\ID, tipo y posiciones};
+  \node[paso] (f) at (3,1) {\textbf{Consultar el modelo}\\Reporte y lista cerrada};
+  \node[paso] (g) at (3,2) {\textbf{Leer el JSON}\\ID seleccionados};
+  \node[test] (h) at (2,2) {¿ID válidos\\y únicos?};
+  \node[aviso] (i) at (1,2) {\textbf{Rechazar la salida}\\Selección no válida};
+  \node[salida] (j) at (2,1) {\textbf{Recuperar menciones}\\Posiciones originales};
+  \draw[ruta](a)--(b);\draw[fuera](b)--node[negativa,right]{No}(c);
+  \draw[ruta](b)--node[ley,above]{Sí}(d);\draw[ruta](d)--(e);\draw[ruta](e)--(f);
+  \draw[ruta](f)--(g);\draw[ruta](g)--(h);\draw[ruta](h)--node[ley,right]{Sí}(j);
+  \draw[fuera](h)--node[negativa,above]{No}(i);
+}
+
+\ncPlano{jevdecision}{
+  \node[inicio] (a) at (0,0) {\textbf{Reporte y candidatos}\\Preguntas binarias};
+  \node[externo] (b) at (1,0) {\textbf{Servicio Jev}\\Una respuesta por ID};
+  \node[test] (c) at (2,0) {¿Respuesta\\válida?};
+  \node[aviso] (d) at (3,0) {\textbf{Error de formato}\\Sin selección parcial};
+  \node[paso] (e) at (2,1) {\textbf{Leer la probabilidad}\\Valor entre 0 y 1};
+  \node[test] (f) at (1,1) {¿Alguna\\incierta?};
+  \node[aviso] (g) at (0,1) {\textbf{Abstención total}\\Ejemplo: 0,92 y 0,42};
+  \node[test] (h) at (1,2) {¿Valor por\\ID ≥ 0,61?};
+  \node[salida] (i) at (0,2) {\textbf{Aceptar candidato}\\Conservar evidencia};
+  \node[paso] (j) at (2,2) {\textbf{Rechazar candidato}\\Solo si vale cero};
+  \draw[opcion](a)--(b);\draw[ruta](b)--(c);
+  \draw[fuera](c)--node[negativa,above]{No}(d);
+  \draw[ruta](c)--node[ley,right]{Sí}(e);\draw[ruta](e)--(f);
+  \draw[fuera](f)--node[negativa,above]{Sí}(g);\draw[ruta](f)--node[ley,right]{No}(h);
+  \draw[ruta](h)--node[ley,above]{Sí}(i);\draw[ruta](h)--node[ley,above]{No}(j);
+}

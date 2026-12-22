@@ -94,6 +94,8 @@ uv run python scripts/link-calibration.py
 
 **Extraction.** The report title supplies the hazard label (`INDECI_HAZARDS`), district and department. The location or damage table supplies the province. Predictions use only the description and context. The Spanish rules found the expected type in 116/116 in-scope reports (47 before), including 23 with additional types. Recall was 91.6% for districts, 93.8% for provinces and 23.5% for departments. These [indirect labels](docs/datasets.md#coen-indeci-evaluation) cannot establish precision.
 
+**Department audit.** A [whole-name check](reports/evidence/indeci-departments.json) on description and context found 103 of 119 department names without reading the title: 28 extracted, 75 present but not extracted, 16 without a literal match. A name may identify the reporting institution rather than the incident location.
+
 **Linking.** Among 7,140 test pairs, 42 were connected by citations. At 0.86, text alone produced no strong recommendations. Adding the reported occurrence time yielded 31: 26 agreed with the citations and 5 disagreed. Four discrepancies involved a suspected miscitation between Sapillica and Chongoyape; the fifth linked different districts in Pasco that shared a province and an occurrence time. The 18 positive development pairs did not support a certified threshold. The 0.86 cutoff remains a review policy, not permission to merge.
 
 To collect a **new** sample and evaluate it, use a separate checkout: `fetch` replaces the local cache and the next two commands update the evidence file. The live listing changes over time; do not compare a new run with a historical baseline from a different sample.
@@ -207,13 +209,15 @@ See [architecture](docs/architecture.md), [operations](docs/operations.md), and 
 ## Report and slides
 
 - [Report (PDF, Spanish)](reports/NCrisis-Final-Report.pdf), with its [LaTeX source](reports/NCrisis-Final-Report.tex) and a [Markdown version](reports/NCrisis-Final-Report.md).
-- [Slides (PDF, Spanish)](reports/NCrisis-Presentacion.pdf) and [speaker notes](reports/NCrisis-Notas-Orador.pdf), with their [Beamer source](reports/presentacion/presentacion.tex). The deck contrasts an idealized Unit I system with NCrisis 2.0 and examines the [Peruvian results](reports/evidence/indeci-evaluation.json).
+- [Diagram guide (PDF, Spanish)](reports/NCrisis-Diagramas.pdf): 13 diagrams covering architecture, responsibilities, inputs, model training concepts, local calibration and inference. The [editable diagrams](reports/diagramas.tex) are shared by the report, [guide](reports/NCrisis-Diagramas.tex) and slides.
+- [Slides (PDF, Spanish)](reports/NCrisis-Presentacion.pdf) and [speaker notes](reports/NCrisis-Notas-Orador.pdf), with their [Beamer source](reports/presentacion/presentacion.tex). The ten-minute talk follows a [synthetic Puno example](reports/evidence/assistant-puno.json) and examines the [Peruvian results](reports/evidence/indeci-evaluation.json). Pages 22–29 are for questions.
 - The numbers and captures come from [`reports/evidence/v2-evidence.json`](reports/evidence/v2-evidence.json), recorded from a live USGS/GDACS session on 2026-12-14, and from the calibration evidence [`link-calibration.json`](reports/evidence/link-calibration.json) and [`jev-calibration-dsm.json`](reports/evidence/jev-calibration-dsm.json).
 
-Rebuild offline: the report uses XeLaTeX and the bundled fonts; the slides use pdfLaTeX through `latexmk` with TeX Live packages (Montserrat, fontawesome5, pgfplots, tcolorbox):
+Rebuild offline with XeLaTeX and an installed copy of Times New Roman. The slides and notes use `latexmk` with TeX Live packages (fontspec, fontawesome5, pgfplots, tcolorbox):
 
 ```sh
 sh scripts/build-latex-report.sh
+(cd reports && xelatex -no-shell-escape -halt-on-error NCrisis-Diagramas.tex)
 sh scripts/build-latex-slides.sh
 ```
 

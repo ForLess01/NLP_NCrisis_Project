@@ -1,0 +1,282 @@
+{
+  "date": "2026-12-17",
+  "synthetic": true,
+  "engine": "lexical",
+  "extractor": "baseline",
+  "generate": false,
+  "context": [],
+  "cases": [
+    {
+      "mentions": [
+        {
+          "event_type": "flood",
+          "start": 0,
+          "end": 43,
+          "trigger_start": 0,
+          "trigger_end": 10,
+          "evidence": "Inundación en Puno: 12 viviendas afectadas.",
+          "locations": [
+            {
+              "kind": "location",
+              "value": "Puno",
+              "start": 14,
+              "end": 18,
+              "evidence": "Puno"
+            }
+          ],
+          "times": [],
+          "claims": [
+            {
+              "kind": "quantity",
+              "value": {
+                "quantity": "12",
+                "unit": "viviendas"
+              },
+              "start": 20,
+              "end": 32,
+              "evidence": "12 viviendas"
+            }
+          ],
+          "ambiguous": false,
+          "event_time": "2026-12-14T09:00:00Z"
+        }
+      ],
+      "pair": null,
+      "question": "¿Cuántas viviendas se reportan en Puno?",
+      "answer": "[1] Inundación en Puno · 2026-12-14 · 12 viviendas",
+      "status": "supported",
+      "citations": 1
+    },
+    {
+      "mentions": [
+        {
+          "event_type": "flood",
+          "start": 0,
+          "end": 43,
+          "trigger_start": 0,
+          "trigger_end": 10,
+          "evidence": "Inundación en Puno: 12 viviendas afectadas.",
+          "locations": [
+            {
+              "kind": "location",
+              "value": "Puno",
+              "start": 14,
+              "end": 18,
+              "evidence": "Puno"
+            }
+          ],
+          "times": [],
+          "claims": [
+            {
+              "kind": "quantity",
+              "value": {
+                "quantity": "12",
+                "unit": "viviendas"
+              },
+              "start": 20,
+              "end": 32,
+              "evidence": "12 viviendas"
+            }
+          ],
+          "ambiguous": false,
+          "event_time": "2026-12-14T09:00:00Z"
+        },
+        {
+          "event_type": "flood",
+          "start": 0,
+          "end": 43,
+          "trigger_start": 0,
+          "trigger_end": 10,
+          "evidence": "Inundación en Puno: 15 viviendas afectadas.",
+          "locations": [
+            {
+              "kind": "location",
+              "value": "Puno",
+              "start": 14,
+              "end": 18,
+              "evidence": "Puno"
+            }
+          ],
+          "times": [],
+          "claims": [
+            {
+              "kind": "quantity",
+              "value": {
+                "quantity": "15",
+                "unit": "viviendas"
+              },
+              "start": 20,
+              "end": 32,
+              "evidence": "15 viviendas"
+            }
+          ],
+          "ambiguous": false,
+          "event_time": "2026-12-14T09:00:00Z"
+        }
+      ],
+      "pair": {
+        "score": 0.993,
+        "decision": "same_candidate",
+        "reason": "Strong candidate evidence; not causal proof"
+      },
+      "question": "¿Cuántas viviendas se reportan en Puno?",
+      "answer": "Las fuentes dan cifras distintas para el mismo lugar y día. No las sumes: podrían ser actualizaciones o eventos separados.\n[1] Inundación en Puno · 2026-12-14 · 15 viviendas\n[2] Inundación en Puno · 2026-12-14 · 12 viviendas",
+      "status": "different_counts",
+      "citations": 2
+    },
+    {
+      "mentions": [
+        {
+          "event_type": "flood",
+          "start": 0,
+          "end": 43,
+          "trigger_start": 0,
+          "trigger_end": 10,
+          "evidence": "Inundación en Puno: 12 viviendas afectadas.",
+          "locations": [
+            {
+              "kind": "location",
+              "value": "Puno",
+              "start": 14,
+              "end": 18,
+              "evidence": "Puno"
+            }
+          ],
+          "times": [],
+          "claims": [
+            {
+              "kind": "quantity",
+              "value": {
+                "quantity": "12",
+                "unit": "viviendas"
+              },
+              "start": 20,
+              "end": 32,
+              "evidence": "12 viviendas"
+            }
+          ],
+          "ambiguous": false,
+          "event_time": "2026-12-14T09:00:00Z"
+        },
+        {
+          "event_type": "flood",
+          "start": 0,
+          "end": 43,
+          "trigger_start": 0,
+          "trigger_end": 10,
+          "evidence": "Inundación en Puno: 15 viviendas afectadas.",
+          "locations": [
+            {
+              "kind": "location",
+              "value": "Puno",
+              "start": 14,
+              "end": 18,
+              "evidence": "Puno"
+            }
+          ],
+          "times": [],
+          "claims": [
+            {
+              "kind": "quantity",
+              "value": {
+                "quantity": "15",
+                "unit": "viviendas"
+              },
+              "start": 20,
+              "end": 32,
+              "evidence": "15 viviendas"
+            }
+          ],
+          "ambiguous": false,
+          "event_time": "2026-12-14T09:00:00Z"
+        }
+      ],
+      "pair": {
+        "score": 0.993,
+        "decision": "same_candidate",
+        "reason": "Strong candidate evidence; not causal proof"
+      },
+      "question": "¿Cuántas viviendas se reportan en Cusco?",
+      "answer": "No encontré evidencia suficiente en las menciones analizadas. Prueba con otro lugar o tipo de evento.",
+      "status": "no_evidence",
+      "citations": 0
+    },
+    {
+      "mentions": [
+        {
+          "event_type": "flood",
+          "start": 0,
+          "end": 43,
+          "trigger_start": 0,
+          "trigger_end": 10,
+          "evidence": "Inundación en Puno: 12 viviendas afectadas.",
+          "locations": [
+            {
+              "kind": "location",
+              "value": "Puno",
+              "start": 14,
+              "end": 18,
+              "evidence": "Puno"
+            }
+          ],
+          "times": [],
+          "claims": [
+            {
+              "kind": "quantity",
+              "value": {
+                "quantity": "12",
+                "unit": "viviendas"
+              },
+              "start": 20,
+              "end": 32,
+              "evidence": "12 viviendas"
+            }
+          ],
+          "ambiguous": false,
+          "event_time": null
+        },
+        {
+          "event_type": "flood",
+          "start": 0,
+          "end": 43,
+          "trigger_start": 0,
+          "trigger_end": 10,
+          "evidence": "Inundación en Puno: 15 viviendas afectadas.",
+          "locations": [
+            {
+              "kind": "location",
+              "value": "Puno",
+              "start": 14,
+              "end": 18,
+              "evidence": "Puno"
+            }
+          ],
+          "times": [],
+          "claims": [
+            {
+              "kind": "quantity",
+              "value": {
+                "quantity": "15",
+                "unit": "viviendas"
+              },
+              "start": 20,
+              "end": 32,
+              "evidence": "15 viviendas"
+            }
+          ],
+          "ambiguous": false,
+          "event_time": null
+        }
+      ],
+      "pair": {
+        "score": 0.793,
+        "decision": "uncertain",
+        "reason": "Type/text/place/time evidence; unknown time or place requires review"
+      },
+      "question": "¿Cuántas viviendas se reportan en Puno?",
+      "answer": "[1] Inundación en Puno · 15 viviendas\n[2] Inundación en Puno · 12 viviendas",
+      "status": "supported",
+      "citations": 2
+    }
+  ]
+}
