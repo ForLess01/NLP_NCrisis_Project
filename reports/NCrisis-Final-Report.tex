@@ -36,9 +36,11 @@
 \urlstyle{same}
 \pagestyle{fancy}\fancyhf{}\fancyhead[R]{\thepage}\renewcommand{\headrulewidth}{0pt}
 \titleformat{\section}{\centering\bfseries\normalsize}{}{0pt}{}
-\titleformat{\subsection}{\bfseries\normalsize}{}{0pt}{}
+\titleformat{\subsection}{\raggedright\bfseries\normalsize}{}{0pt}{}
+\titleformat{\subsubsection}{\raggedright\bfseries\itshape\normalsize}{}{0pt}{}
 \titlespacing{\section}{0pt}{12pt}{5pt}
 \titlespacing{\subsection}{0pt}{6pt}{0pt}
+\titlespacing{\subsubsection}{0pt}{4pt}{0pt}
 \setlength{\parindent}{1.27cm}\setlength{\parskip}{0pt}
 \setlength{\intextsep}{6pt}
 \setlength{\emergencystretch}{2em}
@@ -47,10 +49,18 @@
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \raggedbottom
 \setcounter{secnumdepth}{0}
-\setcounter{tocdepth}{1}
-% \pagina opens a new page; \apartado continues on the current one.
+\setcounter{tocdepth}{2}
+% APA 7 structure. \pagina opens a new page: front matter, start of the text, references.
+% \parte (level 1) and \apartado (level 2) continue on the current page.
+% \anexo opens a new page and restarts numbering as Figura B1, Tabla C1.
 \newcommand{\pagina}[1]{\clearpage\section{#1}}
-\newcommand{\apartado}[1]{\par\Needspace{5\baselineskip}\section{#1}}
+\newcommand{\parte}[1]{\par\Needspace{6\baselineskip}\section{#1}}
+\newcommand{\apartado}[1]{\par\Needspace{4\baselineskip}\subsection{#1}}
+\newcommand{\anexo}[2]{\clearpage
+  \setcounter{figure}{0}\setcounter{table}{0}%
+  \renewcommand{\thefigure}{#1\arabic{figure}}\renewcommand{\thetable}{#1\arabic{table}}%
+  \renewcommand{\theHfigure}{#1\arabic{figure}}\renewcommand{\theHtable}{#1\arabic{table}}%
+  \section[Anexo #1. #2]{Anexo #1\\#2}}
 % Floats share pages with text instead of leaving the rest of a page empty.
 \renewcommand{\topfraction}{.9}\renewcommand{\bottomfraction}{.8}
 \renewcommand{\textfraction}{.08}\renewcommand{\floatpagefraction}{.75}
@@ -100,10 +110,8 @@ Diciembre de 2026
 
 \textit{Palabras clave:} procesamiento del lenguaje natural, recuperación de información, emergencias, asistente conversacional, Perú
 
-\bigskip
-\noindent\textbf{Material de consulta.} El glosario sigue al índice. La guía de la página~\pageref{guia} permite localizar los trece diagramas de funcionamiento. Las figuras incluyen fragmentos de código con rutas relativas a la raíz del proyecto. Los anexos reúnen el protocolo, las capturas y la matriz de evaluación. El código y los resultados se organizan en el repositorio del proyecto: \url{https://github.com/ForLess01/NLP_NCrisis_Project}.
 \clearpage
-{\singlespacing\setstretch{0.93}\renewcommand{\contentsname}{Contenido}\tableofcontents\par}
+{\singlespacing\setstretch{0.93}\hyphenpenalty=10000\renewcommand{\contentsname}{Contenido}\tableofcontents\par}
 
 \pagina{Glosario de términos y siglas}
 \label{glosario}
@@ -244,47 +252,54 @@ Diciembre de 2026
 \addtocounter{table}{-1}
 \endgroup
 
-\apartado{Guía de los diagramas de funcionamiento}
+\pagina{Guía de los diagramas de funcionamiento}
 \label{guia}
+\begingroup\setstretch{1.5}%
 \noindent Para seguir un reporte de principio a fin, empiece por la entrada de datos y continúe con la extracción. Para examinar los modelos, distinga el entrenamiento externo de la calibración realizada en el proyecto. Los números de página llevan a la explicación y al código de cada figura.
-\subsection{Diseño}
+\subsection*{Diseño}
 \noindent Figura~\ref{fig:arquitectura}\quad Arquitectura de NCrisis 2.0\dotfill\pageref{fig:arquitectura}\par
 \noindent Figura~\ref{fig:roles}\quad Quién propone y quién decide\dotfill\pageref{fig:roles}\par
 \noindent Figura~\ref{fig:entradas}\quad De la fuente al documento registrado\dotfill\pageref{fig:entradas}\par
-\subsection{Aprendizaje y evaluación}
+\subsection*{Aprendizaje y evaluación}
 \noindent Figura~\ref{fig:entrenamiento}\quad Cómo aprende un codificador multilingüe\dotfill\pageref{fig:entrenamiento}\par
 \noindent Figura~\ref{fig:aprendizajeqwen}\quad Cómo aprende un generador causal\dotfill\pageref{fig:aprendizajeqwen}\par
 \noindent Figura~\ref{fig:calibracion}\quad Qué se ajustó con los 240 reportes\dotfill\pageref{fig:calibracion}\par
-\subsection{Procesamiento del lenguaje}
+\subsection*{Procesamiento del lenguaje}
 \noindent Figura~\ref{fig:lexico}\quad Cómo se extrae una mención de Puno\dotfill\pageref{fig:lexico}\par
 \noindent Figura~\ref{fig:vinculacion}\quad Cómo se comparan dos reportes\dotfill\pageref{fig:vinculacion}\par
 \noindent Figura~\ref{fig:minilm}\quad MiniLM: de la oración al vector\dotfill\pageref{fig:minilm}\par
 \noindent Figura~\ref{fig:asistente}\quad Cómo responde el asistente\dotfill\pageref{fig:asistente}\par
 \noindent Figura~\ref{fig:qwen}\quad Qwen2.5: generación y control del texto\dotfill\pageref{fig:qwen}\par
-\subsection{Proveedores alternativos}
+\subsection*{Proveedores alternativos}
 \noindent Figura~\ref{fig:ollama}\quad Ollama: selección de candidatos locales\dotfill\pageref{fig:ollama}\par
 \noindent Figura~\ref{fig:jevdecision}\quad Jev: aceptación, rechazo y abstención\dotfill\pageref{fig:jevdecision}\par
-\subsection{Cómo leer los recorridos}
+\subsection*{Cómo leer los recorridos}
 Las flechas indican el sentido de la operación. Los rombos plantean una decisión y los rótulos de cada rama indican la respuesta. Los recuadros verdes señalan resultados; los de color rojo, excepciones o avisos. Cada diagrama explica sus rutas opcionales.
+\subsection*{Material de consulta}
+El glosario de la página~\pageref{glosario} define los términos. Las figuras incluyen fragmentos de código con rutas relativas a la raíz del proyecto. Los anexos reúnen el protocolo, las capturas y la matriz de evaluación. El código y los resultados se organizan en el repositorio del proyecto: \url{https://github.com/ForLess01/NLP_NCrisis_Project}.\par
+\endgroup
+
+% The text opens with the paper title; APA 7 uses no "Introducción" heading.
+\clearpage\section[NCrisis 2.0: asistente con citas para la extracción y vinculación de reportes de emergencia en el Perú]{NCrisis 2.0: asistente con citas para la extracción y vinculación\\de reportes de emergencia en el Perú}
+\label{inicio}
+Un analista recibe dos partes sobre una inundación en Puno. El primero registra 12 viviendas afectadas y el segundo, 15. Si el segundo actualiza el primero, informar 27 duplicaría daños. Si corresponden a sectores diferentes, conservar solo la cifra mayor también podría ocultar daños. Este ejemplo ficticio ilustra por qué el analista necesita la frase original, su fecha y la historia de cada reporte antes de consolidar un balance.
 
 \apartado{Problema y alcance del proyecto}
 \label{problema}
-Un analista recibe dos partes sobre una inundación en Puno. El primero registra 12 viviendas afectadas y el segundo, 15. Si el segundo actualiza el primero, informar 27 duplicaría daños. Si corresponden a sectores diferentes, conservar solo la cifra mayor también podría ocultar daños. Este ejemplo ficticio ilustra por qué el analista necesita la frase original, su fecha y la historia de cada reporte antes de consolidar un balance.
-
 Los reportes complementarios del Instituto Nacional de Defensa Civil (INDECI, s. f.) distribuyen la información entre títulos, narraciones, tablas y referencias a partes previos. La palabra «inundación» identifica la clase de peligro, pero dos inundaciones pueden afectar distritos distintos el mismo día. La unidad que se clasifica es el texto; la unidad que se intenta reconstruir es el incidente.
 
-\subsection{Pregunta de investigación}
+\subsubsection{Pregunta de investigación}
 ¿En qué medida puede un asistente recuperar el tipo y los lugares descritos en reportes del COEN, ordenar antecedentes del mismo incidente y mostrar cifras discrepantes sin presentarlas como un total confirmado?
 
-\subsection{Alcance del estudio}
+\subsubsection{Alcance del estudio}
 El asistente responde consultas en español e inglés a partir de fragmentos de los reportes. El análisis principal corresponde al Perú. Los catálogos sísmicos y los mensajes de redes sociales sirven como contrastes separados.
 
 \apartado{Objetivos y recursos}
 \label{objetivos}
-\subsection{Objetivo general}
+\subsubsection{Objetivo general}
 Diseñar, implementar y evaluar un asistente local de procesamiento del lenguaje natural (PLN) que permita a un analista consultar reportes de emergencia, verificar las citas y decidir si dos documentos describen el mismo incidente.
 
-\subsection{Objetivos específicos y criterios de comprobación}
+\subsubsection{Objetivos específicos y criterios de comprobación}
 La Tabla~\ref{tab:objetivos} relaciona cada objetivo con el resultado que permite comprobarlo.
 \begin{cuadro}{tab:objetivos}{Resultados observables para cada objetivo}
 \begin{tabularx}{\linewidth}{@{}Y Y@{}}\toprule
@@ -296,26 +311,28 @@ La Tabla~\ref{tab:objetivos} relaciona cada objetivo con el resultado que permit
 5. Evaluar los límites de las reglas entre fuentes. & Comparar cobertura y error por tarea antes de adoptar un umbral.\\\bottomrule
 \end{tabularx}
 \end{cuadro}
-\subsection{Equipo, alcance y condiciones de ejecución}
+\subsubsection{Equipo, alcance y condiciones de ejecución}
 Rendo Alfonte Tarqui realizó el diseño, la implementación y la evaluación de forma individual. La aplicación atiende a un usuario en una computadora personal con procesador central (CPU), sin requerir una tarjeta gráfica dedicada. El análisis léxico funciona sin conexión. Los modelos locales necesitan sus archivos instalados previamente; las descargas y el proveedor remoto Jev sí requieren red.
 
 El prototipo no asigna recursos de emergencia ni determina la veracidad de las fuentes. La evaluación no incluyó un despliegue en una central de operaciones ni una medición del tiempo ahorrado por analistas.
 
 \apartado{Fundamentos del procesamiento del lenguaje}
 \label{conceptos}
-\subsection{De la oración al dato verificable}
+\subsubsection{De la oración al dato verificable}
 El PLN permite convertir texto libre en información que un programa puede consultar. En NCrisis, la \emph{segmentación} delimita oraciones sin dividir decimales como «4.5». La \emph{extracción} identifica fragmentos que cumplen una función: en «Inundación en Puno», la primera palabra activa una categoría y «Puno» señala un lugar. Una \emph{mención} reúne esos datos con la oración que los respalda.
 
 La \emph{normalización} permite comparar «PERÚ» y «Perú» sin alterar el original. Esta distinción importa porque la interfaz usa posiciones de caracteres para resaltar la evidencia. Un campo puede proceder de los metadatos del documento aunque no exista un fragmento que lo exprese.
 
-\subsection{De las palabras al significado}
+\subsubsection{De las palabras al significado}
 La búsqueda léxica compara términos. La búsqueda semántica representa una oración como una lista de números o \emph{vector}. El coseno compara la dirección de dos vectores: cuanto más próximos a uno sean los valores, más semejantes resultan las representaciones. Reimers y Gurevych (2019) proponen comparar oraciones mediante sus vectores. Su trabajo posterior (Reimers y Gurevych, 2020) explica cómo extender esa comparación a varios idiomas.
 
 Por ejemplo, «el río salió de su cauce» puede parecerse a una descripción de inundación aunque no comparta esa palabra. La semejanza ayuda a recuperar el pasaje, pero no prueba que el hecho haya ocurrido en Puno. Por ello, una ubicación solicitada restringe la búsqueda antes de ordenar los resultados.
 
-\subsection{Recuperar, generar y abstenerse}
+\subsubsection{Recuperar, generar y abstenerse}
 Recuperar consiste en seleccionar texto existente. Generar consiste en producir una nueva secuencia de unidades de texto. Si la búsqueda no reúne evidencia suficiente, el asistente se abstiene: explica la falta de respaldo en vez de convertirla en una negación del suceso.
 
+\parte{Método}
+\label{metodo}
 \apartado{Diseño del sistema}
 \label{diseno}
 La Figura~\ref{fig:flujo} muestra cómo un mismo registro alimenta dos tareas. La consulta puede devolver una cita aunque todavía se desconozca si el reporte actualiza otro documento.
@@ -339,41 +356,41 @@ arr/.style={-{Stealth[length=2.2mm]},thick,color=Muted}]
 \draw[arr] (nlp) -- (ask);
 \end{tikzpicture}}
 \end{grafico}
-\subsection{Decisiones de diseño}
+\subsubsection{Decisiones de diseño}
 Un único servicio local en Python recibe las solicitudes de la interfaz mediante FastAPI. La base SQLite conserva documentos, versiones y decisiones en el mismo equipo. Así se puede volver a la versión que sustentó una respuesta, a costa de limitar el alcance a un solo usuario.
 
 Para evaluar la extracción se oculta el título: copiar el distrito de la propia referencia inflaría la cobertura. La búsqueda de antecedentes sí utiliza ese dato.
 
 La interfaz limita la consulta a las 500 menciones activas más recientes y la vinculación operativa a 100 candidatos recientes del mismo tipo. Estas ventanas reducen el trabajo por consulta, pero pueden excluir un antecedente antiguo. La evaluación por pares se realizó por separado, sin esa última restricción.
 
-\subsection{Arquitectura de NCrisis 2.0}
+\subsubsection{Arquitectura de NCrisis 2.0}
 \label{sec:arquitectura}
 La consulta y el análisis comparten una base local. La Figura~\ref{fig:arquitectura} ubica cada componente dentro o fuera del equipo del analista.
 \begin{grafico}{fig:arquitectura}{Interfaz, servicio de análisis, almacenamiento y proveedores externos}{El navegador envía solicitudes a la API. El análisis escribe las menciones en SQLite y el asistente las lee. Las rutas discontinuas cruzan el límite del equipo.}%
 {\codigo{src/ncrisis/api.py, líneas 72--74}{\detokenize{store = Store(db_path or os.getenv('NCRISIS_DB', 'runtime/ncrisis.sqlite'))}\\\detokenize{providers = providers or Providers()}\\\detokenize{jobs = Jobs(store, providers)}}{La aplicación crea un almacén y un conjunto de proveedores. El gestor de tareas recibe ambos para ejecutar los análisis.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{arquitectura}}
 \end{grafico}
-\subsection{Qué ocurre al abrir el chat}
+\subsubsection{Qué ocurre al abrir el chat}
 Al abrir el chat, la aplicación consulta la base ya procesada. No necesita descargar otra vez el PDF ni enviar la pregunta a Jev. La consulta puede usar MiniLM para ordenar pasajes y Qwen para redactar un borrador. Ambos se ejecutan en el equipo si sus archivos están instalados. El servicio remoto solo interviene si se selecciona ese proveedor de análisis.
 
-\subsection{Quién propone y quién decide}
+\subsubsection{Quién propone y quién decide}
 \label{sec:roles}
 La fuente informa, NCrisis compara y el analista decide. La Figura~\ref{fig:roles} sigue el paso de una propuesta a una decisión registrada.
 \begin{grafico}{fig:roles}{Responsabilidades durante la revisión de un posible vínculo}{Cada carril representa una responsabilidad. La línea discontinua muestra que el analista puede volver al original antes de resolver el par.}%
 {\codigo{src/ncrisis/api.py, línea 238}{\detokenize{return store.review(identifier, body.decision, body.version, body.note)}}{La API entrega al almacén el identificador del par, la decisión, la versión consultada y la justificación.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{roles}}
 \end{grafico}
-\subsection{Responsabilidad de la decisión}
+\subsubsection{Responsabilidad de la decisión}
 Una misma persona puede cargar documentos, consultar y revisar. Los carriles describen funciones, no cuentas con diferentes permisos. Para vincular los partes de Puno, el analista comprueba el lugar y la fecha, elige una decisión y escribe el motivo. Si la versión cambió mientras revisaba, debe actualizar la vista. Rechazar una mención no equivale a borrar el documento original.
 
-\subsection{De la fuente al documento registrado}
+\subsubsection{De la fuente al documento registrado}
 \label{sec:entradas}
 Tres tipos de entrada convergen en una verificación común. La Figura~\ref{fig:entradas} muestra dónde se detecta una repetición antes de extraer menciones.
 \begin{grafico}{fig:entradas}{Normalización de las entradas y control de versiones}{El PDF procede del conector del COEN. Los archivos que el usuario importa directamente son CSV o JSONL. Las tres rutas producen registros con texto, identidad y versión.}%
 {\codigo{src/ncrisis/sources.py, línea 335}{\detokenize{identifier, status = self.store.add_document(normalize(to_row(item)))}}{En la sincronización, el conector adapta el elemento recibido, normaliza sus campos y solicita el registro en la base.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{entradas}}
 \end{grafico}
-\subsection{Qué ocurre al recibir una versión repetida}
+\subsubsection{Qué ocurre al recibir una versión repetida}
 El sistema valida el texto y los campos recibidos. Para reconocer una versión usa la combinación de fuente, identificador y versión. Si ya existe y el contenido coincide, devuelve el identificador anterior. Si se reutiliza la versión con datos diferentes, se solicita otra versión en lugar de sobrescribir la evidencia. El registro nuevo queda disponible para el análisis.
 
 \apartado{Del flujo ideal al trabajo con reportes reales}
@@ -436,38 +453,38 @@ Un clasificador perfecto todavía necesitaría resolver qué cifras son revision
   \end{scope}
 \end{tikzpicture}}
 \end{grafico}
-\subsection{Qué se conserva al importar}
+\subsubsection{Qué se conserva al importar}
 El conector del COEN lee hasta 30 reportes por solicitud. Separa título, relato y campos administrativos. Excluye tablas y elementos de página, registra los archivos ilegibles y conserva cada actualización como una versión distinta.
 
 
-\subsection{Cómo aprende un codificador multilingüe}
+\subsubsection{Cómo aprende un codificador multilingüe}
 \label{sec:entrenamiento}
 El ejemplo de entrenamiento y la ejecución local son procesos distintos. La Figura~\ref{fig:entrenamiento} distingue el ciclo de aprendizaje del uso de un codificador ya entrenado.
 \begin{grafico}{fig:entrenamiento}{Destilación multilingüe y uso de parámetros fijos durante la inferencia}{Las dos primeras filas ilustran la destilación multilingüe descrita por Reimers y Gurevych (2020). La fila inferior muestra lo que ejecuta NCrisis con un modelo ya entrenado.}%
 {\codigo{src/ncrisis/neural.py, líneas 30--31}{\detokenize{return SentenceTransformer(str(MODEL_DIR / 'minilm'), device='cpu', local_files_only=True,}\\\quad \quad \quad \quad \quad \quad \detokenize{trust_remote_code=False, model_kwargs={'use_safetensors': True})}}{El codificador se carga desde la carpeta local de MiniLM y se ejecuta en la CPU. La llamada prepara el modelo para usarlo.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{entrenamiento}}
 \end{grafico}
-\subsection{Qué cambia durante el aprendizaje}
+\subsubsection{Qué cambia durante el aprendizaje}
 El maestro convierte la frase original en un vector de referencia. El estudiante procesa la frase y su traducción. Se mide cuánto se alejan ambos vectores del objetivo y se modifican los pesos del estudiante para reducir el error. El proceso se repite con otros pares de frases. Es una explicación del método publicado, no una reconstrucción del entrenamiento exacto del modelo descargado. NCrisis no actualiza pesos con los reportes del COEN.
 
-\subsection{Cómo aprende un generador causal}
+\subsubsection{Cómo aprende un generador causal}
 \label{sec:aprendizajeqwen}
 Al entrenar se conoce el token siguiente. Al responder hay que predecirlo. La Figura~\ref{fig:aprendizajeqwen} compara ambos usos de la predicción.
 \begin{grafico}{fig:aprendizajeqwen}{Predicción del siguiente token durante el aprendizaje y la generación}{Las dos primeras filas explican el objetivo del preentrenamiento causal con una frase inventada. La última representa la inferencia local. La separación en palabras simplifica la tokenización real.}%
 {\codigo{src/ncrisis/neural.py, líneas 38--39}{\detokenize{return (AutoTokenizer.from_pretrained(path, local_files_only=True),}\\\quad \quad \detokenize{AutoModelForCausalLM.from_pretrained(path, local_files_only=True, use_safetensors=True))}}{El programa carga el tokenizador y el modelo causal desde archivos ya instalados. Estas llamadas no ejecutan entrenamiento.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{aprendizajeqwen}}
 \end{grafico}
-\subsection{Por qué la respuesta no modifica la red}
+\subsubsection{Por qué la respuesta no modifica la red}
 En «El río se desbordó», el modelo recibe el comienzo «El río» y asigna probabilidades a las continuaciones posibles. Si asigna poca probabilidad a «se», la pérdida es mayor. Durante el aprendizaje se ajustan los pesos para reducirla y se repite el proceso con otros contextos. La ficha de Qwen distingue el preentrenamiento del ajuste posterior (Qwen Team, 2024). NCrisis carga la variante preparada para seguir instrucciones. No ejecuta esas etapas ni aprende de las conversaciones.
 
-\subsection{Qué se ajustó con los 240 reportes}
+\subsubsection{Qué se ajustó con los 240 reportes}
 \label{sec:calibracion}
 La calibración busca un umbral. Los pesos de la red permanecen fijos. La Figura~\ref{fig:calibracion} separa la elección del corte de la medición final.
 \begin{grafico}{fig:calibracion}{Selección de umbrales y prueba con reportes reservados del COEN}{Las ramas separan desarrollo y prueba por número de reporte. La línea discontinua señala la alternativa que no se alcanzó en el COEN. La medición final corresponde a la variante con hora.}%
 {\codigo{scripts/indeci-evaluation.py, líneas 92--93}{\detokenize{chosen = choose_link_threshold(pairs['development'])}\\\detokenize{result['chosen_on_development'] = chosen}}{La búsqueda del corte solo recibe los pares de desarrollo. La prueba queda reservada para medir el resultado.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{calibracion}}
 \end{grafico}
-\subsection{Por qué se mantuvo el umbral de revisión}
+\subsubsection{Por qué se mantuvo el umbral de revisión}
 Los 120 reportes más recientes permitieron revisar patrones y comparar 81 umbrales. Para calificar, el corte debía producir recomendaciones y mantener la cota superior del error al 95 por ciento en un máximo del 5 por ciento (Clopper y Pearson, 1934). Con 18 pares positivos, ninguno cumplió la condición. Se evaluó aparte la política previa de 0,86 en los 120 reportes reservados. Cinco discrepancias entre 31 propuestas impiden justificar una unión automática.
 
 \apartado{Implementación modular del modelo de PLN}
@@ -486,19 +503,19 @@ assistant.py & Filtra las menciones por pregunta y contexto. & Citas, aviso de c
 evaluation.py & Contrasta predicciones con referencias documentales. & Conteos y métricas por tarea.\\\bottomrule
 \end{tabularx}
 \end{cuadro}
-\subsection{Extracción léxica y ambigüedad}
+\subsubsection{Extracción léxica y ambigüedad}
 El léxico bilingüe reconoce seis clases: inundación, sismo, incendio, tormenta, deslizamiento y sequía. Agrupa los huaicos con los deslizamientos y las lluvias intensas con las tormentas. Los patrones administrativos recuperan nombres tras expresiones como «distrito de»; otros identifican lugares en títulos de distancia y dirección.
 
 En el ejemplo sintético «Lluvias intensas causaron deslizamiento en el distrito de Totos, afectando 12 viviendas.», se activan dos clases. Las menciones comparten «Totos» $[58,63)$ y «12 viviendas» $[75,87)$. Esta ambigüedad impide recomendar automáticamente el par como fuerte.
 
-\subsection{Cómo se extrae una mención de Puno}
+\subsubsection{Cómo se extrae una mención de Puno}
 \label{sec:lexico}
 La vía léxica reconoce palabras y conserva posiciones del original. La Figura~\ref{fig:lexico} sigue el primer parte sintético de Puno, desde la oración hasta la mención.
 \begin{grafico}{fig:lexico}{Segmentación, detección de patrones y posiciones del primer balance}{La lectura avanza por la fila superior y vuelve de derecha a izquierda. El intervalo comienza en cero e incluye el inicio, pero deja fuera el extremo final.}%
 {\codigo{src/ncrisis/nlp.py, líneas 98--99}{\detokenize{for kind, match in found:}\\\quad \detokenize{start, end = sentence.start(), sentence.end()}}{Por cada coincidencia, el extractor obtiene las posiciones inicial y final de la oración que sirve como evidencia.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{lexico}}
 \end{grafico}
-\subsection{Qué representa cada coincidencia}
+\subsubsection{Qué representa cada coincidencia}
 La palabra «Inundación» activa el patrón de peligro. Las reglas de lugar y cantidad recuperan «Puno» y «12 viviendas». Cada mención conserva la oración original y sus límites. Si la frase menciona lluvias intensas y un deslizamiento, las dos categorías pueden compartir la cifra. La marca de ambigüedad evita recomendar el vínculo como fuerte. En el modo estrictamente léxico, una oración sin disparador no produce una mención.
 
 \apartado{Vinculación de reportes: el caso de Puno}
@@ -513,7 +530,7 @@ Cantidad y unidad & 12 viviendas & $[20,32)$\\
 Oración completa & Desde «Inundación» hasta el punto & $[0,43)$\\\bottomrule
 \end{tabularx}
 \end{cuadro}
-\subsection{Cómo se obtiene la recomendación}
+\subsubsection{Cómo se obtiene la recomendación}
 Si los tipos coinciden, se calcula un puntaje $S$ a partir de la semejanza de caracteres $T$ y dos indicadores binarios, lugar compartido $L$ y hora compatible $H$:
 \[
 S=0{,}20+0{,}30T+0{,}30L+0{,}20H.
@@ -522,14 +539,14 @@ La comparación textual busca secuencias comunes sin distinguir mayúsculas. En 
 
 El segundo valor supera el umbral de 0,86. Si hay incompatibilidad de lugares, conflicto temporal o ambigüedad, el par requiere revisión aun con puntaje alto. En ningún caso el cálculo determina si 15 reemplaza a 12. La persona revisora puede vincular, separar o rechazar una mención; debe indicar el motivo y la versión vigente.
 
-\subsection{Cómo se comparan dos reportes}
+\subsubsection{Cómo se comparan dos reportes}
 \label{sec:vinculacion}
 Una recomendación fuerte y un par incierto llegan a revisión humana. La Figura~\ref{fig:vinculacion} explica por qué el puntaje no basta para unir incidentes.
 \begin{grafico}{fig:vinculacion}{Filtros y condiciones para proponer un vínculo entre menciones}{Se representan los filtros de la aplicación durante el uso normal. El límite de 100 candidatos no se aplicó a la evaluación exhaustiva de pares del COEN.}%
 {\codigo{src/ncrisis/store.py, líneas 191--193}{\detokenize{if source_difference(document, dict(candidate)):}\\\quad \detokenize{continue}\\\detokenize{score = score_candidate(event, json.loads(candidate['data']), link_threshold(document, dict(candidate)))}}{Primero se descartan las incompatibilidades de la fuente. Solo después se calcula el puntaje con el umbral aplicable al par.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{vinculacion}}
 \end{grafico}
-\subsection{De la comparación a la revisión}
+\subsubsection{De la comparación a la revisión}
 Para una mención nueva se buscan antecedentes activos de otros documentos y del mismo tipo. Los metadatos pueden descartar un par, por ejemplo, si los dos registros de un catálogo sísmico tienen identificadores distintos. El puntaje combina texto, lugar y hora. Para una propuesta fuerte también se exige que no haya conflicto temporal, incompatibilidad geográfica ni ambigüedad. El sistema conserva los pares comparables para revisión, sin sumar balances.
 
 \apartado{Modelos locales y funciones del asistente}
@@ -573,63 +590,63 @@ La Figura~\ref{fig:motores} distingue el extractor predeterminado de los compone
   \draw[marr] (m4) -- (m4a); \draw[marr] (m4a) -- (m4b); \draw[marr] (m4b) -- (m4c);
 \end{tikzpicture}}
 \end{grafico}
-\subsection{Qué aporta MiniLM}
+\subsubsection{Qué aporta MiniLM}
 El codificador multilingüe transforma una oración en 384 valores (Sentence Transformers, s. f.). En extracción híbrida se excluyen expresiones como «no hubo» o «simulacro». Se conserva un disparador explícito; en su ausencia, se comparan 15 frases de referencia escritas para el proyecto. Si la más próxima no pertenece a «otro» y alcanza un coseno de 0,44, se propone su clase sin inventar una palabra disparadora.
 
 En una consulta, el objetivo cambia: se ordenan los pasajes que superaron los filtros. Se suman al coseno 0,15 puntos por término coincidente. En modo léxico solo cuenta esa coincidencia. Esta regla ordena pasajes y no estima la probabilidad de que un evento sea real.
 
-\subsection{MiniLM: de la oración al vector}
+\subsubsection{MiniLM: de la oración al vector}
 \label{sec:minilm}
 Un mismo codificador permite sugerir una clase u ordenar citas. La Figura~\ref{fig:minilm} separa los dos usos de la semejanza entre oraciones.
 \begin{grafico}{fig:minilm}{Representación de oraciones, clasificación y recuperación de pasajes}{La fila superior muestra el cálculo del vector. La rama izquierda corresponde a la clasificación sin disparador explícito. La rama inferior derecha ordena los pasajes de una consulta.}%
 {\codigo{src/ncrisis/neural.py, línea 55}{\detokenize{scores = [float(vectors[0] @ _vectors[p]) for p in passages]}}{El operador @ calcula el producto escalar de la pregunta normalizada con cada pasaje. El resultado es una semejanza, no una probabilidad.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{minilm}}
 \end{grafico}
-\subsection{Qué cambia entre clasificar y recuperar}
+\subsubsection{Qué cambia entre clasificar y recuperar}
 La configuración de MiniLM usa doce capas y promedia las representaciones de los tokens válidos para obtener 384 valores (Sentence Transformers, s. f.). Al normalizar los vectores, el producto escalar equivale al coseno. En extracción se excluyen negaciones y simulacros y se respeta el disparador explícito. Si falta, el prototipo más próximo debe superar o igualar 0,44 y no pertenecer a «otro». Para ordenar citas se suman 0,15 puntos por término coincidente.
 
 \apartado{Consulta con citas y control de la respuesta}
 \label{chat}
-\subsection{Entrada y recuperación}
+\subsubsection{Entrada y recuperación}
 La pregunta «¿Cuántas viviendas se reportan en Puno?» pide una cantidad, una unidad y una ubicación. El asistente compara esos requisitos con las menciones activas. También admite filtros por evento, fecha y necesidad. Para una continuación como «¿Y qué necesitan?», recupera los identificadores aún válidos de la consulta anterior.
 
 El sistema elimina repeticiones con la misma versión documental y el mismo intervalo. Devuelve hasta seis extractos con su procedencia. El estado \emph{supported} identifica una respuesta con respaldo recuperado; \emph{no\_evidence} indica que no se encontró una cita adecuada en la ventana consultada.
 
-\subsection{Conflictos y borrador opcional}
+\subsubsection{Conflictos y borrador opcional}
 Si dos citas del mismo tipo, lugares, día, unidad y condición real o sintética contienen cantidades diferentes, el sistema señala \emph{different\_counts}. En ese caso muestra las cifras por separado y omite la generación. La falta de fecha o lugar puede impedir la comparación, como muestra la Tabla~\ref{tab:chat}.
 
 Cuando se solicita un borrador y no hay conflicto detectado, Qwen2.5-0.5B-Instruct (Qwen Team, 2024) recibe el primer pasaje si no supera 400 caracteres. Reformula el texto o lo traduce si cambia el idioma. Produce hasta 80 unidades de texto, llamadas \emph{tokens}, que pueden corresponder a palabras o partes de ellas.
 
 Se comprueba que el borrador conserve los números y lugares, mencione el tipo de evento y no active patrones de negación o simulacro. Si falla una comprobación se mantienen las citas sin borrador. Estos controles no comprueban todas las relaciones entre palabras: una frase podría conservar dos números e intercambiar sus referentes.
 
-\subsection{Cómo responde el asistente}
+\subsubsection{Cómo responde el asistente}
 \label{sec:asistente}
 La evidencia disponible determina si hay una respuesta, un aviso o una abstención. La Figura~\ref{fig:asistente} muestra cómo la pregunta se convierte en una respuesta con citas.
 \begin{grafico}{fig:asistente}{Selección de evidencia y manejo de cifras incompatibles}{La búsqueda parte de las 500 menciones activas más recientes, ordena los pasajes y elimina repeticiones. La salida conserva hasta seis citas distintas.}%
 {\codigo{src/ncrisis/assistant.py, líneas 182--183}{\detokenize{rows = store.active_evidence(WINDOW + 1)}\\\detokenize{sources = retrieve(rows[:WINDOW], question, context, engine)}}{Se obtiene una fila adicional para saber si se truncó la búsqueda. Solo las primeras 500 menciones entran en la recuperación.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{asistente}}
 \end{grafico}
-\subsection{El límite de la comparación sin fecha}
+\subsubsection{El límite de la comparación sin fecha}
 El asistente compara cantidades del mismo tipo de evento, lugares, día, unidad y condición real o sintética. Las citas sin fecha o sin lugar quedan fuera de esa comparación. En Puno, con ambas fechas, aparecen 12 y 15 con aviso; sin fechas siguen las dos citas, pero se pierde la advertencia. Por tanto, la rama sin conflicto significa que el programa no detectó una discrepancia, no que haya demostrado concordancia.
 
-\subsection{Qwen2.5: generación y control del texto}
+\subsubsection{Qwen2.5: generación y control del texto}
 \label{sec:qwen}
 El borrador es opcional. Las citas se conservan aunque falle la generación. La Figura~\ref{fig:qwen} sigue el recorrido de un borrador desde la primera cita hasta su publicación.
 \begin{grafico}{fig:qwen}{Predicción sucesiva de tokens y verificación del borrador}{El bucle representa la predicción de un token por vez. La respuesta se detiene al finalizar la secuencia o al generar 80 tokens nuevos. El límite de entrada se refiere a caracteres, no a tokens.}%
 {\codigo{src/ncrisis/neural.py, líneas 126--127}{\detokenize{output = model.generate(**tokens, max_new_tokens=80, do_sample=False,}\\\quad \quad \quad \quad \quad \quad \detokenize{temperature=None, top_p=None, top_k=None)}}{La generación desactiva el muestreo aleatorio y limita la respuesta a 80 tokens nuevos. El modelo no modifica sus pesos al responder.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{qwen}}
 \end{grafico}
-\subsection{Qué se verifica antes de mostrar el texto}
+\subsubsection{Qué se verifica antes de mostrar el texto}
 Qwen2.5-0.5B-Instruct es un modelo causal de 24 capas (Qwen Team, 2024). Usa el texto previo para predecir el token siguiente. En NCrisis reformula el primer extracto o lo traduce si cambia el idioma. El programa compara números, lugares y tipo de evento y busca negaciones o simulacros. Si una verificación falla, oculta el borrador. Una oración que conserva los números pero intercambia sus referentes aún podría pasar los controles.
 
-\subsection{Ollama: selección de candidatos locales}
+\subsubsection{Ollama: selección de candidatos locales}
 \label{sec:ollama}
 La ruta está desactivada de forma predeterminada. La Figura~\ref{fig:ollama} muestra las comprobaciones que se aplicarían al habilitar el conector.
 \begin{grafico}{fig:ollama}{Selección restringida de identificadores mediante un servicio local}{La rama roja inicial representa la configuración actual. La rama derecha describe la implementación prevista al habilitar el servicio, no el resultado de una ejecución experimental.}%
 {\codigo{src/ncrisis/providers.py, líneas 214--216}{\detokenize{for index, event in enumerate(events):}\\\quad \detokenize{candidate_id = f'event_{index}'}\\\quad \detokenize{if candidate_id in selected:}}{Cada identificador devuelto se coteja con la posición del candidato en la lista original. Solo se conservan elementos de esa lista.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{ollama}}
 \end{grafico}
-\subsection{Diferencia entre seleccionar y generar}
+\subsubsection{Diferencia entre seleccionar y generar}
 Ollama ejecuta un modelo local configurable. La opción predeterminada de este conector es Qwen3 de cuatro mil millones de parámetros, distinta de Qwen2.5 para borradores. El léxico propone los identificadores y el modelo selecciona los que describen emergencias reales. La lista debe contener solo identificadores admitidos y sin repeticiones. Si la respuesta es válida, se recuperan las menciones originales; el modelo no escribe posiciones nuevas.
 
 \apartado{Verificación opcional con Jev}
@@ -692,26 +709,32 @@ Jev responde preguntas binarias sobre candidatos que ya identificó el léxico. 
   }
 \end{tikzpicture}}
 \end{grafico}
-\subsection{Por qué la abstención afecta al documento completo}
+\subsubsection{Por qué la abstención afecta al documento completo}
 Supóngase que un texto contiene dos candidatos, uno con 0,92 y otro con 0,42. Aceptar solo el primero haría desaparecer la incertidumbre del segundo. NCrisis detiene la selección y deja constancia de la duda. Si el léxico no identificó ninguno, la pregunta pasa a ser si el reporte es relevante. Una respuesta afirmativa se marca como caso fuera del léxico: no se inventan posiciones.
 
 Este servicio remoto es opcional. El estudio de mensajes de redes sociales mide la decisión de relevancia y no la calidad de la conversación en español.
 
-\subsection{Jev: aceptación, rechazo y abstención}
+\subsubsection{Jev: aceptación, rechazo y abstención}
 \label{sec:jevdecision}
 Una sola respuesta incierta detiene la selección de todo el documento. La Figura~\ref{fig:jevdecision} muestra el tratamiento de las respuestas que entrega el proveedor.
 \begin{grafico}{fig:jevdecision}{Control de respuestas y aplicación de los umbrales por candidato}{El diagrama sigue la ruta con candidatos léxicos. El servicio remoto devuelve un valor por pregunta. NCrisis valida las claves, el tipo de respuesta y el intervalo numérico antes de decidir.}%
 {\codigo{src/ncrisis/providers.py, línea 204}{\detokenize{if any(answer['decision'] == 'uncertain' for answer in decisions.values()):}}{El control comprueba todas las decisiones antes de conservar candidatos. Una respuesta incierta basta para interrumpir la selección.}}
 \resizebox{\linewidth}{!}{\ncDiagrama{jevdecision}}
 \end{grafico}
-\subsection{Efecto de una respuesta incierta}
+\subsubsection{Efecto de una respuesta incierta}
 Si una probabilidad está estrictamente entre cero y 0,61, NCrisis se abstiene sobre el documento completo. Si no hay incertidumbre, acepta cada candidato con valor igual o mayor que 0,61 y rechaza los de valor cero. Sin candidatos, formula una pregunta de relevancia general. Una respuesta positiva indica un evento fuera del léxico y no crea una mención. El proyecto evalúa las respuestas del servicio, sin acceso al entrenamiento interno del proveedor.
 
-\apartado{Validación con reportes del COEN}
-\label{validacion}
+\apartado{Corpus y procedimiento de evaluación}
+\label{corpus}
 Los 240 reportes se ordenaron por número. Los 120 más recientes (17321--17589) se usaron para desarrollar los patrones y los 120 anteriores (13001--17320), para probarlos. Los extremos indican los números mínimo y máximo de la muestra, no una serie continua. La prueba retrospectiva no demuestra rendimiento sobre reportes futuros.
 
 Las etiquetas proceden del documento, una estrategia llamada \emph{supervisión distante}. El título aporta el peligro, el distrito y el departamento. La tabla de ubicación o, en su defecto, la de daños con una sola provincia aporta la provincia. El extractor solo recibió descripción y contexto. Se comparó la versión previa a los patrones en español con la versión actual sobre los mismos textos.
+
+\parte{Resultados}
+\label{resultados}
+\apartado{Validación con reportes del COEN}
+\label{validacion}
+La Tabla~\ref{tab:peru} muestra 69 aciertos adicionales de tipo. Sin embargo, en 23 de los 116 casos también apareció otra clase. Un relato puede describir lluvia e inundación, por lo que la etiqueta adicional no constituye por sí sola un error. La cobertura cuenta si se encontró lo esperado y no penaliza el resto. Para calcular precisión de extracción haría falta revisar todas las predicciones.
 
 \begin{cuadro}{tab:peru}{Cobertura por campo en los 120 reportes de prueba sin título}
 \begin{tabularx}{\linewidth}{@{}Y r r r@{}}\toprule
@@ -723,7 +746,6 @@ Departamento & 0/119 & 28/119 & 23,5\,\%\\\bottomrule
 \end{tabularx}
 \nota{El denominador solo incluye registros con referencia para el campo. Cuatro peligros quedaron fuera de la clasificación de seis tipos. Datos de indeci-evaluation.json.}
 \end{cuadro}
-La Tabla~\ref{tab:peru} muestra 69 aciertos adicionales de tipo. Sin embargo, en 23 de los 116 casos también apareció otra clase. Un relato puede describir lluvia e inundación, por lo que la etiqueta adicional no constituye por sí sola un error. La cobertura cuenta si se encontró lo esperado y no penaliza el resto. Para calcular precisión de extracción haría falta revisar todas las predicciones.
 
 \apartado{¿Por qué se recuperaron tan pocos departamentos?}
 \label{brecha}
@@ -740,7 +762,7 @@ Se revisaron los 119 casos con departamento de referencia. Para cada uno se busc
 \foreach \n in {0,20,40,60,80}{\draw[Muted] (\n,-.42)--(\n,-.51) node[below]{\n};}
 \end{tikzpicture}
 \end{grafico}
-\subsection{Lectura de un caso real}
+\subsubsection{Lectura de un caso real}
 En el reporte 17203, el incendio ocurrió en Omate. El nombre Moquegua aparece en el contexto como parte del nombre del centro regional que informó sobre el hecho (INDECI, 2026). El extractor no lo devolvió como lugar del evento. Reconocer una institución y ubicar un incendio son tareas distintas.
 
 De los 91 nombres no recuperados, 75 sí estaban escritos. La primera mejora debería distinguir el lugar afectado de la institución informante y de otros topónimos homónimos. Repetir la búsqueda con un diccionario sin evaluar el papel de cada nombre podría aumentar la cobertura y reducir la precisión.
@@ -749,7 +771,7 @@ De los 91 nombres no recuperados, 75 sí estaban escritos. La primera mejora deb
 \label{pares}
 En esta prueba se incluyó el título. Cada reporte se comparó con los de número menor de su partición. Dos documentos se consideraron relacionados si estaban conectados por citas directas o encadenadas. Las citas sirvieron como referencia, no como entrada del puntaje. Se obtuvieron $120\times119/2=7\,140$ pares, de los que 42 estaban conectados.
 
-\subsection{¿Qué documento conviene leer primero?}
+\subsubsection{¿Qué documento conviene leer primero?}
 Solo 23 consultas tenían algún antecedente conectado. \emph{Hits@1} mide la proporción con uno de ellos en primer lugar. El rango recíproco medio (MRR) promedia el inverso de la primera posición correcta: el primer lugar aporta 1 y el segundo, 0,5. Un empate con un candidato no conectado cuenta en contra del acierto.
 
 \begin{cuadro}{tab:pares}{Efecto de añadir la hora de ocurrencia al texto con título}
@@ -760,27 +782,8 @@ Texto y hora & 22/23 & 0,957 & 31 & 5\\\bottomrule
 \end{tabularx}
 \nota{El ordenamiento considera consultas. La recomendación aplica el umbral de 0,86 a cada par elegible. Fuente: indeci-evaluation.json.}
 \end{cuadro}
-\subsection{¿Cuántos pares superan el umbral?}
+\subsubsection{¿Cuántos pares superan el umbral?}
 Sin hora, el máximo posible de la fórmula es 0,80, incluso si el texto y el lugar coinciden por completo. Por ello, en la primera fila de la Tabla~\ref{tab:pares} no hay pares fuertes. Añadir la hora mantuvo el acierto en primera posición y permitió recomendar 31 pares. De estos, 26 coincidieron con las citas (83,9\,\%) y 5 discreparon (16,1\,\%). Se recuperaron 26 de los 42 vínculos de referencia (61,9\,\%); quedaron 16 sin recomendación fuerte.
-
-\apartado{Análisis crítico de los desacuerdos}
-\label{errores}
-La Figura~\ref{fig:cadena} muestra por qué cuatro discrepancias no necesariamente representan cuatro fallas independientes. El reporte 17270 de Sapillica cita al 17251 de Chongoyape; los siguientes heredan esa conexión.
-\begin{grafico}{fig:cadena}{Cadena de citas y antecedente propuesto en Sapillica}{Cada flecha continua apunta al reporte citado. La discontinua indica el antecedente que el sistema propuso para los cuatro partes de Sapillica, sin corregir la fuente.}%
-{\codigo{src/ncrisis/evaluation.py, líneas 335--336}{\detokenize{for cited in report.get('previous', []):}\\\quad \detokenize{parent[root(report['number'])] = root(cited)}}{Cada cita une dos reportes en un grupo; una referencia dudosa puede afectar a toda la cadena.}}
-\begin{tikzpicture}[box/.style={fill=Highlight,inner sep=5pt,rounded corners=2pt,align=center},a/.style={-{Stealth},thick,Muted}]
-\foreach \n/\x in {17308/0,17299/2.6,17290/5.2,17270/7.8}{\node[box] (x\n) at (\x,0) {\n};}
-\node[box,fill=WarmBg] (c) at (11.2,0){17251\\Chongoyape};
-\node[box] (s) at (11.2,-1.7){17249\\Sapillica};
-\draw[a] (x17308)--(x17299);\draw[a] (x17299)--(x17290);\draw[a] (x17290)--(x17270);\draw[a] (x17270)--(c);
-\draw[a,dashed,Accent] (x17270) |- (s);
-\node[anchor=east,text=Accent] at (7.6,-1.7){Antecedente sugerido};
-\end{tikzpicture}
-\end{grafico}
-La posible errata requiere cotejar los originales. El quinto par, 17304 y 017292, comparte provincia y hora, pero menciona distritos distintos de Pasco: Chaupimarca y Simón Bolívar. Conviene verificar si el episodio afectó a ambos.
-
-\subsection{Incertidumbre de la política de revisión}
-El criterio exigía una cota superior unilateral del 95\,\% para el error no mayor del 5\,\%, según el método binomial de Clopper y Pearson (1934). Con 18 pares positivos en desarrollo no se seleccionó un umbral. En prueba, la regla fija de 0,86 tuvo una cota del 31,0\,\% (5/31 discrepancias). Como varios pares comparten reportes, la independencia binomial es discutible. El siguiente estudio debería separar y analizar incidentes completos.
 
 \apartado{Validación funcional del asistente}
 \label{pruebas}
@@ -796,7 +799,7 @@ Puno, ambos sin fecha & 2 & Ambas cifras por separado, sin aviso de conflicto.\\
 \end{tabularx}
 \nota{Casos sintéticos de assistant-puno.json. La última fila se ejecutó con una base nueva y sin hora de ocurrencia en ninguno de los registros.}
 \end{cuadro}
-\subsection{Qué demuestra la prueba}
+\subsubsection{Qué demuestra la prueba}
 La última respuesta conserva las citas, pero no advierte que falta un dato necesario para comparar los balances. Una mejora concreta es mostrar «fecha insuficiente para comparar» cuando coincidan el tipo, la unidad y el lugar, y las cantidades difieran. El caso sin fecha debería conservar ambas citas y activar ese aviso sin afirmar que se trata del mismo incidente.
 
 También se ejecutaron 15 pruebas del asistente y de la interfaz de programación (API); todas pasaron. Una prueba sustituye al generador por una función que falla si se invoca ante cifras conflictivas. Otras simulan semejanzas para comprobar los filtros. Estos controles verifican comportamiento, no la calidad lingüística de MiniLM o Qwen en condiciones reales.
@@ -843,22 +846,43 @@ En desarrollo hubo 59 aceptaciones correctas de 59. En prueba, la Tabla~\ref{tab
 
 En CrisisLexT26 se observaron 42 discrepancias en 450 aceptaciones; 40 correspondían a otros sismos. La línea base léxica obtuvo F1 de 0,612 en CrisisLexT26 y 0,311 en DSM. Estas cifras se refieren a la relevancia de mensajes y no permiten calificar la extracción de lugares peruanos.
 
+\parte{Discusión}
+\label{discusion}
+\apartado{Análisis crítico de los desacuerdos}
+\label{errores}
+La Figura~\ref{fig:cadena} muestra por qué cuatro de las cinco discrepancias de la Tabla~\ref{tab:pares} no necesariamente representan cuatro fallas independientes. El reporte 17270 de Sapillica cita al 17251 de Chongoyape; los siguientes heredan esa conexión.
+\begin{grafico}{fig:cadena}{Cadena de citas y antecedente propuesto en Sapillica}{Cada flecha continua apunta al reporte citado. La discontinua indica el antecedente que el sistema propuso para los cuatro partes de Sapillica, sin corregir la fuente.}%
+{\codigo{src/ncrisis/evaluation.py, líneas 335--336}{\detokenize{for cited in report.get('previous', []):}\\\quad \detokenize{parent[root(report['number'])] = root(cited)}}{Cada cita une dos reportes en un grupo; una referencia dudosa puede afectar a toda la cadena.}}
+\begin{tikzpicture}[box/.style={fill=Highlight,inner sep=5pt,rounded corners=2pt,align=center},a/.style={-{Stealth},thick,Muted}]
+\foreach \n/\x in {17308/0,17299/2.6,17290/5.2,17270/7.8}{\node[box] (x\n) at (\x,0) {\n};}
+\node[box,fill=WarmBg] (c) at (11.2,0){17251\\Chongoyape};
+\node[box] (s) at (11.2,-1.7){17249\\Sapillica};
+\draw[a] (x17308)--(x17299);\draw[a] (x17299)--(x17290);\draw[a] (x17290)--(x17270);\draw[a] (x17270)--(c);
+\draw[a,dashed,Accent] (x17270) |- (s);
+\node[anchor=east,text=Accent] at (7.6,-1.7){Antecedente sugerido};
+\end{tikzpicture}
+\end{grafico}
+La posible errata requiere cotejar los originales. El quinto par, 17304 y 017292, comparte provincia y hora, pero menciona distritos distintos de Pasco: Chaupimarca y Simón Bolívar. Conviene verificar si el episodio afectó a ambos.
+
+\subsubsection{Incertidumbre de la política de revisión}
+El criterio exigía una cota superior unilateral del 95\,\% para el error no mayor del 5\,\%, según el método binomial de Clopper y Pearson (1934). Con 18 pares positivos en desarrollo no se seleccionó un umbral. En prueba, la regla fija de 0,86 tuvo una cota del 31,0\,\% (5/31 discrepancias). Como varios pares comparten reportes, la independencia binomial es discutible. El siguiente estudio debería separar y analizar incidentes completos.
+
 \apartado{Aplicación práctica e innovación}
 \label{uso}
-\subsection{Una decisión durante el cambio de turno}
+\subsubsection{Una decisión durante el cambio de turno}
 Una analista de defensa civil necesita reconstruir el último balance antes de informar a su relevo. Importa los partes, consulta por lugar y unidad, abre los dos fragmentos y comprueba la hora de ocurrencia, la hora de publicación y el número de actualización. Una fecha de publicación posterior, por sí sola, no acredita que se esté corrigiendo el balance anterior.
 
 Si ambos documentos se refieren al mismo incidente, la analista registra el vínculo y su justificación. Si describen zonas distintas, los mantiene separados. Si falta la fecha, deja constancia de la incertidumbre y solicita el original. En los tres casos las cantidades permanecen asociadas a sus fuentes. El Anexo B ilustra este recorrido con capturas de la aplicación.
 
-\subsection{Aporte y posibilidad de adaptación}
+\subsubsection{Aporte y posibilidad de adaptación}
 El aporte de NCrisis consiste en combinar los patrones administrativos peruanos, la separación de datos declarados y extraídos, y la consulta conversacional con revisión documentada. Esta combinación permite detectar un desacuerdo desde la pregunta del usuario y seguirlo hasta el fragmento que lo originó.
 
 Para integrar un boletín regional se adaptaría primero el conector para separar el encabezado del relato. Después se incorporarían las expresiones geográficas locales y se compararían los resultados con una muestra anotada por dos personas. Se conservaría el registro de versiones y se volvería a evaluar el umbral con incidentes del nuevo organismo.
 
-\subsection{Límites de uso}
+\subsubsection{Límites de uso}
 La aplicación se sirve en la propia computadora y verifica el origen de las operaciones que cambian datos. No dispone de autenticación para varios usuarios ni de anonimización automática. Antes de compartir reportes sensibles se requiere un procedimiento de revisión de datos personales. Tampoco se evaluaron la priorización de emergencias ni la extracción de relaciones causales.
 
-\apartado{Conclusiones y mejoras prioritarias}
+\parte{Conclusiones y mejoras prioritarias}
 \label{cierre}
 \subsection{Extracción y procedencia}
 Separar el relato de los campos del título permitió medir qué recupera realmente el extractor. Los patrones elevaron la cobertura de tipo de 47 a 116 aciertos sobre 116 casos evaluables. La dificultad principal se observó en el departamento: hubo 75 nombres escritos que no se recuperaron como lugares. Antes de ampliar las reglas se debe anotar si cada nombre identifica la zona afectada, una institución u otro referente.
@@ -884,7 +908,9 @@ El criterio de error se alcanzó en el contraste sísmico, pero no en las acepta
 \obra{Reimers, N., \& Gurevych, I. (2020). Making monolingual sentence embeddings multilingual using knowledge distillation. En B. Webber, T. Cohn, Y. He, \& Y. Liu (Eds.), \textit{Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)} (pp.~4512--4525). Association for Computational Linguistics. \url{https://doi.org/10.18653/v1/2020.emnlp-main.365}}
 \obra{Sentence Transformers. (s. f.). \textit{Paraphrase-multilingual-MiniLM-L12-v2} [Modelo de representación de oraciones]. Hugging Face. \url{https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}}
 
-\apartado{Anexo A. Protocolo para comprobar los resultados}
+% Appendix subsections stay out of the table of contents.
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+\anexo{A}{Protocolo para comprobar los resultados}
 \label{protocolo}
 \subsection{Ensayo de Puno}
 \begin{enumerate}[leftmargin=*,nosep]
@@ -900,7 +926,7 @@ Para vincular, incluir el título, formar los pares por número dentro de cada m
 \subsection{Comprobaciones técnicas}
 Se ejecutó \emph{python -m pytest tests/test\_assistant.py tests/test\_api.py -q}. Las 15 pruebas son una verificación focalizada. Los estudios complementarios se documentan en linking-evaluation.json, link-calibration.json y los archivos de calibración de Jev dentro de \emph{reports/evidence/}.
 
-\apartado{Anexo B. Recorrido por la aplicación}
+\anexo{B}{Recorrido por la aplicación}
 \label{capturas}
 Las Figuras~\ref{fig:inicio} a~\ref{fig:conflicto} son capturas propias del 14 de diciembre de 2026, anteriores al conector peruano. Ilustran la interfaz con 204 registros internacionales y dos partes ficticios de Lima. Los fragmentos explican las operaciones de la versión actual; las capturas documentan una ejecución anterior.
 \captura{fig:inicio}{Inicio con el registro vacío}{v2-first-run-desktop-crop.png}{Al no haber documentos, el sistema ofrece descargar fuentes o agregar textos propios. La ausencia de resultados describe el contenido local, no la situación de emergencia.}%
@@ -938,7 +964,7 @@ La numeración permite relacionar cada afirmación con su fuente. Si la reformul
 \subsection{Qué falta para consolidar el balance}
 Se debe comprobar si el segundo parte actualiza el primero o cubre otro sector. En el ensayo de Puno se retiraron las fechas para aislar su efecto: las dos citas siguieron visibles, pero el aviso desapareció. La ausencia del aviso no demuestra que las cifras concuerden.
 
-\apartado{Anexo C. Correspondencia con la rúbrica del proyecto final}
+\anexo{C}{Correspondencia con la rúbrica del proyecto final}
 La Tabla~\ref{tab:rubrica} vincula cada criterio con una evidencia observable. La referencia es la rúbrica de evaluación del proyecto final de Procesamiento de Lenguaje Natural proporcionada en clase. Cada criterio pesa 2,5 puntos, para un total de 20.
 \begin{cuadro}{tab:rubrica}{Localización de la evidencia en el informe}
 \begin{tabularx}{\linewidth}{@{}P{4.1cm}Y r@{}}\toprule
@@ -948,7 +974,7 @@ Problema & Riesgo de duplicar daños, usuario, pregunta y delimitación del estu
 Objetivos & Objetivo general, cinco objetivos verificables, responsable y recursos. & \pageref{objetivos}\\
 Diseño & Arquitectura, roles, entradas y gestión de versiones. & \pageref{diseno}--\pageref{sec:entradas}\\
 Implementación del modelo de PLN & Aprendizaje, calibración, extracción, vinculación y diagramas de cada motor. & \pageref{sec:entrenamiento}--\pageref{sec:jevdecision}\\
-Validación y análisis crítico & Comparación de patrones, auditoría de errores, pruebas del asistente y contrastes por fuente. & \pageref{validacion}--\pageref{redes}\\
+Validación y análisis crítico & Comparación de patrones, auditoría de errores, pruebas del asistente y contrastes por fuente. & \pageref{corpus}--\pageref{errores}\\
 Aplicación práctica e innovación & Decisión de turno, revisión con evidencia, adaptación regional y capturas. & \pageref{uso}, \pageref{capturas}\\
 Conclusiones & Resultados por objetivo, límites y propuestas con criterios de comprobación. & \pageref{cierre}\\\bottomrule
 \end{tabularx}

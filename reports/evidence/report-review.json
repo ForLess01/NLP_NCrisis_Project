@@ -1,7 +1,7 @@
 {
   "scope": "SIS321 EV4, academic report and supporting evidence, 2026-12-22",
-  "pages": 48,
-  "pdf_sha256": "f3d0c3b071836aa1aefd34cb7fd1e13dca563fcd54ad034eafa79e7e37bc3c71",
+  "pages": 50,
+  "pdf_sha256": "6a8826225d319b531ebd7170912d97169f78fb3d13ce9e1942a636a9cb3c7de1",
   "compile": "XeLaTeX, shell escape disabled, cross-references resolved",
   "primary_fonts": [
     "Times New Roman"
@@ -16,7 +16,7 @@
     "Application walkthrough",
     "Rubric evidence map"
   ],
-  "visual_inspection": "Rendered and inspected all 48 pages after the layout change: sections, figures and tables flow without forced page breaks. The wording matches the 55-page version except for the glossary table title and one sentence introducing Table 2. No overfull boxes, missing characters or undefined references in final log.",
+  "visual_inspection": "Rendered and inspected all 50 pages after the APA 7 restructure. The wording matches the 48-page version except for the reference-material note, now on page 11, and one sentence introducing Figure 19. Appendix figures and tables are numbered B1-B8 and C1. No overfull boxes, missing characters or undefined references in final log.",
   "validation": {
     "indeci": "Recomputed extraction and both linking configurations on the 120 test reports from the local cache of 240; matched archived counts.",
     "department_audit": "119 labeled reports: 28 extracted, 75 literal name matches without extraction, 16 without a literal match. No inference about administrative roles.",
@@ -200,7 +200,7 @@
       ]
     },
     {
-      "figure": 20,
+      "figure": "B1",
       "path": "src/ncrisis/static/app.js",
       "lines": [
         181,
@@ -208,7 +208,7 @@
       ]
     },
     {
-      "figure": 21,
+      "figure": "B2",
       "path": "src/ncrisis/sources.py",
       "lines": [
         340,
@@ -216,7 +216,7 @@
       ]
     },
     {
-      "figure": 22,
+      "figure": "B3",
       "path": "src/ncrisis/store.py",
       "lines": [
         110,
@@ -224,7 +224,7 @@
       ]
     },
     {
-      "figure": 23,
+      "figure": "B4",
       "path": "src/ncrisis/static/field.js",
       "lines": [
         9,
@@ -232,7 +232,7 @@
       ]
     },
     {
-      "figure": 24,
+      "figure": "B5",
       "path": "src/ncrisis/static/app.js",
       "lines": [
         493,
@@ -240,7 +240,7 @@
       ]
     },
     {
-      "figure": 25,
+      "figure": "B6",
       "path": "src/ncrisis/nlp.py",
       "lines": [
         155,
@@ -248,7 +248,7 @@
       ]
     },
     {
-      "figure": 26,
+      "figure": "B7",
       "path": "src/ncrisis/assistant.py",
       "lines": [
         196,
@@ -256,7 +256,7 @@
       ]
     },
     {
-      "figure": 27,
+      "figure": "B8",
       "path": "src/ncrisis/assistant.py",
       "lines": [
         154,
@@ -265,9 +265,10 @@
     }
   ],
   "diagram_guide": {
-    "index_page": 10,
+    "index_page": 11,
     "diagrams": 13,
     "pdf_sha256": "38fb7a44a393a6c1594db0aeea86d9e14922c300b6afee912c929413f9a4d6a0",
     "source": "reports/diagramas.tex"
-  }
+  },
+  "structure": "APA 7: title page, abstract, contents, glossary and diagram guide on their own pages; the text opens on page 12 with the paper title; Method, Results, Discussion and Conclusions as level 1 headings; references and each appendix on a new page."
 }
