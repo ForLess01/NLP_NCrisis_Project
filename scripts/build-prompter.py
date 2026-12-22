@@ -21,6 +21,14 @@ def encode(path):
     return base64.b64encode(path.read_bytes()).decode('ascii')
 
 
+def slide_image(png):
+    """Use PNG for diagrams and JPEG for slides with photos, whichever is smaller."""
+    jpeg = png.with_suffix('.jpg')
+    if jpeg.stat().st_size < png.stat().st_size:
+        return 'image/jpeg;base64,' + encode(jpeg)
+    return 'image/png;base64,' + encode(png)
+
+
 def read_slides(source):
     """Return (title, stage direction, spoken text) per frame, in page order."""
     slides = []
@@ -70,8 +78,10 @@ def main():
     script = json.loads((FOLDER / 'guion.json').read_text(encoding='utf-8'))
     slides = read_slides((REPORTS / 'presentacion' / 'presentacion.tex').read_text(encoding='utf-8'))
     with tempfile.TemporaryDirectory() as temporary:
-        subprocess.run(['pdftoppm', '-r', '290', '-png', PDF, Path(temporary) / 'p'], check=True)
-        thumbs = [encode(path) for path in sorted(Path(temporary).glob('p-*.png'))]
+        target = Path(temporary) / 'p'
+        subprocess.run(['pdftoppm', '-r', '290', '-png', PDF, target], check=True)
+        subprocess.run(['pdftoppm', '-r', '290', '-jpeg', '-jpegopt', 'quality=88', PDF, target], check=True)
+        thumbs = [slide_image(path) for path in sorted(Path(temporary).glob('p-*.png'))]
     if len(thumbs) != len(slides):
         raise ValueError(f'The PDF has {len(thumbs)} pages and the source {len(slides)} frames; rebuild the slides')
     demo = script['demo']
@@ -88,7 +98,7 @@ def main():
     for name, value in values.items():
         text = json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
         page = page.replace('{{' + name + '}}', text)
-    page = page.replace('{{DEMO_PAGE}}', str(demo['page'])).replace('{{IMAGE_TYPE}}', 'image/png')
+    page = page.replace('{{DEMO_PAGE}}', str(demo['page']))
     logo = REPORTS.parent / 'src' / 'ncrisis' / 'static' / 'ncrisis.svg'
     page = page.replace('{{LOGO}}', encode(logo))
     if '{{' in page:

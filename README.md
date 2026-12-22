@@ -211,10 +211,10 @@ See [architecture](docs/architecture.md), [operations](docs/operations.md), and 
 - [Report (PDF, Spanish)](reports/NCrisis-Final-Report.pdf), with its [LaTeX source](reports/NCrisis-Final-Report.tex) and a [Markdown version](reports/NCrisis-Final-Report.md).
 - [Diagram guide (PDF, Spanish)](reports/NCrisis-Diagramas.pdf): 13 diagrams covering architecture, responsibilities, inputs, model training concepts, local calibration and inference. The [editable diagrams](reports/diagramas.tex) are shared by the report, [guide](reports/NCrisis-Diagramas.tex) and slides.
 - [Slides (PDF, Spanish)](reports/NCrisis-Presentacion.pdf) and [speaker notes](reports/NCrisis-Notas-Orador.pdf), with their [Beamer source](reports/presentacion/presentacion.tex). The ten-minute talk follows a [synthetic Puno example](reports/evidence/assistant-puno.json) and examines the [Peruvian results](reports/evidence/indeci-evaluation.json). Pages 22–29 are for questions.
-- [Speaker view (HTML, Spanish)](reports/NCrisis-Prompter.html): timed script with a separate audience window for the projector, and a recorded app demo on page 14. It is a single file that works offline. The text comes from the notes in the Beamer source; [`guion.json`](reports/presentacion/prompter/guion.json) holds timing and demo steps.
+- [Speaker view (HTML, Spanish)](reports/NCrisis-Prompter.html): timed script with an adjustable 10-minute countdown split by slide, a separate audience window for the projector, and a recorded app demo on page 14. It is a single file that works offline. The text comes from the notes in the Beamer source; [`guion.json`](reports/presentacion/prompter/guion.json) holds timing and demo steps.
 - The numbers and captures come from [`reports/evidence/v2-evidence.json`](reports/evidence/v2-evidence.json), recorded from a live USGS/GDACS session on 2026-12-14, and from the calibration evidence [`link-calibration.json`](reports/evidence/link-calibration.json) and [`jev-calibration-dsm.json`](reports/evidence/jev-calibration-dsm.json).
 
-Rebuild offline with XeLaTeX and an installed copy of Times New Roman. The slides and notes use `latexmk` with TeX Live packages (fontspec, fontawesome5, pgfplots, tcolorbox):
+Rebuild offline with XeLaTeX. The report needs an installed copy of Times New Roman; the slides bundle Montserrat. The slides and notes use `latexmk` with TeX Live packages (fontspec, fontawesome5, pgfplots, tcolorbox):
 
 ```sh
 sh scripts/build-latex-report.sh

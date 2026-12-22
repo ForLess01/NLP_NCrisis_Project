@@ -41,7 +41,8 @@
   h1 {font-size:1.4rem;letter-spacing:-.035em}
   h1 span {font-weight:450;color:var(--soft);margin-left:8px;letter-spacing:-.01em}
   .brand {width:38px;height:38px}
-  .clock {font-size:1.25rem;font-weight:650;min-width:5ch}
+  #clock {font-size:1.25rem;font-weight:650;gap:7px}
+  #countdown.over,#pace.over {color:var(--cue)}
   .secondary {color:var(--soft);font-size:.94rem;font-weight:500}
   .status {gap:24px}
   .tools {gap:8px}
@@ -75,7 +76,14 @@
   footer {background:var(--surface);border-top:1px solid var(--line)}
   .meter {height:4px;background:var(--line)}
   #fill {height:100%;background:var(--mint);width:0}
-  footer .wrap {min-height:94px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+  .budget {width:min(100%,1560px);margin:auto;padding:10px clamp(20px,4vw,68px) 0;font-size:.94rem;font-weight:550}
+  #pace {color:var(--soft);white-space:nowrap}
+  #segments {display:flex;gap:3px;height:10px;margin-top:7px}
+  #segments span {flex-basis:0;min-width:0;background:var(--line);border-radius:2px;overflow:hidden}
+  #segments .current {outline:2px solid var(--ink);outline-offset:1px}
+  #segments i {display:block;height:100%;width:0;background:var(--mint)}
+  #segments .late i {background:var(--cue)}
+  footer .wrap {min-height:80px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
   footer button {background:var(--navy)}
   #help {justify-self:end}
   #play {background:var(--mint);color:var(--navy);min-width:148px;border-color:transparent}
@@ -103,6 +111,8 @@
   .settings>div,.settings>label {display:flex;align-items:center;justify-content:space-between;
     border-bottom:1px solid var(--line);min-height:68px;padding:8px 0;gap:12px}
   input {width:24px;height:24px;accent-color:var(--mint)}
+  #limit {width:84px;height:48px;font:inherit;font-weight:600;text-align:center;color:inherit;background:var(--navy);
+    border:1px solid var(--line);border-radius:10px}
   .links {flex-wrap:wrap;margin-block:16px}
   .links a {background:var(--navy)}
   .key {color:var(--cue)}
@@ -152,7 +162,8 @@
       justify-content:start;text-align:left;padding:4px 0;font-size:.88rem;font-weight:500;color:var(--soft)}
     #mini img {width:80px;border-radius:4px}
     #mini span {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-    footer .wrap {min-height:74px;gap:8px;grid-template-columns:minmax(0,1fr) auto}
+    .budget {padding:8px 18px 0;font-size:.85rem}
+    footer .wrap {min-height:68px;gap:8px;grid-template-columns:minmax(0,1fr) auto}
     footer .transport {display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}
     #play,#prev,#next,#help {min-width:48px;padding-inline:6px}
     #help span {display:none}
@@ -172,7 +183,9 @@
   }
   @media(max-height:545px) {
     main.wrap {padding-block:6px}
-    #mini,.stage svg {display:none}
+    #mini,.stage svg,.budget .row {display:none}
+    .budget {padding-top:5px}
+    #segments {height:6px;margin-top:0}
     .stage {margin-top:4px;font-size:.92rem}
     #copy {font-size:calc(1.45rem * var(--size));margin-top:8px;min-height:80px}
     header>.wrap,footer .wrap {min-height:54px}
@@ -196,7 +209,7 @@
       <h1>NCrisis <span>Guion</span></h1>
     </div>
     <div class="row status">
-      <div class="clock" aria-label="Tiempo transcurrido"><span id="elapsed">00:00</span><span class="secondary total"> / <span id="total"></span></span></div>
+      <button id="clock" aria-haspopup="dialog" title="Cambiar el tiempo total"><span id="countdown" role="timer"></span><span class="secondary total">de <span id="total"></span></span></button>
       <div class="row tools">
         <button id="audience" aria-label="Abrir la ventana del público" aria-pressed="false" title="Abrir la ventana del público">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg><span>Público</span>
@@ -227,8 +240,8 @@
     </button>
     <h2 id="title"></h2>
     <div class="times">
-      <div class="row spread"><span class="secondary">Inicio previsto</span><span id="start"></span></div>
-      <div class="row spread"><span class="secondary" id="targetName"></span><span id="target"></span></div>
+      <div class="row spread"><span class="secondary">Reloj al empezar</span><span id="start"></span></div>
+      <div class="row spread"><span class="secondary">Reloj al terminar</span><span id="target"></span></div>
     </div>
     <div class="next"><span class="secondary">A continuación</span><p id="up"></p></div>
     <div class="next" id="audiencePreview" hidden>
@@ -239,6 +252,10 @@
 </main>
 <footer>
   <div class="meter"><div id="fill"></div></div>
+  <div class="budget">
+    <div class="row spread"><span id="deadline"></span><span id="pace"></span></div>
+    <div id="segments" role="img" aria-label="Tiempo de la exposición dividido por diapositiva"></div>
+  </div>
   <div class="wrap">
     <div class="secondary hide-small" id="state">Listo</div>
     <div class="row transport">
@@ -260,6 +277,8 @@
 <dialog id="settings" aria-labelledby="settingsHead">
   <div class="row spread top"><h2 id="settingsHead">Ajustes de lectura</h2><button data-close>Cerrar</button></div>
   <div class="pad settings">
+    <div><label for="limit">Tiempo total (minutos)</label><div class="row"><button id="lessTime" aria-label="Quitar un minuto">−</button><input id="limit" type="number" min="1" max="90" step="0.5" inputmode="decimal"><button id="moreTime" aria-label="Agregar un minuto">+</button></div></div>
+    <p class="secondary">El tiempo de cada diapositiva se ajusta en proporción. Al recargar la página vuelve a 10 minutos.</p>
     <div><span>Tamaño del texto</span><div class="row"><button id="smaller" aria-label="Reducir el texto">A−</button><output id="scale"></output><button id="larger" aria-label="Ampliar el texto">A+</button></div></div>
     <label>Velocidad de desplazamiento<select id="speed"><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label>
     <label>Desplazar el texto al leer<input id="scroll" type="checkbox"></label>
@@ -287,6 +306,7 @@
       <li>+ / −: tamaño del texto. I: índice. G: esta guía. Escape: cerrar. Pulse la miniatura para ampliarla.</li>
       <li>Arrastrar el texto detiene el desplazamiento de ese paso; el reloj continúa. Abrir un panel pausa la lectura.</li>
       <li id="speakerSchedule"></li>
+      <li>La barra dividida muestra el tiempo de cada diapositiva. El tramo con borde es la actual; si el avance lo supera, continúa en naranja y se indica el atraso.</li>
       <li>Las páginas de apoyo no tienen tiempo asignado. Use el índice para saltar a la que responda la pregunta del jurado.</li>
     </ul>
   </div>
@@ -316,7 +336,7 @@ const clips = {{CLIPS}};
 // Each demo step: title, clip, and captions as [clip second, text]. The first cue shows the slide.
 const demoSteps = {{DEMO}};
 const $ = id => document.getElementById(id);
-const imageData = encoded => "data:{{IMAGE_TYPE}};base64," + encoded;
+const imageData = encoded => "data:" + encoded;
 const messageOrigin = location.protocol === "file:" ? "*" : location.origin;
 
 const DEMO_PAGE = {{DEMO_PAGE}};
@@ -460,17 +480,35 @@ else startPresenter();
 function startPresenter() {
   const two = n => String(n).padStart(2, "0");
   const time = seconds => `${two(Math.floor(seconds / 60))}:${two(Math.floor(seconds % 60))}`;
-  const starts = [0];
-  for (const cue of cues) starts.push(starts.at(-1) + cue[1]);
+  const planned = cues.reduce((sum, cue) => sum + cue[1], 0);
+  let limit = 600;
+  // Cue times keep their planned proportions, whatever the chosen limit is.
+  const cueTime = index => cues[index][1] * limit / planned;
+  const startOf = index => cues.slice(0, index).reduce((sum, cue) => sum + cue[1], 0) * limit / planned;
+  const clockAt = seconds => time(Math.max(0, Math.round(limit - seconds)));
   // The timed talk, then untimed slides for questions. Playback stops between both.
   const parts = {{PARTS}}.map(part => ({...part, firstCue: cues.findIndex(cue => cue[0] === part.page)}));
   const partAt = index => parts.findLast(part => part.firstCue <= index);
-  $("speakerSchedule").textContent = `La exposición dura ${time(starts.at(-1))}.`;
   const sections = {{SECTIONS}};
   const copy = $("copy");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   $("scroll").checked = !motion.matches;
-  $("total").textContent = time(starts.at(-1));
+  // One segment per timed slide; a slide may hold several cues.
+  const segments = [];
+  cues.forEach(([page, seconds], index) => {
+    if (!seconds) return;
+    if (segments.at(-1)?.page === page) {
+      segments.at(-1).last = index;
+      return;
+    }
+    const bar = document.createElement("span");
+    bar.append(document.createElement("i"));
+    $("segments").append(bar);
+    segments.push({page, first:index, last:index, bar});
+  });
+  for (const {first, last, bar} of segments) {
+    bar.style.flexGrow = cues.slice(first, last+1).reduce((sum, cue) => sum + cue[1], 0);
+  }
   let position = 0, totalSeconds = 0, cueSeconds = 0, size = 100;
   let running = false, lastTick = 0, frame = 0, follow = true;
   let audienceWindow = null, audienceToken = "", audienceReady = false, connectTimer;
@@ -537,7 +575,7 @@ function startPresenter() {
       $("list").append(section);
     }
     const button = document.createElement("button");
-    for (const text of [two(page), title, seconds ? time(starts[index]) : "Apoyo"]) {
+    for (const text of [two(page), title, seconds ? "" : "Apoyo"]) {
       const span = document.createElement("span");
       span.textContent = text;
       button.append(span);
@@ -549,6 +587,50 @@ function startPresenter() {
     $("list").append(button);
     return button;
   });
+
+  function renderTimes() {
+    $("total").textContent = time(limit);
+    $("limit").value = limit / 60;
+    $("lessTime").disabled = limit <= 60;
+    $("moreTime").disabled = limit >= 5400;
+    $("speakerSchedule").textContent = `La exposición dura ${time(limit)}. Toque el reloj para cambiar el tiempo.`;
+    entries.forEach((entry, index) => {
+      if (cues[index][1]) entry.lastElementChild.textContent = clockAt(startOf(index));
+    });
+    document.querySelector(".times").hidden = !cues[position][1];
+    $("start").textContent = clockAt(startOf(position));
+    $("target").textContent = clockAt(startOf(position+1));
+    const segment = segments.find(item => item.page === cues[position][0]);
+    $("deadline").textContent = segment ?
+      `Terminar PDF ${two(segment.page)} al llegar a ${clockAt(startOf(segment.last+1))}` : "Páginas de apoyo, sin tiempo asignado";
+  }
+  function setLimit(minutes) {
+    if (Number.isFinite(minutes) && minutes > 0) limit = Math.round(Math.min(90, Math.max(1, minutes)) * 60);
+    renderTimes();
+    paint();
+  }
+  function paintBudget() {
+    const remaining = Math.ceil(limit - totalSeconds);
+    $("countdown").textContent = remaining < 0 ? "−" + time(-remaining) : time(remaining);
+    $("countdown").classList.toggle("over", remaining < 0);
+    const current = segments.findIndex(item => item.page === cues[position][0]);
+    segments.forEach(({first, last, bar}, index) => {
+      const from = startOf(first), to = startOf(last+1);
+      const share = Math.min(1, Math.max(0, (totalSeconds - from) / (to - from)));
+      bar.firstElementChild.style.width = share * 100 + "%";
+      bar.classList.toggle("current", index === current);
+      bar.classList.toggle("late", current >= 0 && index > current && share > 0);
+    });
+    let pace = "", late = false;
+    if (current >= 0) {
+      const left = Math.ceil(startOf(segments[current].last+1) - totalSeconds);
+      const ahead = Math.floor(startOf(segments[current].first) - totalSeconds);
+      late = left < 0;
+      pace = late ? `Atraso ${time(-left)}` : ahead > 0 ? `Adelanto ${time(ahead)}` : `Quedan ${time(left)}`;
+    }
+    $("pace").textContent = pace;
+    $("pace").classList.toggle("over", late);
+  }
 
   function renderCue() {
     const [page, , title, action, ...speech] = cues[position];
@@ -572,10 +654,7 @@ function startPresenter() {
       img.src = imageData(thumbs[page-1]);
       img.alt = `PDF ${page}: ${title}`;
     });
-    $("start").textContent = time(starts[position]);
     const nextPart = parts[parts.indexOf(part)+1];
-    $("targetName").textContent = nextPart ? "Cierre previsto" : "Duración";
-    $("target").textContent = time(starts[nextPart?.firstCue ?? cues.length]);
     $("pdf").href = "NCrisis-Presentacion.pdf#page=" + page;
     const next = cues[position+1];
     const handoff = nextPart?.firstCue === position+1;
@@ -590,13 +669,14 @@ function startPresenter() {
       if (position === i) btn.setAttribute("aria-current","step");
       else btn.removeAttribute("aria-current");
     });
+    renderTimes();
     updateControls();
     updateAudience();
     paint();
   }
 
   // Slides for questions have no target time and never finish on their own.
-  function cueDone() { return cues[position][1] > 0 && cueSeconds >= cues[position][1]; }
+  function cueDone() { return cues[position][1] > 0 && cueSeconds >= cueTime(position); }
   function updateControls() {
     $("play").querySelector("path").setAttribute("d",running ? "M5 3h5v18H5z M14 3h5v18h-5z" : "M5 3v18l15-9z");
     const ended = $("auto").checked && cueDone();
@@ -610,11 +690,11 @@ function startPresenter() {
   copy.addEventListener("scroll",fade);
   window.addEventListener("resize",fade);
   function paint() {
-    const duration = cues[position][1];
+    const duration = cueTime(position);
     const remaining = Math.ceil(duration - cueSeconds);
     $("left").classList.toggle("over", duration > 0 && remaining <= 0);
     $("left").textContent = !duration ? "Sin límite" : remaining > 0 ? time(remaining) : remaining === 0 ? "Tiempo" : "+" + time(-remaining);
-    $("elapsed").textContent = time(totalSeconds);
+    paintBudget();
     $("fill").style.width = (duration ? Math.min(100, cueSeconds * 100 / duration) : 0) + "%";
     if (running && duration && follow && $("scroll").checked) {
       const progress = (cueSeconds * Number($("speed").value) / duration - .08) / .79;
@@ -675,6 +755,13 @@ function startPresenter() {
   $("index").onclick = () => panel("contents");
   $("preview").onclick = $("mini").onclick = () => panel("zoom");
   $("options").onclick = () => panel("settings");
+  $("clock").onclick = () => {
+    panel("settings");
+    $("limit").select();
+  };
+  $("limit").onchange = () => setLimit($("limit").valueAsNumber);
+  $("lessTime").onclick = () => setLimit(limit / 60 - 1);
+  $("moreTime").onclick = () => setLimit(limit / 60 + 1);
   $("help").onclick = () => panel("guide");
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
   $("smaller").onclick = () => resizeText(-10);

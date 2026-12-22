@@ -4,9 +4,10 @@
 % =============================================================================
 
 \usepackage{fontspec}
-\setmainfont{Times New Roman}
-\setsansfont{Times New Roman}
-\setmonofont{Times New Roman}
+% Montserrat es más ancha que Times: la escala mantiene un tamaño visual equivalente a 12 pt.
+\newcommand{\fuente}[1]{#1{Montserrat}[Path=assets/fuentes/,Extension=.ttf,Scale=.84,
+  UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]}
+\fuente{\setmainfont}\fuente{\setsansfont}\fuente{\setmonofont}
 \usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
 \usepackage{amsmath,amssymb}
 \usepackage{microtype}
@@ -65,40 +66,36 @@
 \AtBeginDocument{\hyphenpenalty=10000\exhyphenpenalty=10000}
 \newcommand{\gq}{\ensuremath{\geq}}
 
-% Barra de progreso, acento de esquina y logotipo en diapositivas de contenido
-\newsavebox{\logounap}
-\sbox{\logounap}{\includegraphics[height=8.5mm]{Logo_UNAP.png}}
-\newsavebox{\logosis}
-\sbox{\logosis}{\includegraphics[height=8.5mm]{Sistemas.png}}
+% Barra de progreso, membrete y logotipo en diapositivas de contenido
 \newsavebox{\logounapL}
 \sbox{\logounapL}{\includegraphics[height=17mm]{Logo_UNAP.png}}
 \newsavebox{\logosisL}
 \sbox{\logosisL}{\includegraphics[height=17mm]{Sistemas.png}}
 \newsavebox{\logoncrisis}
-\sbox{\logoncrisis}{\includegraphics[height=2.8mm]{NCrisis_Logo.pdf}}
+\sbox{\logoncrisis}{\includegraphics[height=9mm]{NCrisis_Logo.pdf}}
 
+% Un membrete por bloque: color y foto propios (assets/membretes/bloque-N.jpg)
+\newcommand{\bloque}{\ifnum\insertsectionnumber<1 1\else\insertsectionnumber\fi}
 \setbeamertemplate{background}{%
   \begin{tikzpicture}
     \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
     \fill[rulegray!70] (0,0) rectangle (\paperwidth,1.1mm);
     \pgfmathsetmacro{\progw}{min(1,\insertframenumber/\inserttotalframenumber)}
     \fill[berry] (0,0) rectangle (\progw\paperwidth,1.1mm);
-    \fill[amethyst] (0,\paperheight) rectangle (2.2mm,\paperheight-15mm);
-    \node[anchor=north east,inner sep=0pt] at (\paperwidth-6mm,\paperheight-4.5mm) {\usebox{\logounap}};
+    \node[anchor=north west,inner sep=0pt] at (0,\paperheight) {\includegraphics[width=\paperwidth,height=10mm]{membretes/bloque-\bloque.jpg}};
+    \node[anchor=west,inner sep=0pt,text=white,font=\fontsize{8.5}{10}\selectfont\bfseries] at (9mm,\paperheight-5mm)
+      {\insertsectionnumber\hspace{2.6mm}\insertsectionhead};
+    \node[anchor=north east,inner sep=0pt] at (\paperwidth-9mm,\paperheight-14mm) {\usebox{\logoncrisis}};
   \end{tikzpicture}%
 }
 
 \makeatletter
 \setbeamertemplate{frametitle}{%
-  \vspace*{4.2mm}%
-  \begin{minipage}[t]{\dimexpr\textwidth-14mm\relax}
-    {\fontsize{7}{8}\selectfont\bfseries\color{berry}%
-      \ifnum\insertsectionnumber=0 Presentación\else
-      \ifnum\insertsectionnumber<10 0\fi\insertsectionnumber\enspace\textperiodcentered\enspace\insertsectionhead\fi\par}%
-    \vspace{0.9mm}%
-    {\fontsize{16}{19}\selectfont\bfseries\color{amethyst}\insertframetitle\par}%
+  \vspace*{6.6mm}%
+  \begin{minipage}[t]{\dimexpr\textwidth-14mm\relax}\raggedright
+    {\fontsize{16}{18.5}\selectfont\bfseries\color{amethyst}\insertframetitle\par}%
     \ifx\insertframesubtitle\@empty\else
-      \vspace{0.5mm}{\footnotesize\color{muted}\insertframesubtitle\par}%
+      \vspace{0.6mm}{\footnotesize\color{muted}\insertframesubtitle\par}%
     \fi
   \end{minipage}%
   \par\vspace{1.2mm}%
@@ -106,10 +103,8 @@
 \makeatother
 
 \setbeamertemplate{footline}{%
-  \leavevmode\hbox to\paperwidth{%
-    \hspace*{9mm}{\fontsize{6.2}{7}\selectfont\color{muted}Rendo Alfonte Tarqui\enspace\textperiodcentered\enspace UNAP · Ingeniería de Sistemas}%
-    \hfill\raisebox{-0.55mm}{\usebox{\logoncrisis}}\hspace*{1.2mm}{\fontsize{6.2}{7}\selectfont\color{muted}NCrisis 2.0 · Procesamiento de Lenguaje Natural}%
-    \hfill{\fontsize{7}{8}\selectfont\color{berry}\bfseries\insertframenumber}{\fontsize{6.2}{7}\selectfont\color{muted}\,/\,\inserttotalframenumber}\hspace*{9mm}}%
+  \leavevmode\hbox to\paperwidth{\hfill
+    {\fontsize{7.5}{8}\selectfont\color{berry}\bfseries\insertframenumber}{\fontsize{6.5}{7}\selectfont\color{muted}\,/\,\inserttotalframenumber}\hspace*{9mm}}%
   \vspace*{3.4mm}%
 }
 

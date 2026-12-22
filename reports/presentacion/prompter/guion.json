@@ -11,8 +11,9 @@
   ],
   "sections": {
     "1": "Apertura",
-    "2": "Problema y objetivos",
-    "4": "Diseño e implementación",
+    "2": "Problema y propuesta",
+    "6": "Modelos y datos",
+    "10": "Vínculos y respuestas",
     "14": "Demo de la aplicación",
     "15": "Resultados y análisis crítico",
     "20": "Aplicación y conclusiones",
@@ -155,7 +156,7 @@
         "seconds": 8,
         "direction": "Señalar el aviso de la captura. Al avanzar, el público pasa a la aplicación.",
         "speech": [
-          "Esta captura muestra dos partes de Lima. Ahora repito el caso en la *aplicación*, con los de Puno."
+          "Esta captura muestra la respuesta para los dos partes de Puno. Ahora recorro los pasos en la *aplicación*."
         ]
       },
       {

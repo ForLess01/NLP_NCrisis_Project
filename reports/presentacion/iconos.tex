@@ -1,0 +1,60 @@
+% Imágenes e íconos de la presentación. Procedencia y licencias: assets/CREDITOS.md
+% Los diagramas se comparten con el informe (../diagramas.tex). Aquí se dibujan sin cajas
+% y con un ícono junto a los pasos que nombran una tecnología, una fuente o un objeto.
+\newcommand{\icono}[2][7.6mm]{\includegraphics[width=#1,height=#1,keepaspectratio]{iconos/#2}}
+\newcommand{\emoji}[2][4.6mm]{\raisebox{-.22\height}{\icono[#1]{#2}}}
+\newcommand{\creditofoto}[1]{\node[anchor=south east,fill=amethyst,fill opacity=.78,text opacity=1,text=white,
+  inner xsep=1.6mm,inner ysep=.9mm,font=\fontsize{6.5}{7.5}\selectfont]
+  at ([xshift=-5mm,yshift=4mm]current page.south east) {#1};}
+
+\tikzset{
+  ncbase/.style={font=\fontsize{12}{13.6}\selectfont,align=left,text=ncInk,inner sep=1.4mm},
+  inicio/.style={ncbase},paso/.style={ncbase},externo/.style={ncbase,text=ncGray},
+  salida/.style={ncbase,text=ncGreen},aviso/.style={ncbase,text=ncRed},
+  test/.append style={fill=white}
+}
+\renewcommand{\ncFila}[3]{%
+  \ifnum#1>0 \draw[rulegray,line width=.8pt] (-.38,#1) ++(0,1.27cm) -- ++(18.4cm,0);\fi
+  \node[rotulo] at (-.36,#1) {#2};}
+
+% \ncPara{título del paso}{archivo}: el título identifica el nodo en los diagramas.
+\newcommand{\ncPara}[2]{\expandafter\def\csname nc@para@#1\endcsname{#2}}
+\makeatletter
+\let\ncNegrita\textbf
+\def\ncConIcono#1{\hspace*{9.6mm}\llap{\raisebox{-5.1mm}[0pt][0pt]{\makebox[8mm][c]{\icono{\csname nc@para@#1\endcsname}}}\hspace{1.6mm}}\ncNegrita{#1}\\\hspace*{9.6mm}}
+\def\ncSinIcono#1{\ncNegrita{#1}\\}
+\def\ncTitulo#1\\{\ifcsname nc@para@#1\endcsname\expandafter\ncConIcono\else\expandafter\ncSinIcono\fi{#1}}
+\newcommand{\ncIlustrado}[2][5.05cm]{%
+  \begin{tikzpicture}[x=#1,y=-2.54cm]
+    \let\textbf\ncTitulo\colorlet{ncFog}{white}%
+    \csname nc@#2\endcsname
+  \end{tikzpicture}}
+\makeatother
+
+% Arquitectura y entradas
+\ncPara{Navegador}{javascript}\ncPara{API local}{fastapi}\ncPara{Análisis}{python}
+\ncPara{COEN y catálogos}{indeci}\ncPara{Asistente y citas}{../NCrisis_Logo}
+\ncPara{SQLite · almacenamiento local}{sqlite}\ncPara{Motores locales}{huggingface}
+\ncPara{PDF del COEN}{indeci}\ncPara{Carga propia}{memo}\ncPara{USGS y GDACS}{usgs}
+\ncPara{Guardar en SQLite}{sqlite}\ncPara{Rechazar}{no}
+% Modelos
+\ncPara{Oración original}{ola}\ncPara{Modelo descargado}{huggingface}\ncPara{Codificar un parte}{documento}
+\ncPara{Codificar}{huggingface}\ncPara{Texto por comparar}{documento}\ncPara{Ordenar pasajes}{clip}
+\ncPara{Contexto previo}{ola}\ncPara{Qwen ya entrenado}{qwen}\ncPara{Predecir un token}{qwen}
+\ncPara{Primera cita}{documento}\ncPara{Omitir el borrador}{no}\ncPara{Mostrar el texto}{si}
+\ncPara{Selección local}{ollama}\ncPara{Detener la solicitud}{mano}\ncPara{Rechazar la salida}{no}
+% Calibración, extracción y consulta
+\ncPara{240 reportes}{indeci}\ncPara{120 anteriores}{candado}\ncPara{Medir con hora}{tiempo}
+\ncPara{Ningún corte apto}{no}
+\ncPara{Texto de entrada}{documento}\ncPara{Peligro}{ola}\ncPara{Lugar}{lugar}\ncPara{Cantidad y unidad}{casa}
+\ncPara{Separar oraciones}{tijera}\ncPara{Marcar ambigüedad}{aviso}\ncPara{Una sola clase}{si}
+\ncPara{Pregunta}{pregunta}\ncPara{Aviso y citas}{aviso}\ncPara{Qwen opcional}{qwen}
+\ncPara{Responder con citas}{clip}\ncPara{Sin evidencia}{lupa}
+% Vínculos, revisión y Jev
+\ncPara{Publica el parte}{indeci}\ncPara{Extrae menciones}{../NCrisis_Logo}\ncPara{Propone un par}{enlace}
+\ncPara{Coteja los partes}{lupa}\ncPara{Decide y justifica}{tecnico}\ncPara{Guarda la revisión}{sqlite}
+\ncPara{Original disponible}{documento}
+\ncPara{Mención nueva}{documento}\ncPara{Propuesta fuerte}{enlace}
+\ncPara{Revisión humana}{tecnico}\ncPara{Excluir el par}{no}
+\ncPara{Reporte y candidatos}{documento}\ncPara{Abstención total}{mano}\ncPara{Error de formato}{no}
+\ncPara{Aceptar candidato}{si}\ncPara{Rechazar candidato}{no}
