@@ -294,3 +294,96 @@ test('disabled Ollama stays unavailable in analysis and evaluation controls', as
   await expect(page.getByText('disabled by user',{exact:true})).toBeVisible();
   await expect(page.getByText('vercel_gateway · https://ai-gateway.vercel.sh/typesafe/v1/systemone')).toBeVisible();
 });
+
+test('language switcher toggles full ES/EN interface and persists across reload', async ({page}) => {
+  await page.route('**/api/overview', route => route.fulfill({json:emptyOverview}));
+  await page.goto(base);
+  const switcher = page.getByRole('group', {name:'Interface language'});
+  await expect(switcher.getByRole('button', {name:'EN'})).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#subtitle')).toContainText('Live snapshot');
+  await expect(page.getByRole('list', {name:'Workspace workflow steps'})).toBeVisible();
+
+  await switcher.getByRole('button', {name:'ES'}).click();
+  await expect(page.locator('html')).toHaveAttribute('lang','es');
+  await expect(page.getByRole('heading', {name:'Resumen', level:1})).toBeVisible();
+  await expect(page.locator('#subtitle')).toContainText('Panorama actual');
+  await expect(page.getByRole('heading', {name:'Primeros pasos'})).toBeVisible();
+  await expect(page.getByRole('link', {name:'Fuentes en vivo', exact:true})).toBeVisible();
+  await expect(page.getByRole('link', {name:'Revisión humana', exact:true})).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang','es');
+  await expect(page.getByRole('heading', {name:'Resumen', level:1})).toBeVisible();
+
+  await page.getByRole('link', {name:'Agregar reportes', exact:true}).click();
+  await expect(page.getByText('Paso 1 · Guardar reportes')).toBeVisible();
+  await expect(page.getByText('Paso 2 · Extraer eventos')).toBeVisible();
+  await expect(page.getByText('¿Qué proveedor conviene elegir?')).toBeVisible();
+
+  await page.getByRole('group', {name:'Idioma de la interfaz'}).getByRole('button', {name:'EN'}).click();
+  await expect(page.locator('html')).toHaveAttribute('lang','en');
+  await expect(page.getByRole('heading', {name:'Add reports', level:1})).toBeVisible();
+});
+
+test('Spanish browser locale starts directly in Spanish without horizontal overflow', async ({browser}) => {
+  const context = await browser.newContext({locale:'es-ES', viewport:{width:375,height:812}});
+  const page = await context.newPage();
+  await page.goto(base);
+  await expect(page.locator('html')).toHaveAttribute('lang','es');
+  await expect(page.getByRole('heading', {name:'Resumen', level:1})).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await context.close();
+});
+
+test('full Spanish workflow: USGS/GDACS pair -> Assistant shows places -> localized Human review -> consolidated Incident -> Evaluation metrics', async ({browser}) => {
+  const context = await browser.newContext({locale:'es-ES', viewport:{width:1280,height:900}});
+  const page = await context.newPage();
+  const rows = [
+    {source_namespace:'usgs',source_id:'us7000-ovalle',text:'M 4.6 - 24 km WSW of Ovalle, Chile (earthquake)',language:'en',country:'24 km WSW of Ovalle, Chile',lat:-30.67,lon:-71.43,event_time:'2026-12-13T12:41:11+00:00'},
+    {source_namespace:'gdacs',source_id:'EQ-ovalle',text:'Green M 4.6 Earthquake in Chile at: 13 Dec 2026 12:41:11.',language:'en',country:'Chile',lat:-30.68,lon:-71.42,event_time:'2026-12-13T12:41:11+00:00'}
+  ];
+  await page.goto(base+'/#ingest');
+  await page.getByLabel('Seleccionar CSV o JSONL').setInputFiles({name:'ovalle.jsonl',mimeType:'application/jsonl',buffer:Buffer.from(rows.map(r => JSON.stringify(r)).join('\n'))});
+  await page.getByRole('button', {name:'Importar archivo'}).click();
+  await expect(page.getByRole('status')).toContainText('2 insertados');
+  await page.getByRole('button', {name:'Analizar reportes pendientes'}).click();
+  await expect(page.getByRole('status')).toContainText('Proceso finalizado',{timeout:20000});
+
+  await page.getByRole('link', {name:'Asistente', exact:true}).click();
+  await page.getByText('Ajustes', {exact:true}).click();
+  await page.getByLabel('Motor de búsqueda').selectOption('lexical');
+  await page.getByText('Ajustes', {exact:true}).click();
+  const q = page.getByRole('textbox', {name:'Pregunta'});
+  await q.fill('¿Dónde se reporta terremoto?');
+  await q.press('Enter');
+  await expect(page.locator('.reply').last()).toContainText('24 km WSW of Ovalle, Chile');
+
+  await page.getByRole('link', {name:'Revisión humana', exact:true}).click();
+  const card = page.locator('.review-card').filter({hasText:'Ovalle, Chile'}).first();
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('Evidencia fuerte de coincidencia; requiere confirmación humana');
+  await expect(card).not.toContainText('Strong candidate evidence');
+  await expect(card).toContainText('usgs / us7000-ovalle');
+  await expect(card).toContainText('gdacs / EQ-ovalle');
+  await card.getByRole('textbox', {name:'Justificación de revisión'}).fill('Mismo sismo M 4.6 en Ovalle, Chile el 2026-12-13.');
+  await card.getByRole('button', {name:'Mismo incidente'}).click();
+  await expect(page.getByRole('status')).toContainText('Decisión registrada');
+
+  await page.getByRole('link', {name:'Evaluación', exact:true}).click();
+  await page.getByLabel('JSON gold anotado').fill(goldJson);
+  await page.getByRole('button', {name:'Ejecutar evaluación', exact:true}).click();
+  const latestEval = page.locator('.evaluation-result').first();
+  await expect(latestEval).toContainText('inline-gold',{timeout:15000});
+  await latestEval.locator('summary').click();
+  await expect(latestEval).toContainText('relevancia');
+  await expect(latestEval).toContainText('fragmentos');
+  await expect(latestEval).toContainText('pares');
+
+  // Verify evidence dialog closes automatically on route navigation
+  await page.getByRole('link', {name:'Documentos', exact:true}).click();
+  await page.getByRole('button', {name:'Ver evidencia'}).first().click();
+  await expect(page.locator('dialog#detail')).toHaveAttribute('open', '');
+  await page.goto(base+'/#overview');
+  await expect(page.locator('dialog#detail')).not.toHaveAttribute('open', '');
+  await context.close();
+});

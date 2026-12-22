@@ -7,25 +7,32 @@
   <link rel="icon" href="/static/ncrisis.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/field.css">
+  <script src="/static/i18n.js" defer></script>
   <script src="/static/field.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to workbench</a>
+  <a id="skip-link" class="skip" href="#main">Skip to workbench</a>
   <div class="shell">
     <aside class="sidebar">
-      <a class="brand" href="#overview" aria-label="NCrisis overview">
+      <a id="brand-link" class="brand" href="#overview" aria-label="NCrisis overview">
         <img src="/static/ncrisis.svg" alt="" width="38" height="38">NCrisis
       </a>
       <button id="menu" class="tool" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"></button>
       <nav id="navigation" aria-label="Main navigation"></nav>
-      <div class="sidebar-note"><span id="connection">Connecting…</span><span>v2.0</span></div>
     </aside>
     <div class="workspace">
       <main id="main" tabindex="-1">
         <header class="page-heading">
-          <h1 id="title">Overview</h1>
+          <div class="page-title">
+            <h1 id="title">Overview</h1>
+            <p id="subtitle" class="page-subtitle"></p>
+          </div>
           <div class="page-actions">
+            <div id="lang-switch" class="lang-switch" role="group" aria-label="Interface language">
+              <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+              <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
+            </div>
             <button id="refresh" class="tool" aria-label="Refresh workspace" title="Refresh"></button>
             <a class="tool" id="export" href="/api/export" download aria-label="Export evidence" title="Export evidence"></a>
             <a id="ask-link" class="button" href="#assistant">Ask NCrisis</a>

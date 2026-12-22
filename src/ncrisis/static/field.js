@@ -1,7 +1,8 @@
 'use strict';
 
 function fieldMap({points, mapped}) {
-  const image = svgEl('svg', {viewBox:'0 0 360 180',class:'atlas', 'aria-label':'Report coordinates',role:'img'});
+  const {t} = window.i18n;
+  const image = svgEl('svg', {viewBox:'0 0 360 180',class:'atlas', 'aria-label':t('map.aria'),role:'img'});
   image.append(svgEl('image',{href:'/static/land.svg',width:360,height:180}));
   const groups = new Map();
   for (const p of points) {
@@ -11,7 +12,7 @@ function fieldMap({points, mapped}) {
   }
   const report = el('div',{class:'map-report','aria-live':'polite'});
   const picker = select([...groups].map(([key,rows]) => [key,`${rows[0].country || key} · ${rows[0].source_id}${rows.length>1?' +'+(rows.length-1):''}`]),'');
-  picker.setAttribute('aria-label','Mapped reports');
+  picker.setAttribute('aria-label',t('map.pickerAria'));
   const markers = new Map();
   let zoom = 1;
   function position() {
@@ -25,7 +26,9 @@ function fieldMap({points, mapped}) {
     for (const [key,marker] of markers) {
       const r = groups.get(key)[0];
       marker.setAttribute('transform',`translate(${180+r.lon} ${90-r.lat}) scale(${1/zoom})`);
-      marker.classList.toggle('selected',key===picker.value);
+      const isSelected = key===picker.value;
+      marker.classList.toggle('selected',isSelected);
+      if (isSelected) image.append(marker);
     }
     plus.disabled=zoom===8;
     minus.disabled=zoom===1;
@@ -34,8 +37,8 @@ function fieldMap({points, mapped}) {
     picker.value=key;
     const rows=groups.get(key);
     report.replaceChildren(...rows.map(row=>el('div',{class:'pin-row'},
-      el('div',{},el('small',{},`${row.source_id} · ${row.event_time?.slice(0,10) || 'Date unknown'}${row.synthetic?' · Synthetic':''}`),
-        el('p',{},row.preview)),button('Open source',()=>showDocument(row.id),true,'arrow-up-right'))));
+      el('div',{},el('small',{},`${row.source_id} · ${row.event_time?.slice(0,10) || t('map.dateUnknown')}${row.synthetic?' · '+t('map.synthetic'):''}`),
+        el('p',{},row.preview)),button(t('map.openSource'),()=>showDocument(row.id),true,'arrow-up-right'))));
     position();
   }
   for (const [key,rows] of groups) {
@@ -47,48 +50,50 @@ function fieldMap({points, mapped}) {
   }
   const plus=button(icon('plus'),()=>{zoom*=2;position();},true);
   const minus=button(icon('minus'),()=>{zoom/=2;position();},true);
-  plus.setAttribute('aria-label','Zoom in on selected location');
-  minus.setAttribute('aria-label','Zoom out');
+  plus.setAttribute('aria-label',t('map.zoomInAria'));
+  minus.setAttribute('aria-label',t('map.zoomOutAria'));
   picker.addEventListener('change',()=>choose(picker.value));
   if(points.length) choose(groups.keys().next().value);
-  else report.append(el('p',{},'Reports with coordinates appear here: USGS and GDACS provide them, or add lat and lon in your files.'));
-  return panel('Report map',el('div',{class:'map-body'},
+  else report.append(el('p',{},t('map.empty')));
+  return panel(t('map.title'),el('div',{class:'map-body'},
     el('div',{class:'map-canvas'},image,points.length?el('div',{class:'map-zoom'},plus,minus):null),
-    report,mapped>points.length?el('small',{},`Showing ${points.length} of ${mapped} mapped reports`):null),
-    points.length?picker:'No mapped reports','world');
+    report,mapped>points.length?el('small',{},t('map.showing',{shown:points.length,total:mapped})):null),
+    points.length?picker:t('map.noneMeta'),'world');
 }
 
 const conversation={turns:[],context:[],busy:false,engine:null,language:'auto',generate:false,draft:''};
 
 // Suggestions come only from stored data: top event types and countries of mapped reports.
 function dataPrompts({event_types:kinds=[],points=[]}) {
+  const {t,tEvent} = window.i18n;
   const countries=new Map();
   for(const p of points)if(p.country)countries.set(p.country,(countries.get(p.country)||0)+1);
-  const top=[...countries].sort((a,b)=>b[1]-a[1]).slice(0,2).map(([c])=>`What happened in ${c}?`);
-  return [...kinds.slice(0,2).map(k=>`Where is ${k.event_type} reported?`),...top];
+  const top=[...countries].sort((a,b)=>b[1]-a[1]).slice(0,2).map(([c])=>t('assistant.prompt.country',{country:c}));
+  return [...kinds.slice(0,2).map(k=>t('assistant.prompt.event',{event:tEvent(k.event_type)})),...top];
 }
 
 async function assistant() {
+  const {t} = window.i18n;
   const overview=await api('/api/overview');
   const local=state.providers.find(p=>p.id==='minilm');
   const ready=local?.status==='ready';
-  const engine=select([['minilm','MiniLM · semantic'],['lexical','Keyword search']],
+  const engine=select([['minilm',t('assistant.minilmOpt')],['lexical',t('assistant.lexicalOpt')]],
     ready?(conversation.engine || 'minilm'):'lexical');
   engine.options[0].disabled=!ready;
   engine.onchange=()=>{conversation.engine=engine.value;};
-  const language=select([['auto','Match question'],['es','Español'],['en','English']],conversation.language);
+  const language=select([['auto',t('assistant.matchQuestion')],['es','Español'],['en','English']],conversation.language);
   language.onchange=()=>{conversation.language=language.value;};
   const generate=el('input',{type:'checkbox'});
   generate.checked=conversation.generate;
   generate.disabled=!local?.generator;
   generate.onchange=()=>{conversation.generate=generate.checked;};
-  const history=el('div',{class:'transcript',role:'log','aria-label':'Conversation'});
-  const input=el('textarea',{maxlength:500,rows:2,required:'','aria-label':'Question',
-    placeholder:'Ask about a report…'});
+  const history=el('div',{class:'transcript',role:'log','aria-label':t('assistant.conversationAria')});
+  const input=el('textarea',{maxlength:500,rows:2,required:'','aria-label':t('assistant.questionAria'),
+    placeholder:t('assistant.questionPlaceholder')});
   input.value=conversation.draft;
   input.oninput=()=>{conversation.draft=input.value; send.disabled=conversation.busy || !input.value.trim();};
-  const send=el('button',{type:'submit','aria-label':'Send',title:'Send'},icon('arrow-up'));
-  const reset=button('New conversation',()=>{
+  const send=el('button',{type:'submit','aria-label':t('assistant.sendAria'),title:t('assistant.sendAria')},icon('arrow-up'));
+  const reset=button(t('assistant.newConv'),()=>{
     conversation.context=[];conversation.turns=[];conversation.draft='';input.value='';paint();input.focus();
   },true,'message-plus');
   const suggest=q=>button(q,()=>{input.value=q;input.oninput();input.focus();},true,'arrow-up-right');
@@ -105,28 +110,29 @@ async function assistant() {
     history.replaceChildren();
     if(!conversation.turns.length) history.append(el('div',{class:'start-chat'},
       el('img',{src:'/static/ncrisis.svg',width:52,height:52,alt:''}),
-      el('h2',{},overview.counts.mentions?'Ask NCrisis':overview.counts.documents?'Analyze reports to start':'Add reports to start'),
+      el('h2',{},overview.counts.mentions?t('assistant.startReady'):overview.counts.documents?t('assistant.startNeedsAnalysis'):t('assistant.startEmpty')),
+      el('p',{class:'start-hint'},t('assistant.startHint')),
       overview.counts.mentions?(prompts.length?el('div',{class:'prompts'},prompts.map(suggest)):null):
-        overview.counts.documents?el('div',{class:'prompts'},button('Analyze reports',()=>location.hash='ingest',false,'player-play')):startLinks()));
+        overview.counts.documents?el('div',{class:'prompts'},button(t('assistant.analyzeCta'),()=>location.hash='ingest',false,'player-play')):startLinks()));
     for(const {question,result,error} of conversation.turns) {
       history.append(el('div',{class:'question'},question));
       if(error) history.append(el('div',{class:'error-state'},error,suggest(question)));
-      else if(!result) history.append(el('p',{class:'loading'},'Checking sources…'));
+      else if(!result) history.append(el('p',{class:'loading'},t('assistant.checking')));
       else {
         const citations=result.sources.map((s,i)=>el('button',{type:'button',class:'citation secondary',
           title:s.quote,onclick:()=>showDocument(s.document_id)},
           icon('file-text'),el('strong',{},`[${i+1}] ${s.source_id}`),
-          el('small',{},`${s.language.toUpperCase()}${s.synthetic?' · Synthetic':''}`),icon('arrow-up-right')));
+          el('small',{},`${s.language.toUpperCase()}${s.synthetic?' · '+t('map.synthetic'):''}`),icon('arrow-up-right')));
         history.append(el('article',{class:'reply'},el('div',{class:'reply-title'},
           el('img',{src:'/static/ncrisis.svg',alt:'',height:23,width:23}),el('strong',{},'NCrisis'),
           result.status!=='supported'?badge(result.status):null),
           el('p',{},result.answer),
-          result.draft?el('div',{class:'translation'},el('small',{},'Qwen draft · Source [1]'),el('p',{},result.draft)):null,
+          result.draft?el('div',{class:'translation'},el('small',{},t('assistant.qwenLabel')),el('p',{},result.draft)):null,
           result.draft_notice?el('small',{},result.draft_notice):null,
           el('div',{class:'citations'},citations),
-          el('details',{},el('summary',{},'Search details'),
-            el('small',{},`${result.engine} · ${result.searched} ${result.truncated?'most recent ':''}mentions · 6 results max`),
-            result.sources.map((s,i)=>el('p',{class:'caption'},`[${i+1}] ${s.source_namespace}${s.cosine!==null?' · Cosine '+s.cosine:''}: ${s.quote}`)))));
+          el('details',{},el('summary',{},t('assistant.searchDetails')),
+            el('small',{},t('assistant.searchMeta',{engine:result.engine,searched:result.searched,truncated:result.truncated?t('assistant.mostRecent'):''})),
+            result.sources.map((s,i)=>el('p',{class:'caption'},`[${i+1}] ${s.source_namespace}${s.cosine!==null?t('assistant.cosine',{value:s.cosine}):''}: ${s.quote}`)))));
       }
     }
     reset.hidden=!conversation.turns.length;
@@ -145,7 +151,7 @@ async function assistant() {
     conversation.busy=true;
     conversation.draft='';input.value='';paint();
     try {
-      const spanish=/[¿áéíóúñ]|\b(que|donde|cuantas|cuando|familias|ayuda|en|del|necesitan|agua)\b/i.test(question);
+      const spanish=/[¿áéíóúñ]|\b(que|donde|cuantas|cuando|familias|ayuda|en|del|necesitan|agua|paso|terremoto|inundacion|tormenta)\b/i.test(question);
       turn.result=await api('/api/ask',{question,engine:engine.value,context:conversation.context,
         language:language.value==='auto'?(spanish?'es':'en'):language.value,generate:generate.checked});
       conversation.context=turn.result.sources.map(s=>s.mention_id);
@@ -163,12 +169,12 @@ async function assistant() {
   paint();
   requestAnimationFrame(showLatest);
   const settings=el('details',{class:'chat-settings'},
-    el('summary',{},icon('adjustments-horizontal'),'Settings',icon('chevron-down')),
+    el('summary',{},icon('adjustments-horizontal'),t('assistant.settings'),icon('chevron-down')),
     el('div',{class:'settings'},
-      label('Retrieval',engine,ready?null:'MiniLM not installed.'),
-      label('Answer language',language),
-      el('div',{},el('label',{class:'check'},generate,'Draft answer with Qwen'),
-        el('small',{},local?.generator?'Uses the first source only.':'Qwen not installed.'))));
+      label(t('assistant.retrieval'),engine,ready?null:t('assistant.minilmMissing')),
+      label(t('assistant.answerLang'),language),
+      el('div',{},el('label',{class:'check'},generate,t('assistant.draftQwen')),
+        el('small',{},local?.generator?t('assistant.qwenReadyHint'):t('assistant.qwenMissingHint')))));
   return el('section',{class:'chat-box panel'},
     el('div',{class:'chat-tools'},settings,reset),
     history,form);

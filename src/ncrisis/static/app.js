@@ -1,20 +1,22 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const state = {
-  token: '', view: 'overview', page: 1, incidentPage: 1, providers: [], analyzeSync: true, query: '', language: '', source: '', load: 0
+  token: '', view: 'overview', page: 1, incidentPage: 1, providers: [], analyzeSync: true, query: '', language: '', source: '', load: 0, openDocId: null
 };
-const views = {
-  overview:['Overview','layout-dashboard'],
-  assistant:['Assistant','messages'],
-  sources:['Sources','database-import'],
-  ingest:['Add reports','file-upload'],
-  documents:['Documents','files'],
-  incidents:['Incidents','map-pin'],
-  review:['Human review','clipboard-check'],
-  evaluation:['Evaluation','chart-histogram'],
-  providers:['Providers','cpu'],
-  datasets:['Datasets','database']
-};
+const viewOrder = [
+  ['overview','layout-dashboard','workspace'],
+  ['assistant','messages',null],
+  ['sources','database-import','collect'],
+  ['ingest','file-upload',null],
+  ['documents','files','inspect'],
+  ['incidents','map-pin',null],
+  ['review','clipboard-check',null],
+  ['datasets','database','system'],
+  ['providers','cpu',null],
+  ['evaluation','chart-histogram',null]
+];
+const validViews = new Set(viewOrder.map(([key]) => key));
+
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) {
@@ -47,7 +49,7 @@ function button(text, action, secondary = false, glyph) {
 function badge(value) {
   return el('span',{
     class:'badge '+value
-  },value.replaceAll('_',' '));
+  },window.i18n.tBadge(value));
 }
 function empty(title, description, action) {
   return el('div',{
@@ -61,6 +63,12 @@ function panel(title, content, meta, glyph) {
     class:'panel-heading'
   },el('h2',{},glyph?icon(glyph):null,title),meta instanceof Node?meta:meta ? el('small',{},meta) : null),content);
 }
+function guideDisclosure(summaryKey, bodyKey) {
+  const {t} = window.i18n;
+  return el('details',{class:'guide-disclosure'},
+    el('summary',{},icon('info-circle'),t(summaryKey)),
+    el('p',{},t(bodyKey)));
+}
 const LIMITS={text:30000,bytes:32*1024*1024,rows:100000,gold:2*1024*1024};
 const RELIEFWEB_DOCS='https://apidoc.reliefweb.int/';
 function externalLink(url,text){
@@ -68,9 +76,10 @@ function externalLink(url,text){
   return el('a',{href:url,target:'_blank',rel:'noopener noreferrer'},text,icon('external-link'));
 }
 function startLinks() {
+  const {t} = window.i18n;
   return el('div',{class:'start-links'},
-    el('a',{class:'button',href:'#sources'},icon('database-import'),'Fetch live sources'),
-    el('a',{class:'button secondary',href:'#ingest'},icon('file-upload'),'Add your own reports'));
+    el('a',{class:'button',href:'#sources'},icon('database-import'),t('cta.fetchLive')),
+    el('a',{class:'button secondary',href:'#ingest'},icon('file-upload'),t('cta.addOwn')));
 }
 let fieldSequence = 0;
 function label(text, control, hint) {
@@ -90,8 +99,15 @@ function select(options, value, id) {
   n.value=value;
   return n;
 }
+function providerOptionLabel(p) {
+  const {t} = window.i18n;
+  if (p.id === 'minilm') return t('provider.minilm');
+  if (p.id === 'baseline') return t('provider.baseline');
+  if (p.id === 'ollama') return p.status === 'disabled_by_user' ? t('provider.ollamaDisabled') : t('provider.ollama');
+  return p.route === 'vercel_gateway' ? t('provider.jevVercel') : t('provider.jevDirect');
+}
 function providerSelect(id) {
-  const n=select(state.providers.map(p=>[p.id,p.id==='minilm'?'MiniLM · local hybrid':p.id==='baseline'?'Baseline · offline / deterministic':p.id==='ollama'?(p.status==='disabled_by_user'?'Ollama · disabled by user':'Ollama · local candidate classifier'):(p.route==='vercel_gateway'?'Jev · Vercel Gateway classifier':'Jev · direct TypeSafe classifier')]),'baseline',id);
+  const n=select(state.providers.map(p=>[p.id,providerOptionLabel(p)]),'baseline',id);
   Array.from(n.options).forEach(o=>{
     const p=state.providers.find(x=>x.id===o.value);
     o.disabled=!['ready','configured_unverified'].includes(p?.status);
@@ -115,7 +131,7 @@ async function api(path, body, custom = {}) {
     opts.body=typeof body==='string'||body instanceof ArrayBuffer?body:JSON.stringify(body);
   }const response=await fetch(path,opts);
   const value=await response.json();
-  if(!response.ok)throw new Error(typeof value.detail==='string'?value.detail:'Invalid input. Check required fields and limits.');
+  if(!response.ok)throw new Error(typeof value.detail==='string'?value.detail:window.i18n.t('app.invalidInput'));
   return value;
 }
 async function action(control, operation, message) {
@@ -145,55 +161,117 @@ function dataTable(headers, rows, caption) {
 }
 const eventIcons={earthquake:'activity',storm:'cloud-storm',flood:'ripple',landslide:'mountain',fire:'flame',drought:'sun-high'};
 function eventChart(rows) {
-  if(!rows.length)return empty('No events yet','Analyze reports to see the breakdown.');
+  const {t,tEvent} = window.i18n;
+  if(!rows.length)return empty(t('overview.noEventsTitle'),t('overview.noEventsDesc'));
   const total=rows.reduce((sum,row)=>sum+row.count,0);
-  return el('ul',{class:'events'},rows.map(({event_type:kind,count})=>
-    el('li',{class:kind},icon(eventIcons[kind]||'map-pin'),el('span',{},kind),
-      el('strong',{},count),el('progress',{value:count,max:total,'aria-label':kind+' mentions'}))));
+  return el('ul',{class:'events'},rows.map(({event_type:kind,count})=>{
+    const name=tEvent(kind);
+    return el('li',{class:kind},icon(eventIcons[kind]||'map-pin'),el('span',{},name),
+      el('strong',{},count),el('progress',{value:count,max:total,'aria-label':t('overview.mentionsAria',{kind:name})}));
+  }));
 }
-function metric(name,value,glyph,route) {
+function metric(name,value,glyph,route,help) {
   return el('a',{class:'metric',href:'#'+route},icon(glyph),
-    el('span',{class:'metric-label'},name),el('strong',{class:'metric-value'},value));
+    el('span',{class:'metric-label'},name),
+    el('strong',{class:'metric-value'},value),
+    help?el('span',{class:'metric-help'},help):null);
+}
+function workflowSteps(counts, compact = false) {
+  const {t} = window.i18n;
+  const hasDocs = counts.documents > 0;
+  const hasPending = counts.pending > 0;
+  const hasMentions = counts.mentions > 0;
+  const hasReview = counts.uncertain > 0;
+  const steps = [
+    {
+      href: '#sources',
+      glyph: 'database-import',
+      title: t('flow.step1.title'),
+      desc: t('flow.step1.desc'),
+      status: hasDocs ? t('flow.step1.done',{count:counts.documents}) : t('flow.step1.todo'),
+      state: hasDocs ? 'done' : 'active'
+    },
+    {
+      href: '#ingest',
+      glyph: 'cpu',
+      title: t('flow.step2.title'),
+      desc: t('flow.step2.desc'),
+      status: !hasDocs ? t('flow.step2.todo') : hasPending ? t('flow.step2.pending',{count:counts.pending}) : t('flow.step2.done'),
+      state: !hasDocs ? 'idle' : hasPending ? 'active' : 'done'
+    },
+    {
+      href: '#review',
+      glyph: 'clipboard-check',
+      title: t('flow.step3.title'),
+      desc: t('flow.step3.desc'),
+      status: !hasMentions ? t('flow.step3.todo') : hasReview ? t('flow.step3.pending',{count:counts.uncertain}) : t('flow.step3.done'),
+      state: !hasMentions ? 'idle' : hasReview ? 'active' : 'done'
+    },
+    {
+      href: '#assistant',
+      glyph: 'messages',
+      title: t('flow.step4.title'),
+      desc: t('flow.step4.desc'),
+      status: hasMentions ? t('flow.step4.ready') : t('flow.step4.todo'),
+      state: hasMentions ? (hasPending || hasReview ? 'done' : 'active') : 'idle'
+    }
+  ];
+  return el('ol',{class:'workflow-strip'+(compact?' compact':''),'aria-label':t('flow.aria')},
+    steps.map(step => el('li',{},el('a',{class:'workflow-step '+step.state,href:step.href},
+      el('div',{class:'workflow-step-top'},
+        el('span',{class:'workflow-step-title'},icon(step.state==='done'?'circle-check':step.glyph),step.title),
+        el('span',{class:'workflow-pill '+step.state},step.status)),
+      compact ? null : el('p',{class:'workflow-step-desc'},step.desc)))));
 }
 async function overview() {
+  const {t} = window.i18n;
   const [data,jobs]=await Promise.all([api('/api/overview'),api('/api/jobs')]);
   const c=data.counts;
   if(!c.documents)return el('section',{class:'panel first-run','aria-labelledby':'first-run-title'},
-    el('h2',{id:'first-run-title'},icon('info-circle'),'Get started'),
-    el('p',{},'No reports are stored yet. Everything shown here comes from reports you fetch or add.'),
+    el('h2',{id:'first-run-title'},icon('info-circle'),t('overview.getStarted')),
+    el('p',{class:'first-run-lead'},t('overview.emptyLead')),
+    workflowSteps(c, false),
     startLinks());
   const metrics=el('div',{
     class:'metrics'
-  },metric('Reports',c.documents,'files','documents'),metric('Mentions',c.mentions,'report-search','incidents'),
-    metric('Incident groups',c.incidents,'stack','incidents'),metric('Awaiting review',c.uncertain,'clipboard-check','review'));
+  },metric(t('overview.metric.reports'),c.documents,'files','documents',t('overview.metric.reportsHelp')),
+    metric(t('overview.metric.mentions'),c.mentions,'report-search','incidents',t('overview.metric.mentionsHelp')),
+    metric(t('overview.metric.incidents'),c.incidents,'stack','incidents',t('overview.metric.incidentsHelp')),
+    metric(t('overview.metric.review'),c.uncertain,'clipboard-check','review',t('overview.metric.reviewHelp')));
   const intake=el('div',{class:'field-actions'},
-    button(c.pending?`Analyze pending (${c.pending})`:'Add reports',()=>location.hash='ingest',false,'plus'));
-  return el('div',{},metrics,el('div',{class:'grid situation'},fieldMap(data),
-    panel('Event types',eventChart(data.event_types),'Mentions','chart-bar')),
+    button(c.pending?t('cta.analyzePending',{count:c.pending}):t('cta.addReports'),()=>location.hash='ingest',false,'plus'));
+  return el('div',{},workflowSteps(c, true),metrics,el('div',{class:'grid situation'},fieldMap(data),
+    panel(t('overview.eventTypes'),eventChart(data.event_types),t('overview.mentionsMeta'),'chart-bar')),
     el('section',{class:'section'},el('div',{class:'panel-heading'},
-      el('h2',{},icon('history'),'Recent activity'),intake),jobTable(jobs.items)));
+      el('h2',{},icon('history'),t('overview.recentActivity')),intake),jobTable(jobs.items)));
 }
 function jobTable(jobs) {
+  const {t,locale} = window.i18n;
   if(!jobs.length)return el('div',{
     class:'panel'
-  },empty('No activity yet','Fetch a live source or add a report.'));
-  return dataTable(['Job / provider','Status','Processed','Outcome','Updated'],jobs.map(j=>[el('div',{},el('strong',{},j.kind),el('p',{
+  },empty(t('overview.noActivityTitle'),t('overview.noActivityDesc')));
+  return dataTable([t('overview.col.job'),t('overview.col.status'),t('overview.col.processed'),t('overview.col.outcome'),t('overview.col.updated')],jobs.map(j=>{
+    const kindKey='job.kind.'+j.kind;
+    const kindLabel=t(kindKey)===kindKey?j.kind:t(kindKey);
+    return [el('div',{},el('strong',{},kindLabel),el('p',{
     class:'caption'
   },j.provider)),el('div',{},badge(j.status),j.error?el('p',{
     class:'caption'
-  },j.error):null),`${j.processed} / ${j.total}`,`${j.succeeded} success · ${j.failed} failed`,new Date(j.updated_at).toLocaleTimeString()]));
+  },j.error):null),`${j.processed} / ${j.total}`,t('overview.jobOutcome',{succeeded:j.succeeded,failed:j.failed}),new Date(j.updated_at).toLocaleTimeString(locale())];
+  }),t('overview.jobsCaption'));
 }
 function lastSyncText(sync) {
-  if(!sync)return 'Not fetched yet.';
-  const when=new Date(sync.created_at).toLocaleString();
-  const counts=`${sync.inserted} new · ${sync.duplicates} duplicates · ${sync.rejected} rejected`;
-  if(sync.status==='failed')return `Last fetch failed (${when}): ${sync.error||'unknown error'}`;
-  return `Last fetch ${sync.status} (${when}): ${sync.fetched} fetched · ${counts}`;
+  const {t,locale} = window.i18n;
+  if(!sync)return t('sources.notFetched');
+  const when=new Date(sync.created_at).toLocaleString(locale());
+  if(sync.status==='failed')return t('sources.lastFailed',{when,error:sync.error||t('sources.unknownError')});
+  return t('sources.lastStatus',{status:t('badge.'+sync.status)===('badge.'+sync.status)?sync.status:window.i18n.tBadge(sync.status),when,fetched:sync.fetched,inserted:sync.inserted,duplicates:sync.duplicates,rejected:sync.rejected});
 }
 function storedText(count) {
-  return `${count} stored`;
+  return window.i18n.t('sources.stored',{count});
 }
 async function sources() {
+  const {t} = window.i18n;
   const data=await api('/api/sources');
   const analyze=el('input',{type:'checkbox',id:'sync-analyze',checked:state.analyzeSync?'':undefined});
   analyze.checked=state.analyzeSync;
@@ -201,17 +279,20 @@ async function sources() {
   const cards=new Map();
   function card(item) {
     const result=el('p',{class:'sync-result','aria-live':'polite'},lastSyncText(item.last_sync));
+    const nextLink=el('a',{class:'next-step-link',href:'#overview',hidden:''},t('cta.openOverview'),icon('arrow-right'));
     const stored=el('strong',{class:'stored'},storedText(item.documents));
-    const fetchButton=button('Fetch latest',async()=>{
+    const fetchButton=button(t('sources.fetchLatest'),async()=>{
       fetchButton.disabled=true;
       fetchButton.setAttribute('aria-busy','true');
-      fetchButton.replaceChildren(icon('refresh'),'Fetching…');
+      fetchButton.replaceChildren(icon('refresh'),t('sources.fetching'));
       result.className='sync-result';
-      result.textContent=`Contacting ${item.label}…`;
+      result.textContent=t('sources.contacting',{label:item.label});
+      nextLink.hidden=true;
       try {
         const r=await api(`/api/sources/${encodeURIComponent(item.name)}/sync`,{analyze:state.analyzeSync});
-        result.textContent=`Fetched ${r.fetched} · ${r.inserted} new · ${r.duplicates} duplicates · ${r.rejected} rejected.`+
-          (r.job_id?' Analysis started.':r.inserted&&!state.analyzeSync?' Analyze them from Add reports.':'');
+        result.textContent=t('sources.syncResult',{fetched:r.fetched,inserted:r.inserted,duplicates:r.duplicates,rejected:r.rejected})+
+          (r.job_id?t('sources.syncAnalysisStarted'):r.inserted&&!state.analyzeSync?t('sources.syncAnalyzeLater'):'');
+        if(r.inserted>0)nextLink.hidden=false;
         if(r.job_id)startPolling();
         refreshCounts();
       } catch(error) {
@@ -220,7 +301,7 @@ async function sources() {
       } finally {
         fetchButton.disabled=false;
         fetchButton.removeAttribute('aria-busy');
-        fetchButton.replaceChildren(icon('refresh'),'Fetch latest');
+        fetchButton.replaceChildren(icon('refresh'),t('sources.fetchLatest'));
       }
     },false,'refresh');
     const unconfigured=item.status==='unconfigured';
@@ -229,105 +310,129 @@ async function sources() {
     return el('article',{class:'source-card','data-source':item.name},
       el('div',{class:'source-top'},el('h3',{},item.label),stored),
       el('p',{},item.description),
-      el('small',{},'License: '+item.license),
+      el('small',{},t('sources.license',{license:item.license})),
       unconfigured?el('p',{class:'source-note'},
-        item.name==='reliefweb'?'ReliefWeb needs an approved appname. Set it in NCRISIS_RELIEFWEB_APPNAME on the server and restart. ':
-          'This source is not configured on the server. ',
-        item.name==='reliefweb'?externalLink(RELIEFWEB_DOCS,'ReliefWeb API documentation'):null):result,
-      el('div',{class:'source-actions'},fetchButton,externalLink(item.homepage,'Homepage')));
+        item.name==='reliefweb'?t('sources.reliefwebNote'):t('sources.unconfiguredNote'),
+        item.name==='reliefweb'?externalLink(RELIEFWEB_DOCS,t('sources.reliefwebDocs')):null):result,
+      el('div',{class:'source-actions'},fetchButton,externalLink(item.homepage,t('sources.homepage')),nextLink));
   }
   async function refreshCounts() {
     try {
       for(const item of (await api('/api/sources')).items)cards.get(item.name)?.replaceChildren(storedText(item.documents));
     } catch(error) { /* counts refresh on the next visit */ }
   }
-  if(!data.items.length)return panel('Sources',empty('No sources available','This server has no public sources enabled.'));
+  if(!data.items.length)return panel(t('view.sources'),empty(t('sources.emptyTitle'),t('sources.emptyDesc')));
   return el('div',{class:'stack'},
-    el('p',{class:'hint'},'Fetch public reports on demand. Nothing is imported until you click, and a failed fetch imports nothing.'),
-    el('div',{class:'source-options'},el('label',{class:'check',for:'sync-analyze'},analyze,'Analyze after import')),
+    el('p',{class:'hint'},t('sources.hint')),
+    el('div',{class:'source-options'},
+      el('label',{class:'check',for:'sync-analyze'},analyze,t('sources.analyzeAfter')),
+      el('small',{},t('sources.analyzeAfterHint'))),
     el('div',{class:'source-grid'},data.items.map(card)));
 }
 async function ingest() {
+  const {t,locale} = window.i18n;
+  let pendingCount = 0;
+  try {
+    pendingCount = (await api('/api/overview')).counts.pending || 0;
+  } catch (error) { /* keep 0 if unavailable */ }
+  const pendingStatus = el('p',{class:'pending-callout'+(pendingCount?' has-pending':'')},
+    pendingCount ? t('ingest.pendingBanner',{count:pendingCount}) : t('ingest.noPendingBanner'));
+  async function refreshPending() {
+    try {
+      const count = (await api('/api/overview')).counts.pending || 0;
+      pendingStatus.className = 'pending-callout'+(count?' has-pending':'');
+      pendingStatus.textContent = count ? t('ingest.pendingBanner',{count}) : t('ingest.noPendingBanner');
+    } catch (error) { /* ignore transient error */ }
+  }
   const text=el('textarea',{
-    id:'report-text',required:'',maxlength:String(LIMITS.text),placeholder:'Paste or type the report text'
+    id:'report-text',required:'',maxlength:String(LIMITS.text),placeholder:t('ingest.reportTextPlaceholder')
   });
   const source=el('input',{
     id:'report-source',value:'manual',required:'',maxlength:'120'
   });
   const sourceId=el('input',{
-    id:'report-id',maxlength:'200',placeholder:'Optional stable publisher ID'
+    id:'report-id',maxlength:'200',placeholder:t('ingest.sourceIdPlaceholder')
   });
-  const language=select([['unknown','Unknown'],['en','English'],['es','Spanish'],['other','Other']],'unknown','report-language');
+  const language=select([['unknown',t('lang.unknown')],['en',t('lang.en')],['es',t('lang.es')],['other',t('lang.other')]],'unknown','report-language');
   const eventTime=el('input',{
     id:'report-time',type:'date'
   });
   const submit=el('button',{
     type:'submit'
-  },icon('plus'),'Save source report');
+  },icon('plus'),t('ingest.saveReport'));
   const form=el('form',{
     class:'form-grid',onsubmit:async event=>{
       event.preventDefault();
       const result=await action(submit,()=>api('/api/documents',{
         text:text.value,source_namespace:source.value,source_id:sourceId.value||null,language:language.value,event_time:eventTime.value||null
-      }),r=>r.status==='duplicate'?'Already stored; nothing changed.':'Report saved. Analyze pending reports when you are ready.');
-      if(result&&result.status!=='duplicate'){text.value='';sourceId.value='';}
+      }),r=>r.status==='duplicate'?t('ingest.duplicateSaved'):t('ingest.reportSaved'));
+      if(result&&result.status!=='duplicate'){text.value='';sourceId.value='';refreshPending();}
     }
   },el('div',{
     class:'full'
-  },label('Report text *',text,`Up to ${LIMITS.text.toLocaleString('en-US')} characters.`)),label('Source namespace *',source,'Where the report comes from, for example your organization.'),label('Source ID',sourceId,'Reusing an ID with the same text is detected as a duplicate.'),label('Language',language,'Language is not detected automatically.'),label('Verified event date',eventTime),el('div',{
+  },label(t('ingest.reportText'),text,t('ingest.reportTextHint',{limit:LIMITS.text.toLocaleString(locale())}))),
+    label(t('ingest.sourceNamespace'),source,t('ingest.sourceNamespaceHint')),
+    label(t('ingest.sourceId'),sourceId,t('ingest.sourceIdHint')),
+    label(t('ingest.language'),language,t('ingest.languageHint')),
+    label(t('ingest.eventDate'),eventTime),el('div',{
     class:'full actions'
   },submit));
   const file=el('input',{
     type:'file',accept:'.csv,.jsonl',id:'import-file'
   });
-  const schema=select([['generic','Generic CSV / JSONL'],['humset','HumSet excerpt schema']],'generic','import-schema');
-  const importButton=button('Import source file',async()=>{
+  const schema=select([['generic',t('ingest.schemaGeneric')],['humset',t('ingest.schemaHumset')]],'generic','import-schema');
+  const importButton=button(t('ingest.importButton'),async()=>{
     if(!file.files.length){
-      note('Choose a CSV or JSONL file first.',true);
+      note(t('ingest.chooseFileFirst'),true);
       return;
     }const f=file.files[0];
     if(f.size>LIMITS.bytes){
-      note('Upload exceeds 32 MiB.',true);
+      note(t('ingest.uploadTooLarge'),true);
       return;
     }const result=await action(importButton,async()=>api('/api/import?schema='+schema.value,await f.arrayBuffer(),{
       headers:{
         'Content-Type':f.name.endsWith('.csv')?'text/csv':'application/jsonl','X-Filename':f.name
       }
-    }),r=>`${r.inserted} inserted · ${r.duplicates} duplicates. Analyze pending reports when you are ready.`);
-    if(result)file.value='';
+    }),r=>t('ingest.importDone',{inserted:r.inserted,duplicates:r.duplicates}));
+    if(result){file.value='';refreshPending();}
   },false,'upload');
-  const importPanel=el('div',{},label('Source mapping',schema),el('div',{
+  const importPanel=el('div',{},label(t('ingest.sourceMapping'),schema),el('div',{
     class:'upload-zone'
-  },label('Choose CSV or JSONL',file),el('small',{},`UTF-8 · Up to ${LIMITS.bytes/1024/1024} MiB or ${LIMITS.rows.toLocaleString('en-US')} records`)),importButton,el('details',{
+  },label(t('ingest.chooseFile'),file),el('small',{},t('ingest.uploadLimits',{mib:LIMITS.bytes/1024/1024,rows:LIMITS.rows.toLocaleString(locale())}))),importButton,el('details',{
     class:'prose section'
-  },el('summary',{},'File requirements'),el('p',{},`Generic: a text column or field per record; optional source_id, language, event_time, country, lat, lon. HumSet: excerpt and entry_id. Text up to ${LIMITS.text.toLocaleString('en-US')} characters. A single invalid record cancels the import. Increment version for changed sources.`)));
+  },el('summary',{},t('ingest.fileReqSummary')),el('p',{},t('ingest.fileReqBody',{limit:LIMITS.text.toLocaleString(locale())}))));
   const provider=providerSelect('analysis-provider');
-  const run=button('Analyze pending reports',async()=>{
+  const run=button(t('ingest.analyzeButton'),async()=>{
     const result=await action(run,()=>api('/api/analysis',{
       provider:provider.value
-    }),r=>'Analysis job submitted. Follow progress in Overview.');
-    if(result)startPolling();
+    }),()=>t('ingest.analysisSubmitted'));
+    if(result){startPolling();refreshPending();}
   },false,'player-play');
-  return el('div',{},el('div',{
-    class:'grid'
-  },panel('New report',form,null,'file-text'),panel('Import file',importPanel,null,'file-upload')),el('div',{
-    class:'section panel'
-  },el('div',{
-    class:'panel-heading'
-  },el('h2',{},icon('cpu'),'Analysis')),el('div',{
-    class:'toolbar'
-  },label('Analysis provider',provider),run),el('p',{
-    class:'hint'
-  },'Only pending reports are processed. Jev may incur charges.')));
+  return el('div',{},
+    el('div',{class:'step-header'},el('span',{class:'step-tag'},t('ingest.step1Badge'))),
+    el('div',{
+      class:'grid'
+    },panel(t('ingest.newReport'),form,null,'file-text'),panel(t('ingest.importFile'),importPanel,null,'file-upload')),
+    el('div',{class:'step-header section'},el('span',{class:'step-tag'},t('ingest.step2Badge'))),
+    el('div',{
+      class:'panel'
+    },el('div',{
+      class:'panel-heading'
+    },el('h2',{},icon('cpu'),t('ingest.analysis'))),pendingStatus,el('div',{
+      class:'toolbar'
+    },label(t('ingest.analysisProvider'),provider),run),el('p',{
+      class:'hint'
+    },t('ingest.analysisHint')),guideDisclosure('ingest.guideSummary','ingest.guideBody')));
 }
 async function documents() {
+  const {t,locale} = window.i18n;
   const data=await api(`/api/documents?page=${state.page}&q=${encodeURIComponent(state.query)}&language=${encodeURIComponent(state.language)}&source=${encodeURIComponent(state.source)}`);
   const search=el('input',{
-    type:'search',placeholder:'Search the original text',value:state.query,'aria-label':'Search documents'
+    type:'search',placeholder:t('docs.searchPlaceholder'),value:state.query,'aria-label':t('docs.searchAria')
   });
-  const language=select([['','All languages'],['en','English'],['es','Spanish'],['unknown','Unknown'] ],state.language);
+  const language=select([['',t('lang.all')],['en',t('lang.en')],['es',t('lang.es')],['unknown',t('lang.unknown')] ],state.language);
   const source=el('input',{
-    placeholder:'All source namespaces',value:state.source
+    placeholder:t('docs.sourcePlaceholder'),value:state.source
   });
   const filter=el('form',{
     class:'toolbar',onsubmit:event=>{
@@ -338,32 +443,34 @@ async function documents() {
       state.page=1;
       render();
     }
-  },label('Search',search),label('Language',language),label('Source',source),el('button',{
+  },label(t('docs.search'),search),label(t('docs.language'),language),label(t('docs.source'),source),el('button',{
     type:'submit'
-  },icon('filter'),'Filter documents'));
+  },icon('filter'),t('docs.filter')));
   const rows=data.items.map(d=>[el('div',{},el('strong',{},d.source_namespace+' / '+d.source_id),el('p',{
     class:'preview'
-  },d.preview),d.version!=='1'?el('small',{},'Version '+d.version):null),d.language,badge(d.analysis_status),new Date(d.ingested_at).toLocaleDateString(),button('View evidence',()=>showDocument(d.id),true,'file-search')]);
-  const prev=button('Previous',()=>{
+  },d.preview),d.version!=='1'?el('small',{},t('docs.version',{version:d.version})):null),d.language,badge(d.analysis_status),new Date(d.ingested_at).toLocaleDateString(locale()),button(t('docs.viewEvidence'),()=>showDocument(d.id),true,'file-search')]);
+  const prev=button(t('docs.prev'),()=>{
     state.page--;
     render();
   },true);
   prev.disabled=state.page<=1;
-  const next=button('Next',()=>{
+  const next=button(t('docs.next'),()=>{
     state.page++;
     render();
   },true);
   next.disabled=state.page*data.limit>=data.total;
-  return el('div',{},filter,data.items.length?dataTable(['Source & text','Language','Analysis','Ingested','Evidence'],rows):panel('Documents',empty('No matching documents',data.total?'Change the search filters.':'Ingest your first source report to start the evidence ledger.',button('Ingest a report',()=>location.hash='ingest'))),el('div',{
+  return el('div',{},filter,data.items.length?dataTable([t('docs.col.sourceText'),t('docs.col.language'),t('docs.col.analysis'),t('docs.col.ingested'),t('docs.col.evidence')],rows):panel(t('view.documents'),empty(t('docs.emptyTitle'),data.total?t('docs.emptyFiltered'):t('docs.emptyNone'),button(t('docs.emptyAction'),()=>location.hash='ingest'))),el('div',{
     class:'pagination'
-  },prev,el('span',{},`${data.total} records · Page ${state.page}`),next));
+  },prev,el('span',{},t('docs.pagination',{total:data.total,page:state.page})),next));
 }
 async function showDocument(id) {
+  const {t,tEvent} = window.i18n;
+  state.openDocId = id;
   const dialog=$('detail');
   $('detail-content').replaceChildren(el('p',{
     class:'loading'
-  },'Loading source evidence…'));
-  $('detail-title').textContent='Source evidence';
+  },t('detail.loading')));
+  $('detail-title').textContent=t('app.detailTitle');
   if(!dialog.open)dialog.showModal();
   try{
     const d=await api('/api/documents/'+id);
@@ -382,104 +489,109 @@ async function showDocument(id) {
     }text.append(document.createTextNode(d.text.slice(offset)));
     const metadata=el('dl',{
       class:'metadata'
-    },[['Language',d.language],['Source version',d.version],['Published',d.published_at||'Unknown'],['Event time',d.event_time||'Unknown'],['Ingested',d.ingested_at],['Country',d.country||'Unknown'],['Coordinates',d.lat===null?'Unknown (no geocoding)':`${d.lat}, ${d.lon}${d.metadata?.source_url?' (from source)':''}`],['SHA-256',d.hash]].map(([k,v])=>[el('dt',{},k),el('dd',{},v)]));
-    const original=externalLink(d.metadata?.source_url,'Open original');
+    },[[t('detail.field.language'),d.language],[t('detail.field.version'),d.version],[t('detail.field.published'),d.published_at||t('detail.unknown')],[t('detail.field.eventTime'),d.event_time||t('detail.unknown')],[t('detail.field.ingested'),d.ingested_at],[t('detail.field.country'),d.country||t('detail.unknown')],[t('detail.field.coordinates'),d.lat===null?t('detail.unknownGeo'):`${d.lat}, ${d.lon}${d.metadata?.source_url?t('detail.fromSourceTag'):''}`],['SHA-256',d.hash]].map(([k,v])=>[el('dt',{},k),el('dd',{},v)]));
+    const original=externalLink(d.metadata?.source_url,t('detail.openOriginal'));
     const sourceFields=d.metadata?.source_fields;
     // source_fields lists document fields whose values the source reported (sources.py); lat/lon render as one pair.
     const sourceRows=Array.isArray(sourceFields)?sourceFields.filter(name=>name!=='lon').map(name=>{
-      if(name==='lat') return ['Coordinates',d.lat===null?'Unknown':`${d.lat}, ${d.lon}`];
-      const label={text:'Text',country:'Country',event_time:'Event time',published_at:'Published'}[name]||name;
-      return [label,d[name]??'Unknown'];
+      if(name==='lat') return [t('detail.field.coordinates'),d.lat===null?t('detail.unknown'):`${d.lat}, ${d.lon}`];
+      const fieldLabel={text:t('detail.field.text'),country:t('detail.field.country'),event_time:t('detail.field.eventTime'),published_at:t('detail.field.published')}[name]||name;
+      return [fieldLabel,d[name]??t('detail.unknown')];
     }):[];
     const fromSource=sourceRows.length?
-      el('section',{class:'section'},el('h3',{},'From source'),
-        el('p',{class:'hint'},'Reported by the source, not extracted by NLP.'),
+      el('section',{class:'section'},el('h3',{},t('detail.fromSource')),
+        el('p',{class:'hint'},t('detail.fromSourceHint')),
         el('dl',{class:'metadata'},sourceRows.map(([k,v])=>[el('dt',{},k),el('dd',{},String(v))]))):null;
     const mentions=el('div',{
       class:'stack section'
-    },el('h3',{},'Atomic mentions and claims'),d.mentions.length?d.mentions.map(m=>el('section',{
+    },el('h3',{},t('detail.mentionsTitle')),d.mentions.length?d.mentions.map(m=>el('section',{
       class:'evidence'
-    },el('small',{},`${m.event_type} · offsets ${m.data.start}–${m.data.end} · ${m.provider}${m.data.ambiguous?' · ambiguous multi-event sentence':''}${m.rejected?' · rejected from active incidents':''}`),el('p',{},m.evidence),m.data.claims.map(c=>el('p',{
+    },el('small',{},t('detail.mentionMeta',{eventType:tEvent(m.event_type),start:m.data.start,end:m.data.end,provider:m.provider})+(m.data.ambiguous?t('detail.ambiguous'):'')+(m.rejected?t('detail.rejected'):'')),el('p',{},m.evidence),m.data.claims.map(c=>el('p',{
       class:'caption'
-    },`${c.kind}: ${JSON.stringify(c.value)} · offsets ${c.start}–${c.end} · ${c.evidence}`)))):el('p',{
+    },`${c.kind}: ${JSON.stringify(c.value)} · ${c.start}–${c.end} · ${c.evidence}`)))):el('p',{
       class:'hint'
-    },'No extracted mentions. Inspect source language and provider attempts: zero lexical candidates do not establish irrelevance. Automatic language detection is not performed.'));
+    },t('detail.noMentions')));
     const attempts = el('section', {class:'section stack'},
-      el('h3', {}, 'Provider attempts and probability evidence'),
+      el('h3', {}, t('detail.attemptsTitle')),
       (d.traces || []).length ? d.traces.map(trace => el('article', {class:'evidence'},
-        el('small', {}, `${trace.provider} · ${trace.model || 'unresolved model'} · ${trace.created_at}`),
+        el('small', {}, `${trace.provider} · ${trace.model || t('detail.unresolvedModel')} · ${trace.created_at}`),
         badge(trace.status),
-        trace.provider === 'ollama' && state.providers.some(p => p.id === 'ollama' && p.status === 'disabled_by_user') ? el('p', {class:'hint'}, 'Historical Ollama record. Ollama is currently disabled by user configuration; this view does not contact it.') : null,
-        trace.evidence?.http_request_status === 'success' ? el('p', {class:'hint'}, 'Provider HTTP request succeeded; classification policy is recorded separately below.') : null,
-        trace.error_code === 'provider_uncertain' ? el('p', {}, 'Provider abstained: no mentions were accepted or rejected for this document. Inspect the source and probabilities; explicitly retry with another provider if appropriate.') : null,
+        trace.provider === 'ollama' && state.providers.some(p => p.id === 'ollama' && p.status === 'disabled_by_user') ? el('p', {class:'hint'}, t('detail.historicalOllama')) : null,
+        trace.evidence?.http_request_status === 'success' ? el('p', {class:'hint'}, t('detail.httpSucceeded')) : null,
+        trace.error_code === 'provider_uncertain' ? el('p', {}, t('detail.providerUncertain')) : null,
         trace.error_code ? el('p', {class:'caption'}, trace.error_code) : null,
         Object.keys(trace.evidence || {}).length ? el('pre', {}, JSON.stringify(trace.evidence, null, 2)) : null)) :
-        el('p', {class:'hint'}, 'No provider attempts recorded.'));
+        el('p', {class:'hint'}, t('detail.noAttempts')));
     $('detail-content').replaceChildren(...[original?el('p',{class:'original-link'},original):null,metadata,fromSource,text,mentions,attempts].filter(Boolean),el('details',{
       class:'section'
-    },el('summary',{},'Original source metadata'),el('pre',{},JSON.stringify(d.metadata,null,2))));
+    },el('summary',{},t('detail.rawMetadata')),el('pre',{},JSON.stringify(d.metadata,null,2))));
   }catch(error){
-    $('detail-content').replaceChildren(el('p',{},error.message),button('Retry evidence',()=>showDocument(id)));
+    $('detail-content').replaceChildren(el('p',{},error.message),button(t('detail.retry'),()=>showDocument(id)));
   }
 }
 async function incidents() {
+  const {t,tEvent} = window.i18n;
   const data = await api('/api/incidents?page=' + state.incidentPage);
   const cards = data.items.map(i => {
     const evidence = i.mentions.map(m => el('div', {
       class:'evidence'
     },el('small', {}, `${m.source_namespace} / ${m.source_id} · ${m.language}`),
-    el('p', {}, m.evidence),button('Inspect original', () => showDocument(m.document_id), true,'file-search')));
+    el('p', {}, m.evidence),button(t('incidents.inspectOriginal'), () => showDocument(m.document_id), true,'file-search')));
     return el('article', {
       class:'incident'
     },       el('div', {
       class:'incident-top'
-    },el('h3', {},icon(eventIcons[i.event_type]||'map-pin'),i.event_type),
-    i.conflicts.length?badge('different_counts'):el('small',{},`${i.mentions.length} mentions`)),i.conflicts.map(c => el('p', {
+    },el('h3', {},icon(eventIcons[i.event_type]||'map-pin'),tEvent(i.event_type)),
+    i.conflicts.length?badge('different_counts'):el('small',{},t('incidents.mentionsCount',{count:i.mentions.length}))),i.conflicts.map(c => el('p', {
       class:'conflict'
-    }, `${c.unit}: ${c.values.join(' vs ')}. ${c.interpretation}.`)), evidence);
+    }, `${c.unit}: ${c.values.join(' vs ')}. ${window.i18n.tBackend(c.interpretation)}.`)), evidence);
   });
   const list = el('div', {
     class:'panel'
-  }, cards.length ? cards : empty('No incident evidence yet',     'Analysis creates separate incident groups. A human review connects them.', button('Ingest reports', () => location.hash='ingest')));
-  const prev = button('Previous', () => {
+  }, cards.length ? cards : empty(t('incidents.emptyTitle'),     t('incidents.emptyDesc'), button(t('incidents.emptyAction'), () => location.hash='ingest')));
+  const prev = button(t('docs.prev'), () => {
     state.incidentPage--;
     render();
   }, true);
   prev.disabled = state.incidentPage === 1;
-  const next = button('Next', () => {
+  const next = button(t('docs.next'), () => {
     state.incidentPage++;
     render();
   }, true);
   next.disabled = !data.has_next;
-  return el('div', {},list, el('div', {
+  return el('div',{class:'stack'},guideDisclosure('incidents.guideSummary','incidents.guideBody'),list, el('div', {
     class:'pagination'
-  }, prev, el('span', {}, `${data.total} incident groups · Page ${state.incidentPage}`), next));
+  }, prev, el('span', {}, t('incidents.pagination',{total:data.total,page:state.incidentPage})), next));
 }
 async function review() {
+  const {t} = window.i18n;
   const data=await api('/api/relations');
-  if(!data.items.length)return panel('Review queue',empty('No uncertain candidates','Analyze at least two related source reports to compare candidate evidence.',button('Open intake',()=>location.hash='ingest')));
+  if(!data.items.length)return el('div',{class:'stack'},
+    guideDisclosure('review.guideSummary','review.guideBody'),
+    panel(t('review.queueTitle'),empty(t('review.emptyTitle'),t('review.emptyDesc'),button(t('review.emptyAction'),()=>location.hash='ingest'))));
   return el('div',{
     class:'stack'
-  },el('p',{
-    class:'hint'
-  },'Up to 100 matches. Scores indicate similarity, not probability.'),data.items.map(r=>{
+  },el('div',{class:'review-intro'},
+    el('p',{class:'hint'},t('review.hint')),
+    guideDisclosure('review.guideSummary','review.guideBody')),
+    data.items.map(r=>{
     const noteField=el('textarea',{
-      rows:'2',maxlength:'2000',placeholder:'Explain the evidence supporting your decision',required:'','aria-label':'Review rationale'
+      rows:'2',maxlength:'2000',placeholder:t('review.rationalePlaceholder'),required:'','aria-label':t('review.rationaleAria')
     });
     const actions=el('div',{
       class:'actions'
     });
-    for(const [decision,title] of [['same','Same incident'],['new','Separate incidents'],['reject','Reject left mention']]){
+    for(const [decision,title] of [['same',t('review.same')],['new',t('review.separate')],['reject',t('review.reject')]]){
       const b=button(title,async()=>{
-        if (decision === 'reject' && !window.confirm('Reject the left mention from active incident evidence? Original source and decision history will remain preserved.')) return;
+        if (decision === 'reject' && !window.confirm(t('review.rejectConfirm'))) return;
       if(!noteField.value.trim()){
-          note('Add a review rationale before deciding.',true);
+          note(t('review.rationaleRequired'),true);
           noteField.focus();
           return;
         }actions.querySelectorAll('button').forEach(x=>x.disabled=true);
         const result=await action(b,()=>api('/api/relations/'+r.id+'/review',{
           decision,version:r.version,note:noteField.value
-        }),`Decision recorded: ${title}. History is preserved.`);
+        }),t('review.recorded',{title}));
         if(result)render();
         else actions.querySelectorAll('button').forEach(x=>x.disabled=false);
       },decision!=='same',{same:'check',new:'arrows-split',reject:'x'}[decision]);
@@ -488,23 +600,24 @@ async function review() {
       class:'review-card'
     },el('div',{
       class:'panel-heading'
-    },el('h2',{},'Do these describe the same incident?'),el('span',{
+    },el('h2',{},t('review.question')),el('span',{
       class:'score'
-    },r.score.toFixed(3)+' score')),el('p',{
+    },t('review.score',{score:r.score.toFixed(3)}))),el('p',{
       class:'hint'
-    },r.reason),el('div',{
+    },window.i18n.tBackend(r.reason)),el('div',{
       class:'review-evidence'
     },el('div',{
       class:'evidence'
-    },el('small',{},'Left observation'),el('p',{},r.left_evidence),button('Inspect left source',()=>showDocument(r.left_document),true)),el('div',{
+    },el('small',{},[t('review.leftObs'),r.left_source?`${r.left_source} / ${r.left_source_id}`:null,r.left_time?String(r.left_time).slice(0,10):null].filter(Boolean).join(' · ')),el('p',{},r.left_evidence),button(t('review.inspectLeft'),()=>showDocument(r.left_document),true)),el('div',{
       class:'evidence'
-    },el('small',{},'Right observation'),el('p',{},r.right_evidence),button('Inspect right source',()=>showDocument(r.right_document),true))),label('Decision rationale *',noteField),actions);
+    },el('small',{},[t('review.rightObs'),r.right_source?`${r.right_source} / ${r.right_source_id}`:null,r.right_time?String(r.right_time).slice(0,10):null].filter(Boolean).join(' · ')),el('p',{},r.right_evidence),button(t('review.inspectRight'),()=>showDocument(r.right_document),true))),label(t('review.rationaleLabel'),noteField),actions);
   }));
 }
 function percentage(value) {
-  return value===null?'Not defined':(value*100).toFixed(1)+'%';
+  return value===null?window.i18n.t('eval.notDefined'):(value*100).toFixed(1)+'%';
 }
 async function evaluation() {
+  const {t,locale} = window.i18n;
   const results=await api('/api/evaluation');
   const provider=providerSelect('eval-provider');
   const gold=el('textarea',{id:'gold-json',rows:'8',spellcheck:'false',class:'code-input',placeholder:'{ "name": "…", "records": [ … ] }'});
@@ -512,17 +625,17 @@ async function evaluation() {
     type:'file',accept:'.json',id:'gold-file',onchange:async()=>{
       if(!file.files.length)return;
       if(file.files[0].size>LIMITS.gold){
-        note('Gold file exceeds 2 MiB.',true);
+        note(t('eval.goldTooLarge'),true);
         file.value='';
         return;
       }
       gold.value=await file.files[0].text();
-      note('Gold file loaded. Review it, then run the evaluation.');
+      note(t('eval.goldLoaded'));
     }
   });
-  const run=button('Run evaluation',async()=>{
+  const run=button(t('eval.run'),async()=>{
     if(!gold.value.trim()){
-      note('Provide annotated gold: paste JSON or load a file. No gold, no score.',true);
+      note(t('eval.goldMissing'),true);
       gold.focus();
       return;
     }
@@ -531,13 +644,13 @@ async function evaluation() {
       if(gold.value.length>LIMITS.gold)throw new Error('over 2 MiB');
       parsed=JSON.parse(gold.value);
     }catch(error){
-      note('Gold is not valid JSON: '+error.message,true);
+      note(t('eval.goldInvalid',{error:error.message}),true);
       gold.focus();
       return;
     }
     const result=await action(run,()=>api('/api/evaluation',{
       provider:provider.value,gold:parsed
-    }),'Evaluation submitted.');
+    }),t('eval.submitted'));
     if(result)startPolling();
   },false,'player-play');
   const schemaHint=JSON.stringify({
@@ -547,73 +660,107 @@ async function evaluation() {
       }]
     }]
   },null,2);
-  const controls=panel('Score a model on your annotations',el('div',{class:'stack'},
-    el('p',{},'No gold, no score. NCrisis measures a model only against annotations you provide; nothing is built in.'),
-    label('Annotated gold JSON',gold,`1–500 records with unique IDs, up to 2 MiB.`),
-    label('Or load a .json file',file),
-    el('div',{class:'toolbar'},label('Provider',provider),run),
-    el('details',{},el('summary',{},'Gold format'),
-      el('p',{class:'hint'},'Schema hint only. Replace every value with your own annotations; this is not data to run.'),
-      el('pre',{},schemaHint))),'Jev may incur charges','cpu');
+  const controls=panel(t('eval.title'),el('div',{class:'stack'},
+    el('p',{},t('eval.lead')),
+    label(t('eval.goldLabel'),gold,t('eval.goldHint')),
+    label(t('eval.loadFile'),file),
+    el('div',{class:'toolbar'},label(t('eval.provider'),provider),run),
+    el('details',{},el('summary',{},t('eval.formatSummary')),
+      el('p',{class:'hint'},t('eval.formatHint')),
+      el('pre',{},schemaHint))),t('eval.chargesMeta'),'cpu');
   const resultNodes=results.items.map(r=>el('details',{class:'evaluation-result'},
-    el('summary',{},el('strong',{},r.provider==='minilm'?'MiniLM':r.provider),` · ${r.name} · ${r.records} records`,
+    el('summary',{},el('strong',{},r.provider==='minilm'?'MiniLM':r.provider),` · ${r.name} · ${t('eval.records',{count:r.records})}`,
       el('span',{},`F1 ${percentage(r.relevance.f1)}`)),
-    el('p',{class:'caption'},`${new Date(r.created_at).toLocaleString()} · ${r.synthetic?'Marked synthetic by its gold file':'User-supplied annotations'}`),
-    dataTable(['Metric','Precision','Recall','F1','TP / FP / FN'],['relevance','spans','pairs'].map(k=>
-      [k,percentage(r[k].precision),percentage(r[k].recall),percentage(r[k].f1),`${r[k].tp} / ${r[k].fp} / ${r[k].fn}`])),
-    r.pair_count?el('p',{},`Pair coverage: ${percentage(r.pair_coverage)} · False merges: ${r.false_merges}`):null,
+    el('p',{class:'caption'},`${new Date(r.created_at).toLocaleString(locale())} · ${r.synthetic?t('eval.markedSynthetic'):t('eval.userAnnotations')}`),
+    dataTable([t('eval.col.metric'),t('eval.col.precision'),t('eval.col.recall'),t('eval.col.f1'),t('eval.col.counts')],['relevance','spans','pairs'].map(k=>
+      [t('eval.metric.'+k),percentage(r[k].precision),percentage(r[k].recall),percentage(r[k].f1),`${r[k].tp} / ${r[k].fp} / ${r[k].fn}`])),
+    r.pair_count?el('p',{},t('eval.pairsMeta',{coverage:percentage(r.pair_coverage),merges:r.false_merges})):null,
     el('p',{class:'caption'},r.limitations)));
   return el('div',{class:'stack'},controls,
-    panel('Run history',resultNodes.length?resultNodes:empty('No results yet','Run an evaluation on your gold to see scores here.'),null,'history'));
+    panel(t('eval.historyTitle'),resultNodes.length?resultNodes:empty(t('eval.noResultsTitle'),t('eval.noResultsDesc')),null,'history'));
 }
 async function providers() {
+  const {t} = window.i18n;
   const data=await api('/api/providers');
   state.providers=data.items;
-  const names={jev:'TypeSafe Jev',minilm:'MiniLM',baseline:'Lexical baseline',ollama:'Ollama'};
-  return panel('Models',data.items.map(p=>el('article',{class:'provider'},
+  const names={jev:t('provider.name.jev'),minilm:t('provider.name.minilm'),baseline:t('provider.name.baseline'),ollama:t('provider.name.ollama')};
+  return panel(t('provider.modelsTitle'),data.items.map(p=>el('article',{class:'provider'},
     el('div',{class:'provider-top'},el('h3',{},icon(p.id==='jev'?'server':'cpu'),names[p.id]||p.id),badge(p.status)),
     el('p',{},el('code',{},p.model)),
     p.route?el('p',{class:'hint'},p.route+' · '+p.endpoint):null,
-    el('details',{},el('summary',{},'Details'),el('p',{},p.detail),
-      p.id==='minilm'?el('p',{},`Qwen drafts: ${p.generator?'available':'not installed'}`):null)
-  )),'Server settings');
+    el('details',{},el('summary',{},t('provider.details')),el('p',{},p.detail),
+      p.id==='minilm'?el('p',{},t('provider.qwenDrafts',{status:p.generator?t('provider.available'):t('provider.notInstalled')})):null)
+  )),t('provider.serverSettings'));
 }
 async function datasets() {
+  const {t,locale} = window.i18n;
   const data=await api('/api/datasets');
-  if(!data.items.length)return panel('Datasets',empty('No data stored yet','Counts appear here once you fetch a source or add reports.',startLinks()));
+  if(!data.items.length)return panel(t('view.datasets'),empty(t('datasets.emptyTitle'),t('datasets.emptyDesc'),startLinks()));
   const day=value=>value?String(value).slice(0,10):'—';
-  const rows=data.items.map(i=>[el('strong',{},i.source),i.documents,i.mapped,`${i.analyzed} analyzed · ${i.pending} pending`,
+  const rows=data.items.map(i=>[el('strong',{},i.source),i.documents,i.mapped,t('datasets.analysisCell',{analyzed:i.analyzed,pending:i.pending}),
     Object.entries(i.languages).map(([code,count])=>`${code} ${count}`).join(', ')||'—',
-    i.earliest_event||i.latest_event?`${day(i.earliest_event)} → ${day(i.latest_event)}`:'—',new Date(i.last_ingested).toLocaleString()]);
+    i.earliest_event||i.latest_event?`${day(i.earliest_event)} → ${day(i.latest_event)}`:'—',new Date(i.last_ingested).toLocaleString(locale())]);
   return el('div',{class:'stack'},
-    el('p',{class:'hint'},`${data.total_documents} stored versions across ${data.items.length} sources, counted from the local database.`),
-    dataTable(['Source','Reports','Mapped','Analysis','Languages','Event dates','Last ingested'],rows,'Stored datasets by source'));
+    el('p',{class:'hint'},t('datasets.hint',{total:data.total_documents,sources:data.items.length})),
+    dataTable([t('datasets.col.source'),t('datasets.col.reports'),t('datasets.col.mapped'),t('datasets.col.analysis'),t('datasets.col.languages'),t('datasets.col.dates'),t('datasets.col.ingested')],rows,t('datasets.caption')));
 }
 const renderers={
   overview,assistant,sources,ingest,documents,incidents,review,evaluation,providers,datasets
 };
+function renderChrome() {
+  const {t,getLang} = window.i18n;
+  $('skip-link').textContent = t('app.skip');
+  $('brand-link').setAttribute('aria-label', t('app.brandAria'));
+  $('menu').setAttribute('aria-label', t('app.toggleNav'));
+  $('navigation').setAttribute('aria-label', t('app.navAria'));
+  $('lang-switch').setAttribute('aria-label', t('app.langAria'));
+  $('refresh').setAttribute('aria-label', t('app.refreshAria'));
+  $('refresh').setAttribute('title', t('app.refreshTitle'));
+  $('export').setAttribute('aria-label', t('app.exportAria'));
+  $('export').setAttribute('title', t('app.exportTitle'));
+  $('ask-link').replaceChildren(icon('messages'), t('app.askCta'));
+  $('close-detail').setAttribute('aria-label', t('app.closeDetailAria'));
+  $('close-detail').setAttribute('title', t('app.closeDetailTitle'));
+
+  const lang = getLang();
+  $('lang-switch').querySelectorAll('.lang-btn').forEach(btn => {
+    const active = btn.dataset.lang === lang;
+    btn.setAttribute('aria-pressed', String(active));
+    btn.classList.toggle('active', active);
+  });
+
+  const nav = $('navigation');
+  nav.replaceChildren();
+  for (const [key, glyph, group] of viewOrder) {
+    if (group) nav.append(el('div',{class:'workspace-label'},t('nav.group.'+group)));
+    const link = el('a',{href:'#'+key},icon(glyph),t('view.'+key));
+    link.setAttribute('aria-current', key === state.view ? 'page' : 'false');
+    nav.append(link);
+  }
+}
 async function render() {
+  const {t} = window.i18n;
   const sequence=++state.load;
   const view=state.view;
+  const viewTitle=t('view.'+view);
   $('ask-link').hidden=view==='assistant';
-  $('title').textContent=views[view][0];
-  document.title=views[view][0]+' · NCrisis';
+  $('title').textContent=viewTitle;
+  $('subtitle').textContent=t('subtitle.'+view);
+  document.title=viewTitle+' · NCrisis';
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
   $('content').setAttribute('aria-busy','true');
   $('content').replaceChildren(el('p',{
     class:'loading'
-  },'Loading '+views[view][0].toLowerCase()+'…'));
+  },t('app.loadingView',{view:viewTitle.toLowerCase()})));
   try{
     const result=await renderers[view]();
     if(sequence!==state.load)return;
     $('content').replaceChildren(result);
-    $('connection').replaceChildren(icon('device-desktop'),'Local workspace');
   }catch(error){
     if(sequence!==state.load)return;
     $('content').replaceChildren(el('div',{
       class:'error-state'
-    },el('h2',{},'This view is unavailable'),el('p',{},error.message),button('Retry view',render)));
-    $('connection').textContent='Connection unavailable';
+    },el('h2',{},t('app.viewUnavailable')),el('p',{},error.message),button(t('app.retryView'),render)));
   }finally{
     if(sequence===state.load)$('content').setAttribute('aria-busy','false');
   }
@@ -628,18 +775,20 @@ async function startPolling() {
       await new Promise(resolve=>setTimeout(resolve,1500));
       const jobs=await api('/api/jobs');
       active=jobs.items.some(j=>['pending','running'].includes(j.status));
-      if(['overview','evaluation'].includes(state.view))await render();
-      if(!active)note('Processing finished. Inspect job outcomes and measured results.');
+      if(['overview','evaluation','ingest'].includes(state.view))await render();
+      if(!active)note(window.i18n.t('app.processingFinished'));
     }
   }catch(error){
-    note('Job progress unavailable: '+error.message,true);
+    note(window.i18n.t('app.jobUnavailable',{error:error.message}),true);
   }finally{
     polling=false;
   }
 }
 function route() {
   toggleMenu(false);
-  state.view=Object.hasOwn(views,location.hash.slice(1))?location.hash.slice(1):'overview';
+  if ($('detail').open) { $('detail').close(); state.openDocId = null; }
+  const hash = location.hash.slice(1);
+  state.view=validViews.has(hash)?hash:'overview';
   $('notice').hidden=true;
   render();
 }
@@ -648,11 +797,7 @@ function toggleMenu(open) {
   $('menu').replaceChildren(icon(open?'x':'menu-2'));
 }
 async function init() {
-  const groups={overview:'Workspace',sources:'Reports',evaluation:'Analysis'};
-  for(const [key,[label,glyph]] of Object.entries(views)){
-    if(groups[key])$('navigation').append(el('div',{class:'workspace-label'},groups[key]));
-    $('navigation').append(el('a',{href:'#'+key},icon(glyph),label));
-  }
+  renderChrome();
   toggleMenu(false);
   document.querySelector('.skip').onclick=event=>{
     event.preventDefault();
@@ -661,6 +806,15 @@ async function init() {
   };
   $('menu').onclick=()=>toggleMenu($('menu').getAttribute('aria-expanded')!=='true');
   $('navigation').onclick=()=>toggleMenu(false);
+  $('lang-switch').querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.lang === window.i18n.getLang()) return;
+      window.i18n.setLang(btn.dataset.lang);
+      renderChrome();
+      render();
+      if ($('detail').open && state.openDocId) showDocument(state.openDocId);
+    });
+  });
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&$('menu').getAttribute('aria-expanded')==='true'){
       toggleMenu(false);$('menu').focus();
@@ -668,10 +822,10 @@ async function init() {
   });
   $('refresh').append(icon('refresh'));
   $('export').append(icon('download'));
-  $('ask-link').prepend(icon('messages'));
   $('close-detail').append(icon('x'));
   $('refresh').addEventListener('click',render);
-  $('close-detail').addEventListener('click',()=>$('detail').close());
+  $('close-detail').addEventListener('click',()=>{$('detail').close();state.openDocId=null;});
+  $('detail').addEventListener('close',()=>{state.openDocId=null;});
   window.addEventListener('hashchange',route);
   try{
     state.token=(await api('/api/session')).token;
@@ -680,10 +834,10 @@ async function init() {
     const jobs=await api('/api/jobs');
     if(jobs.items.some(j=>['pending','running'].includes(j.status)))startPolling();
   }catch(error){
+    const {t} = window.i18n;
     $('content').replaceChildren(el('div',{
       class:'error-state'
-    },el('h2',{},'Workspace connection failed'),el('p',{},error.message),button('Reconnect',()=>location.reload())));
-    $('connection').textContent='Offline';
+    },el('h2',{},t('app.connFailed')),el('p',{},error.message),button(t('app.reconnect'),()=>location.reload())));
   }
 }
 init();
