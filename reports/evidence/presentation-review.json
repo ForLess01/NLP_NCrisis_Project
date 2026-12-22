@@ -1,5 +1,5 @@
 {
-  "scope": "SIS321 EV4, oral presentation and speaker notes, 2026-12-17",
+  "scope": "SIS321 EV4, oral presentation and speaker notes, 2026-12-22",
   "status": "pass",
   "pages": 29,
   "talk": "21 slides, estimated 600 seconds (10:00), followed by four diagrams and four reference slides for questions.",
@@ -7,8 +7,8 @@
   "source": "reports/presentacion/presentacion.tex, tema-unap.tex, presentacion-notas.tex and reports/diagramas.tex",
   "visual": "Reviewed slide and notes contact sheets, inspected revised diagrams, closing text and pagination. No overfull boxes or missing characters in final logs.",
   "palette_source": "src/ncrisis/static/field.css; navy #102B30, teal #006E5B, mint #E0F4EF",
-  "pdf_sha256": "b0f1e95a357d487802234b03daf62f0511e1009b55b7f1eba67b541ba61bc50c",
-  "notes_sha256": "7a40232931337d90764b24071eeab8201150805b78ef11bf3fa28122c9c17e41",
+  "pdf_sha256": "955e5f501544e732518254f0916e43f33998fe17cf2e91d437f603bcf4357336",
+  "notes_sha256": "7acb7d2c8890550a865007339f1c29c50db11a08f73aea612e6bc5b99fedbbff",
   "numbers_source": [
     "reports/evidence/indeci-evaluation.json",
     "reports/evidence/indeci-departments.json",
@@ -16,5 +16,12 @@
     "reports/evidence/link-calibration.json",
     "reports/evidence/jev-calibration-dsm.json"
   ],
-  "provider_calls": 0
+  "provider_calls": 0,
+  "speaker_view": {
+    "file": "reports/NCrisis-Prompter.html",
+    "source": "scripts/build-prompter.py with reports/presentacion/prompter/",
+    "timing": "34 cues, 600 seconds including a 68-second app demo on page 14; eight untimed slides for questions. Per-slide times differ from the PDF notes.",
+    "demo": "Five clips recorded on 2026-12-22 from the local app with a temporary database and synthetic Puno reports. Baseline analysis and lexical search; no provider calls.",
+    "checks": "Chrome, offline, from a local file: all 34 cues in both windows, playback, pause, auto-advance, slide-only fallback, end-of-talk stop and five smaller viewports. No network requests or page errors. Not tested on a projector or a physical phone."
+  }
 }

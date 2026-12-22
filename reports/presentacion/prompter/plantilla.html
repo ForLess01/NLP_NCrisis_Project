@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2025">
+<title>NCrisis · Guion | SIS321</title>
+<script>
+  if (location.hash.startsWith("#audience=")) document.documentElement.classList.add("audience");
+</script>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink:#f6faf9; --soft:#b3cbca; --navy:#0b2025; --surface:#123037;
+    --line:#2c4b51; --mint:#72e9ca; --cue:#ffc48a; --size:1;
+    font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    color:var(--ink); background:var(--navy); font-variant-numeric:tabular-nums;
+    -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%;
+  }
+  * {box-sizing:border-box}
+  body {margin:0;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  html,body {overscroll-behavior:none}
+  button,a,select {font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  button,select,.link {display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    min-width:48px;min-height:48px;background:var(--surface);border:1px solid var(--line);
+    border-radius:10px;padding:0 16px;font-weight:600;text-decoration:none;user-select:none;
+    transition:background-color .15s,transform .1s}
+  button:disabled {opacity:.45;cursor:default}
+  button:active:not(:disabled),.link:active {transform:scale(.97)}
+  :focus-visible {outline:3px solid var(--cue);outline-offset:2px}
+  button svg,.link svg,.stage svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .icon {padding:0}
+  a {color:var(--mint)}
+  .row {display:flex;align-items:center;gap:10px}
+  .spread {justify-content:space-between}
+  .wrap {width:min(100%,1560px);margin:auto;padding-inline:clamp(20px,4vw,68px)}
+  header {border-bottom:1px solid var(--line)}
+  header>.wrap {min-height:80px}
+  h1,h2,h3,p,figure {margin:0}
+  h1 {font-size:1.4rem;letter-spacing:-.035em}
+  h1 span {font-weight:450;color:var(--soft);margin-left:8px;letter-spacing:-.01em}
+  .brand {width:38px;height:38px}
+  .clock {font-size:1.25rem;font-weight:650;min-width:5ch}
+  .secondary {color:var(--soft);font-size:.94rem;font-weight:500}
+  .status {gap:24px}
+  .tools {gap:8px}
+  main.wrap {display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,25vw,354px);
+    width:min(100%,1560px);margin:0 auto;min-height:0;gap:clamp(26px,5vw,80px);padding-block:clamp(18px,5vh,60px) 20px}
+  article {min-width:0;display:flex;flex-direction:column;min-height:0}
+  .info {font-weight:650;color:var(--mint);font-size:1.05rem;flex-wrap:wrap;gap:8px}
+  .info strong {color:var(--ink);font-size:1.1rem}
+  #left {color:var(--soft);font-weight:550}
+  #left.over {color:var(--cue)}
+  .stage {display:flex;align-items:flex-start;gap:10px;color:var(--cue);font-weight:550;line-height:1.45;
+    margin:22px 0 0;font-size:1.15rem;max-width:62ch;text-wrap:pretty}
+  .stage svg {margin-top:3px}
+  .stage {flex-shrink:0}
+  #copy {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+    font-size:calc(2.6rem * var(--size));font-weight:520;letter-spacing:-.018em;line-height:1.38;
+    text-wrap:pretty;overflow-wrap:anywhere;margin-top:24px;padding-right:.35em;min-height:0}
+  #copy p {max-width:41ch;margin-bottom:.54em}
+  #copy p:last-child {margin-bottom:0;padding-bottom:12px}
+  #copy.more {mask-image:linear-gradient(black calc(100% - .95em),transparent)}
+  #copy strong {color:var(--mint);font-weight:650}
+  aside {min-width:0;overflow:auto;scrollbar-width:thin;padding:3px}
+  aside h2 {font-size:1.1rem;font-weight:600;text-wrap:balance;margin-block:12px}
+  #preview {display:block;position:relative;width:100%;padding:0;border:0;overflow:hidden;aspect-ratio:16/9}
+  img {display:block;width:100%}
+  #preview svg {position:absolute;bottom:8px;right:8px;background:var(--navy);border-radius:6px;padding:6px;width:30px;height:30px}
+  .times {border-block:1px solid var(--line);padding-block:14px;margin-top:18px}
+  .times>div+div {margin-top:9px}
+  .next {margin-top:19px}
+  #up {font-size:1.05rem;margin-top:4px;font-weight:550}
+  footer {background:var(--surface);border-top:1px solid var(--line)}
+  .meter {height:4px;background:var(--line)}
+  #fill {height:100%;background:var(--mint);width:0}
+  footer .wrap {min-height:94px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+  footer button {background:var(--navy)}
+  #help {justify-self:end}
+  #play {background:var(--mint);color:var(--navy);min-width:148px;border-color:transparent}
+  #play svg {fill:currentColor;stroke:none}
+  #next {min-width:112px}
+  #mini {display:none}
+  dialog {background:var(--surface);color:inherit;border:1px solid var(--line);border-radius:16px;
+    padding:0;width:min(95%,610px);max-height:88dvh;overscroll-behavior:contain}
+  dialog::backdrop {background:rgb(3 13 16 / 82%)}
+  dialog .top {position:sticky;top:0;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+  dialog h2 {font-size:1.25rem}
+  dialog h3 {font-size:1rem;color:var(--mint);margin-top:20px}
+  dialog p,dialog li {margin-block:9px;text-wrap:pretty}
+  dialog ul {padding-left:20px}
+  .pad {padding:0 22px 22px}
+  #zoom {width:min(94vw,1050px)}
+  #zoom img {max-height:calc(88dvh - 82px);object-fit:contain}
+  #list {padding:8px 12px}
+  #list button {border:none;width:100%;min-height:52px;display:grid;grid-template-columns:36px 1fr 56px;
+    text-align:left;padding:8px;margin:4px 0;font-weight:500}
+  #list button[aria-current] {background:#17474a;color:var(--mint)}
+  #list span:first-child,#list span:last-child {font-size:.9rem;color:var(--soft)}
+  #list span:last-child {text-align:right}
+  #list h3 {margin:14px 8px}
+  .settings>div,.settings>label {display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--line);min-height:68px;padding:8px 0;gap:12px}
+  input {width:24px;height:24px;accent-color:var(--mint)}
+  .links {flex-wrap:wrap;margin-block:16px}
+  .links a {background:var(--navy)}
+  .key {color:var(--cue)}
+  #audience[aria-pressed="true"] {color:var(--mint);border-color:#3d7d70}
+  #audienceStatus:not(:empty) {color:var(--cue);font-size:.9rem;margin-top:8px}
+  #audienceScreen {display:none}
+  .audience body {display:block;background:#061418;padding:0;overflow:hidden}
+  .audience body > :not(#audienceScreen):not(script):not(noscript) {display:none!important}
+  .audience #audienceScreen {height:100%;display:grid;place-items:center}
+  #audienceSlide {height:100%;width:100%;object-fit:contain}
+  #audienceFrame {position:relative;width:min(100vw, calc(100dvh * 16 / 9));aspect-ratio:16/9;
+    overflow:hidden;background:var(--navy);container-type:inline-size}
+  #demoStage {position:absolute;inset:0;display:grid;grid-template-rows:50cqw 1fr;background:var(--navy)}
+  #demoContent {overflow:hidden;background:#fff}
+  #demoContent>video {width:100%;height:100%;object-fit:cover;display:block}
+  .demo-bar {display:flex;align-items:center;gap:1.8cqw;padding:0 2.4cqw;white-space:nowrap}
+  #demoTitle {font-size:2.15cqw;letter-spacing:-.025em;color:var(--mint)}
+  #demoAction {font-size:1.75cqw;flex:1;overflow:hidden;text-overflow:ellipsis}
+  .demo-source {font-size:1.15cqw;color:var(--soft)}
+  .demo-progress {display:flex;gap:.45cqw}
+  .demo-progress span {width:1.7cqw;height:.3cqw;border-radius:1cqw;background:var(--line)}
+  .demo-progress .past {background:var(--mint)}
+  #audienceWait {padding:24px;color:var(--soft);font-size:1.1rem;text-align:center}
+  [hidden] {display:none!important}
+  @media (hover:hover) and (pointer:fine) {
+    button:hover:not(:disabled),.link:hover,select:hover,#list button:hover {background:#1e444b}
+    #play:hover {background:#a5f4de}
+    #preview:hover {outline:2px solid var(--mint)}
+  }
+  @media(max-width:1150px) {
+    #copy {font-size:calc(2.15rem * var(--size))}
+    .short {display:none}
+    footer .wrap {grid-template-columns:auto 1fr auto}
+    .transport {justify-content:center}
+  }
+  @media(max-width:870px),(max-height:545px) {
+    .wrap {padding-inline:18px}
+    header>.wrap {min-height:66px}
+    h1,.total,aside,.hide-small {display:none}
+    .status {gap:10px;flex:1;justify-content:flex-end}
+    main.wrap {display:flex;flex-direction:column;padding-block:18px 8px;gap:8px}
+    article {flex:1}
+    .info,.info strong {font-size:.94rem}
+    .stage {font-size:1rem;margin-top:14px}
+    #copy {font-size:calc(1.85rem * var(--size));padding-right:0;margin-top:16px}
+    #mini {display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;
+      justify-content:start;text-align:left;padding:4px 0;font-size:.88rem;font-weight:500;color:var(--soft)}
+    #mini img {width:80px;border-radius:4px}
+    #mini span {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    footer .wrap {min-height:74px;gap:8px;grid-template-columns:minmax(0,1fr) auto}
+    footer .transport {display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}
+    #play,#prev,#next,#help {min-width:48px;padding-inline:6px}
+    #help span {display:none}
+  }
+  @media(max-width:520px) {
+    #copy {font-size:calc(1.65rem * var(--size))}
+    .wrap {padding-inline:15px}
+    #prev span,#next span,.brand,.cue-label {display:none}
+    .status {justify-content:space-between}
+    .info {font-size:.87rem}
+    #index {padding-inline:10px}
+    #audience {padding-inline:0}
+    #audience span {display:none}
+    #audienceStatus:not(:empty) {max-width:none}
+    #play {gap:5px}
+    .stage {gap:7px}
+  }
+  @media(max-height:545px) {
+    main.wrap {padding-block:6px}
+    #mini,.stage svg {display:none}
+    .stage {margin-top:4px;font-size:.92rem}
+    #copy {font-size:calc(1.45rem * var(--size));margin-top:8px;min-height:80px}
+    header>.wrap,footer .wrap {min-height:54px}
+  }
+  @media(max-width:520px) and (max-height:600px) {
+    #mini {display:none}
+    main.wrap {padding-block:10px}
+    .stage {margin-top:8px;font-size:.9rem}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    * {transition:none!important}
+    button:active:not(:disabled),.link:active {transform:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row spread">
+    <div class="row">
+      <img class="brand" alt="" src="data:image/svg+xml;base64,{{LOGO}}">
+      <h1>NCrisis <span>Guion</span></h1>
+    </div>
+    <div class="row status">
+      <div class="clock" aria-label="Tiempo transcurrido"><span id="elapsed">00:00</span><span class="secondary total"> / <span id="total"></span></span></div>
+      <div class="row tools">
+        <button id="audience" aria-label="Abrir la ventana del público" aria-pressed="false" title="Abrir la ventana del público">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg><span>Público</span>
+        </button>
+        <button id="index" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/></svg>Índice</button>
+        <button id="options" class="icon" aria-label="Ajustes de lectura" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h5m4 0h11M2 18h11m4 0h5"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="18" r="2.5"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <article aria-label="Guion">
+    <div class="row spread info">
+      <div id="place" aria-live="polite"></div>
+      <span id="left"></span>
+    </div>
+    <p id="audienceStatus" role="status"></p>
+    <div class="stage">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      <p id="action"></p>
+    </div>
+    <div id="copy" role="region" aria-label="Texto para leer" tabindex="0"></div>
+  </article>
+  <button id="mini" aria-label="Ampliar la diapositiva"><img alt=""><span></span></button>
+  <aside aria-label="Referencia de la diapositiva">
+    <button id="preview" aria-label="Ampliar la diapositiva actual" aria-haspopup="dialog">
+      <img alt=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7-8 8M10 21H3v-7m0 7 8-8"/></svg>
+    </button>
+    <h2 id="title"></h2>
+    <div class="times">
+      <div class="row spread"><span class="secondary">Inicio previsto</span><span id="start"></span></div>
+      <div class="row spread"><span class="secondary" id="targetName"></span><span id="target"></span></div>
+    </div>
+    <div class="next"><span class="secondary">A continuación</span><p id="up"></p></div>
+    <div class="next" id="audiencePreview" hidden>
+      <span class="secondary">En la pantalla del público</span>
+      <p id="audienceCue"></p>
+    </div>
+  </aside>
+</main>
+<footer>
+  <div class="meter"><div id="fill"></div></div>
+  <div class="wrap">
+    <div class="secondary hide-small" id="state">Listo</div>
+    <div class="row transport">
+      <button id="prev" aria-label="Paso anterior" title="Paso anterior (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>Atrás</span></button>
+      <button id="play" title="Iniciar o pausar (Espacio)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l15-9z"/></svg><span>Iniciar</span></button>
+      <button id="next" aria-label="Paso siguiente" title="Paso siguiente (→)"><span>Siguiente</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <button id="help" aria-label="Guía de escena" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q6 2 2 5v14q5-3 10 0 5-3 10 0V5q-4-3-10 1v13"/></svg><span>Guía</span></button>
+  </div>
+</footer>
+<dialog id="contents" aria-labelledby="contentsHead">
+  <div class="row spread top"><h2 id="contentsHead">Índice</h2><button data-close>Cerrar</button></div>
+  <nav id="list" aria-label="Ir a un paso"></nav>
+</dialog>
+<dialog id="zoom" aria-labelledby="zoomHead">
+  <div class="row spread top"><h2 id="zoomHead"></h2><button data-close>Cerrar</button></div>
+  <img alt="">
+</dialog>
+<dialog id="settings" aria-labelledby="settingsHead">
+  <div class="row spread top"><h2 id="settingsHead">Ajustes de lectura</h2><button data-close>Cerrar</button></div>
+  <div class="pad settings">
+    <div><span>Tamaño del texto</span><div class="row"><button id="smaller" aria-label="Reducir el texto">A−</button><output id="scale"></output><button id="larger" aria-label="Ampliar el texto">A+</button></div></div>
+    <label>Velocidad de desplazamiento<select id="speed"><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label>
+    <label>Desplazar el texto al leer<input id="scroll" type="checkbox"></label>
+    <label>Avanzar automáticamente<input id="auto" type="checkbox"></label>
+    <p class="secondary">El avance automático sigue el tiempo de cada paso y se detiene al terminar la exposición. La velocidad solo afecta el desplazamiento del texto.</p>
+    <label>Mantener la diapositiva<input id="keepSlide" type="checkbox"></label>
+    <p class="secondary">En la página {{DEMO_PAGE}}, la ventana del público muestra el PDF en lugar de la demo.</p>
+    <div><button id="repeat">Repetir paso</button><button id="reset">Reiniciar</button></div>
+  </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideHead">
+  <div class="row spread top"><h2 id="guideHead">Guía de escena</h2><button data-close>Cerrar</button></div>
+  <div class="pad">
+    <h3>Proyectar o grabar</h3>
+    <p>Pulse <strong>Público</strong> y lleve la ventana <strong>NCrisis · Público</strong> al proyector, o elíjala como fuente de la grabación. Si no se abre, permita las ventanas emergentes para este archivo. Un doble clic en ella activa o cierra la pantalla completa.</p>
+    <p>Controle todo desde este guion. El texto, el reloj y las notas nunca aparecen en la ventana pública. En la página {{DEMO_PAGE}}, el público ve la aplicación en funcionamiento: pulse Iniciar para reproducir cada paso y avance con →. Pausa congela el video.</p>
+    <p><strong>Alternativa sin demo:</strong> active «Mantener la diapositiva» en Ajustes. La página {{DEMO_PAGE}} mostrará la captura del PDF.</p>
+    <div class="row links">
+      <a id="pdf" class="link" target="_blank" rel="noopener">Abrir el PDF</a>
+    </div>
+    <p class="secondary">Las diapositivas y la demo están incluidas en este archivo y no requieren conexión. El botón solo abre el PDF original si está en la misma carpeta.</p>
+    <h3>Controles</h3>
+    <ul>
+      <li>Espacio: iniciar o pausar. Flechas izquierda y derecha: paso anterior o siguiente.</li>
+      <li>+ / −: tamaño del texto. I: índice. G: esta guía. Escape: cerrar. Pulse la miniatura para ampliarla.</li>
+      <li>Arrastrar el texto detiene el desplazamiento de ese paso; el reloj continúa. Abrir un panel pausa la lectura.</li>
+      <li id="speakerSchedule"></li>
+      <li>Las páginas de apoyo no tienen tiempo asignado. Use el índice para saltar a la que responda la pregunta del jurado.</li>
+    </ul>
+  </div>
+</dialog>
+<div id="audienceScreen" aria-label="Presentación de NCrisis">
+  <p id="audienceWait">Esperando el guion de NCrisis…</p>
+  <div id="audienceFrame" hidden>
+    <img id="audienceSlide" alt="" hidden>
+    <section id="demoStage" aria-label="Grabación de la aplicación NCrisis" hidden>
+      <div id="demoContent"></div>
+      <div class="demo-bar">
+        <strong id="demoTitle"></strong>
+        <span id="demoAction"></span>
+        <span class="demo-source">Aplicación local · datos sintéticos</span>
+        <div id="demoProgress" class="demo-progress" aria-hidden="true"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<noscript>Active JavaScript para usar el guion de NCrisis.</noscript>
+<script>
+// Each entry: PDF page, seconds, cue title, silent direction, spoken paragraphs.
+const cues = {{CUES}};
+const thumbs = {{THUMBS}};
+// H.264 recordings of the local NCrisis app with synthetic data, one per walkthrough cue.
+const clips = {{CLIPS}};
+// Each demo step: title, clip, and captions as [clip second, text]. The first cue shows the slide.
+const demoSteps = {{DEMO}};
+const $ = id => document.getElementById(id);
+const imageData = encoded => "data:{{IMAGE_TYPE}};base64," + encoded;
+const messageOrigin = location.protocol === "file:" ? "*" : location.origin;
+
+const DEMO_PAGE = {{DEMO_PAGE}};
+const firstDemoCue = cues.findIndex(cue => cue[0] === DEMO_PAGE);
+const cueScenes = cues.map(([page], index) => page === DEMO_PAGE ? demoSteps[index - firstDemoCue] : null);
+
+let demoVideo = null;
+let preloaded = {index:-1, video:null};
+
+function paintCaption(index, at) {
+  const [title, , beats] = cueScenes[index];
+  const [, caption] = beats.findLast(([start]) => start <= at + .05) ?? beats[0];
+  $("demoTitle").textContent = title;
+  $("demoAction").textContent = caption;
+}
+
+function loadClip(index) {
+  const [title, name] = cueScenes[index];
+  const bytes = Uint8Array.from(atob(clips[name]), char => char.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], {type:"video/mp4"}));
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = "auto";
+  video.setAttribute("aria-label", `${title} · grabación de NCrisis`);
+  // Keep the previous frame on screen until the next clip can paint.
+  video.onloadeddata = () => {
+    URL.revokeObjectURL(url);
+    if (video === demoVideo) $("demoContent").replaceChildren(video);
+  };
+  video.ontimeupdate = () => {
+    if (video === demoVideo) paintCaption(index, video.currentTime);
+  };
+  video.src = url;
+  return video;
+}
+
+function renderDemo(index, at, running, changed) {
+  if (changed) {
+    demoVideo?.pause();
+    demoVideo = preloaded.index === index ? preloaded.video : loadClip(index);
+    preloaded = {index:-1, video:null};
+    if (demoVideo.readyState >= 2) $("demoContent").replaceChildren(demoVideo);
+    paintCaption(index, at);
+    $("demoProgress").replaceChildren(...demoSteps.slice(1).map((_, i) => {
+      const marker = document.createElement("span");
+      marker.classList.toggle("past", i < index - firstDemoCue);
+      return marker;
+    }));
+  }
+  const video = demoVideo;
+  const sync = () => {
+    if (video !== demoVideo) return;
+    const target = Math.min(at, video.duration);
+    if (Math.abs(video.currentTime - target) > (running ? .4 : .05)) video.currentTime = target;
+    if (running && target < video.duration) video.play().catch(() => {});
+    else video.pause();
+  };
+  if (video.readyState) sync();
+  else video.onloadedmetadata = sync;
+}
+
+function appendEmphasis(element, text) {
+  text.split("*").forEach((part, index) => {
+    if (index % 2 === 0) {
+      element.append(part);
+    } else {
+      const strong = document.createElement("strong");
+      strong.textContent = part;
+      element.append(strong);
+    }
+  });
+}
+
+function matchingMessage(event, peer, token) {
+  return Boolean(peer && event.source === peer &&
+    (messageOrigin === "*" || event.origin === messageOrigin) &&
+    event.data?.channel === "ncrisis-stage" && event.data.token === token);
+}
+
+function sendStage(peer, token, type, payload) {
+  peer.postMessage({channel:"ncrisis-stage", token, type, ...payload}, messageOrigin);
+}
+
+function connectAudience() {
+  document.title = "NCrisis · Público";
+  const token = location.hash.slice("#audience=".length);
+  const presenter = window.opener;
+  const wait = $("audienceWait");
+  if (!presenter || !/^[a-f0-9]{32}$/.test(token)) {
+    wait.textContent = "Abra la ventana del público desde el guion de NCrisis.";
+    return;
+  }
+
+  let currentView = "";
+  function ready() { sendStage(presenter, token, "ready"); }
+  window.addEventListener("message", event => {
+    const message = event.data;
+    if (!matchingMessage(event, presenter, token)) return;
+    const {index, slideOnly, at, running} = message;
+    if (message.type !== "view" || !Number.isInteger(index) || !cues[index] || typeof slideOnly !== "boolean" ||
+      !Number.isFinite(at) || at < 0 || typeof running !== "boolean") return;
+
+    const [page, , title] = cues[index];
+    const scene = slideOnly ? null : cueScenes[index];
+    const isDemo = Boolean(scene);
+    const view = `${index}/${slideOnly}`;
+    const changed = view !== currentView;
+    if (isDemo) renderDemo(index, at, running, changed);
+    if (!changed) return;
+    currentView = view;
+    if (!slideOnly && cues[index + 1]?.[0] === DEMO_PAGE && cueScenes[index + 1]) {
+      preloaded = {index:index + 1, video:loadClip(index + 1)};
+    }
+    if (!isDemo) {
+      demoVideo?.pause();
+      demoVideo = null;
+    }
+    $("audienceFrame").hidden = false;
+    wait.hidden = true;
+    $("audienceSlide").hidden = Boolean(scene);
+    $("demoStage").hidden = !isDemo;
+    if (!scene) {
+      $("audienceSlide").src = imageData(thumbs[page-1]);
+      $("audienceSlide").alt = `PDF ${page}: ${title}`;
+      return;
+    }
+  });
+  window.addEventListener("pageshow", ready);
+  window.addEventListener("pagehide", () => sendStage(presenter, token, "away"));
+  $("audienceScreen").ondblclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  };
+  ready();
+}
+
+if (document.documentElement.classList.contains("audience")) connectAudience();
+else startPresenter();
+
+function startPresenter() {
+  const two = n => String(n).padStart(2, "0");
+  const time = seconds => `${two(Math.floor(seconds / 60))}:${two(Math.floor(seconds % 60))}`;
+  const starts = [0];
+  for (const cue of cues) starts.push(starts.at(-1) + cue[1]);
+  // The timed talk, then untimed slides for questions. Playback stops between both.
+  const parts = {{PARTS}}.map(part => ({...part, firstCue: cues.findIndex(cue => cue[0] === part.page)}));
+  const partAt = index => parts.findLast(part => part.firstCue <= index);
+  $("speakerSchedule").textContent = `La exposición dura ${time(starts.at(-1))}.`;
+  const sections = {{SECTIONS}};
+  const copy = $("copy");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  $("scroll").checked = !motion.matches;
+  $("total").textContent = time(starts.at(-1));
+  let position = 0, totalSeconds = 0, cueSeconds = 0, size = 100;
+  let running = false, lastTick = 0, frame = 0, follow = true;
+  let audienceWindow = null, audienceToken = "", audienceReady = false, connectTimer;
+  let syncedAt = 0;
+
+  function updateAudience() {
+    if (audienceWindow?.closed) {
+      audienceWindow = null;
+      audienceReady = false;
+      $("audienceStatus").textContent = "";
+    }
+    const active = Boolean(audienceWindow && audienceReady);
+    $("audience").setAttribute("aria-pressed", String(active));
+    $("audience").setAttribute("aria-label", active ? "Mostrar la ventana del público" : "Abrir la ventana del público");
+    $("audiencePreview").hidden = !active;
+    if (!active) return;
+    const slideOnly = $("keepSlide").checked;
+    const scene = slideOnly ? null : cueScenes[position];
+    $("audienceCue").textContent = scene ? scene[0] : `PDF ${two(cues[position][0])}`;
+    syncedAt = cueSeconds;
+    sendStage(audienceWindow, audienceToken, "view", {index:position, slideOnly, at:cueSeconds, running});
+  }
+
+  $("audience").onclick = () => {
+    if (audienceWindow && !audienceWindow.closed && audienceReady) {
+      audienceWindow.focus();
+      return;
+    }
+    clearTimeout(connectTimer);
+    audienceToken = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      byte => byte.toString(16).padStart(2, "0")).join("");
+    const url = new URL(location.href);
+    url.hash = `audience=${audienceToken}`;
+    // Keep an opener for the local-file message channel. No external pages are loaded.
+    const popup = window.open(url.href, "NCrisisAudience", "popup,width=1280,height=720,resizable");
+    audienceWindow = popup;
+    audienceReady = false;
+    updateAudience();
+    $("audienceStatus").textContent = popup ?
+      "Abriendo la ventana del público…" : "Ventana bloqueada. Permita las ventanas emergentes y pulse Público otra vez.";
+    if (popup) connectTimer = setTimeout(() => {
+      if (!audienceReady) $("audienceStatus").textContent =
+        "No se conectó la ventana del público. Pulse Público para reintentar.";
+    }, 3500);
+  };
+
+  window.addEventListener("message", event => {
+    if (!matchingMessage(event, audienceWindow, audienceToken)) return;
+    if (event.data.type === "ready" || event.data.type === "away") {
+      audienceReady = event.data.type === "ready";
+      if (audienceReady) {
+        clearTimeout(connectTimer);
+        $("audienceStatus").textContent = "";
+      }
+      updateAudience();
+    }
+  });
+  window.addEventListener("focus", updateAudience);
+  $("keepSlide").onchange = updateAudience;
+  const entries = cues.map(([page, seconds, title], index) => {
+    if (sections[page] && page !== cues[index-1]?.[0]) {
+      const section = document.createElement("h3");
+      section.textContent = `${partAt(index).name} · ${sections[page]}`;
+      $("list").append(section);
+    }
+    const button = document.createElement("button");
+    for (const text of [two(page), title, seconds ? time(starts[index]) : "Apoyo"]) {
+      const span = document.createElement("span");
+      span.textContent = text;
+      button.append(span);
+    }
+    button.onclick = () => {
+      $("contents").close();
+      go(index);
+    };
+    $("list").append(button);
+    return button;
+  });
+
+  function renderCue() {
+    const [page, , title, action, ...speech] = cues[position];
+    const first = cues.findIndex(item => item[0] === page);
+    const count = cues.filter(item => item[0] === page).length;
+    const part = partAt(position);
+    const step = count > 1 ? ` · ${position-first+1}/${count}` : "";
+    $("place").innerHTML = `<strong>PDF ${two(page)}<span class="hide-small"> / ${thumbs.length}</span></strong>${step} &nbsp; ${part.name}`;
+    $("action").textContent = action;
+    copy.replaceChildren();
+    for (const paragraph of speech) {
+      const p = document.createElement("p");
+      appendEmphasis(p, paragraph);
+      copy.append(p);
+    }
+    copy.scrollTop = 0;
+    follow = true;
+    $("title").textContent = title;
+    $("zoomHead").textContent = `PDF ${page} / ${thumbs.length}`;
+    document.querySelectorAll("#preview img,#mini img,#zoom img").forEach(img => {
+      img.src = imageData(thumbs[page-1]);
+      img.alt = `PDF ${page}: ${title}`;
+    });
+    $("start").textContent = time(starts[position]);
+    const nextPart = parts[parts.indexOf(part)+1];
+    $("targetName").textContent = nextPart ? "Cierre previsto" : "Duración";
+    $("target").textContent = time(starts[nextPart?.firstCue ?? cues.length]);
+    $("pdf").href = "NCrisis-Presentacion.pdf#page=" + page;
+    const next = cues[position+1];
+    const handoff = nextPart?.firstCue === position+1;
+    const label = !next ? "Fin" : (next[0] === page ? "Misma diapositiva" : `PDF ${two(next[0])}`) +
+      " · " + (handoff ? `${nextPart.name} · ` : "") + next[2];
+    $("up").textContent = label;
+    $("mini").querySelector("span").textContent = next ? "Sigue: " + label : label;
+    $("prev").disabled = position === 0;
+    $("next").disabled = !next;
+    $("next").querySelector("span").textContent = handoff ? nextPart.name : "Siguiente";
+    entries.forEach((btn,i) => {
+      if (position === i) btn.setAttribute("aria-current","step");
+      else btn.removeAttribute("aria-current");
+    });
+    updateControls();
+    updateAudience();
+    paint();
+  }
+
+  // Slides for questions have no target time and never finish on their own.
+  function cueDone() { return cues[position][1] > 0 && cueSeconds >= cues[position][1]; }
+  function updateControls() {
+    $("play").querySelector("path").setAttribute("d",running ? "M5 3h5v18H5z M14 3h5v18h-5z" : "M5 3v18l15-9z");
+    const ended = $("auto").checked && cueDone();
+    $("play").querySelector("span").textContent = running ? "Pausa" : ended ? "Repetir" : cueSeconds ? "Seguir" : "Iniciar";
+    const status = running ? "En curso" : cueSeconds ? "En pausa" : "Listo";
+    $("state").textContent = status + ($("auto").checked ? " · Auto" : " · Manual");
+  }
+  function fade() {
+    copy.classList.toggle("more", copy.scrollHeight - copy.clientHeight - copy.scrollTop > 3);
+  }
+  copy.addEventListener("scroll",fade);
+  window.addEventListener("resize",fade);
+  function paint() {
+    const duration = cues[position][1];
+    const remaining = Math.ceil(duration - cueSeconds);
+    $("left").classList.toggle("over", duration > 0 && remaining <= 0);
+    $("left").textContent = !duration ? "Sin límite" : remaining > 0 ? time(remaining) : remaining === 0 ? "Tiempo" : "+" + time(-remaining);
+    $("elapsed").textContent = time(totalSeconds);
+    $("fill").style.width = (duration ? Math.min(100, cueSeconds * 100 / duration) : 0) + "%";
+    if (running && duration && follow && $("scroll").checked) {
+      const progress = (cueSeconds * Number($("speed").value) / duration - .08) / .79;
+      copy.scrollTop = Math.max(0, Math.min(1, progress)) * (copy.scrollHeight - copy.clientHeight);
+    }
+    fade();
+  }
+  function go(index) {
+    if (index < 0 || index >= cues.length) return;
+    if (partAt(index) !== partAt(position)) pause();
+    position = index;
+    cueSeconds = 0;
+    renderCue();
+  }
+  function tick(now) {
+    const delta = Math.max(0, (now-lastTick)/1000);
+    lastTick = now;
+    totalSeconds += delta;
+    cueSeconds += delta;
+    const atEnd = position === cues.length-1 || partAt(position+1) !== partAt(position);
+    if (cueDone() && $("auto").checked) {
+      if (atEnd) pause();
+      else go(position+1);
+    }
+    if (running && audienceReady && cues[position][0] === DEMO_PAGE && cueSeconds - syncedAt >= 1) updateAudience();
+    paint();
+    if (running) frame = requestAnimationFrame(tick);
+  }
+  function pause() {
+    running = false;
+    cancelAnimationFrame(frame);
+    updateControls();
+    updateAudience();
+  }
+  function play() {
+    if (running) return pause();
+    if ($("auto").checked && cueDone()) go(position);
+    lastTick = performance.now();
+    running = true;
+    updateControls();
+    updateAudience();
+    frame = requestAnimationFrame(tick);
+  }
+  function resizeText(delta) {
+    size = Math.max(80,Math.min(170,size+delta));
+    document.documentElement.style.setProperty("--size", size/100);
+    $("scale").textContent = size + "%";
+    $("smaller").disabled = size <= 80;
+    $("larger").disabled = size >= 170;
+    fade();
+  }
+  function panel(id) {
+    pause();
+    $(id).showModal();
+    $(id).scrollTop = 0;
+    if (id === "contents") entries[position].scrollIntoView({block:"center"});
+  }
+  $("index").onclick = () => panel("contents");
+  $("preview").onclick = $("mini").onclick = () => panel("zoom");
+  $("options").onclick = () => panel("settings");
+  $("help").onclick = () => panel("guide");
+  document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+  $("smaller").onclick = () => resizeText(-10);
+  $("larger").onclick = () => resizeText(10);
+  $("auto").onchange = updateControls;
+  $("scroll").onchange = () => { follow = true; };
+  $("repeat").onclick = () => { $("settings").close(); go(position); };
+  $("reset").onclick = () => {
+    if (totalSeconds && !confirm("¿Reiniciar el reloj y volver a la diapositiva 1?")) return;
+    $("settings").close();
+    totalSeconds = 0;
+    go(0);
+  };
+  $("play").onclick = play;
+  $("prev").onclick = () => go(position-1);
+  $("next").onclick = () => go(position+1);
+  for (const event of ["wheel","touchmove","pointerdown"]) {
+    copy.addEventListener(event, () => {follow = false;}, {passive:true});
+  }
+  // Space activates a keyboard-focused control, but stays a playback shortcut after a mouse click.
+  let tabNavigation = false;
+  document.addEventListener("pointerdown", () => { tabNavigation = false; });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Tab") tabNavigation = true;
+    if (document.querySelector("dialog[open]") || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key === " " && tabNavigation && e.target.closest("button,a") && e.target !== $("play")) return;
+    const keys = {
+      " ":play, ArrowRight:() => go(position+1), ArrowLeft:() => go(position-1),
+      i:() => panel("contents"), g:() => panel("guide"),
+      "+":() => resizeText(10), "=":() => resizeText(10), "-":() => resizeText(-10)
+    };
+    if (Object.hasOwn(keys,e.key)) {
+      e.preventDefault();
+      if (!e.repeat) keys[e.key]();
+    } else if (["ArrowDown","ArrowUp","PageUp","PageDown"].includes(e.key)) follow = false;
+  });
+  // A hidden tab should never silently skip multiple demo steps.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && $("auto").checked) pause();
+  });
+  resizeText(0);
+  renderCue();
+}
+</script>
+</body>
+</html>

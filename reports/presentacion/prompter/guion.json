@@ -1,0 +1,233 @@
+{
+  "parts": [
+    {
+      "name": "Exposición",
+      "page": 1
+    },
+    {
+      "name": "Preguntas",
+      "page": 22
+    }
+  ],
+  "sections": {
+    "1": "Apertura",
+    "2": "Problema y objetivos",
+    "4": "Diseño e implementación",
+    "14": "Demo de la aplicación",
+    "15": "Resultados y análisis crítico",
+    "20": "Aplicación y conclusiones",
+    "22": "Diagramas de apoyo",
+    "26": "Anexos"
+  },
+  "slides": {
+    "1": {
+      "seconds": 18,
+      "emphasis": [
+        "la frase que respalda cada cifra"
+      ],
+      "title": "Portada"
+    },
+    "2": {
+      "seconds": 26,
+      "emphasis": [
+        "27 sería incorrecto",
+        "Falta identificar el incidente"
+      ]
+    },
+    "3": {
+      "seconds": 25,
+      "emphasis": [
+        "asistente conversacional en español e inglés",
+        "no despacha recursos"
+      ]
+    },
+    "4": {
+      "seconds": 26,
+      "emphasis": [
+        "funciona sin conexión"
+      ]
+    },
+    "5": {
+      "seconds": 26,
+      "emphasis": [
+        "no crea otro incidente"
+      ]
+    },
+    "6": {
+      "seconds": 29,
+      "emphasis": [
+        "sin cambiar sus pesos"
+      ]
+    },
+    "7": {
+      "seconds": 26,
+      "emphasis": [
+        "26 de 31 propuestas"
+      ]
+    },
+    "8": {
+      "seconds": 27,
+      "emphasis": [
+        "la única información que puede leer el extractor"
+      ]
+    },
+    "9": {
+      "seconds": 25,
+      "emphasis": [
+        "permiten volver al texto"
+      ]
+    },
+    "10": {
+      "seconds": 30,
+      "emphasis": [
+        "alcanza como máximo 0,80",
+        "ni autoriza a sumar los balances"
+      ]
+    },
+    "11": {
+      "seconds": 25,
+      "emphasis": [
+        "384 números",
+        "no demuestra que un reporte sea verdadero"
+      ]
+    },
+    "12": {
+      "seconds": 24,
+      "emphasis": [
+        "muestra las dos y bloquea el borrador"
+      ]
+    },
+    "13": {
+      "seconds": 24,
+      "emphasis": [
+        "se conservan las citas sin mostrar el borrador"
+      ]
+    },
+    "15": {
+      "seconds": 31,
+      "emphasis": [
+        "Por eso faltó el aviso",
+        "15 pruebas funcionales"
+      ]
+    },
+    "16": {
+      "seconds": 29,
+      "emphasis": [
+        "el primer denominador es 116"
+      ]
+    },
+    "17": {
+      "seconds": 30,
+      "emphasis": [
+        "75 sí contenían el nombre"
+      ]
+    },
+    "18": {
+      "seconds": 29,
+      "emphasis": [
+        "26 coincidieron y cinco discreparon"
+      ]
+    },
+    "19": {
+      "seconds": 30,
+      "emphasis": [
+        "No podemos declarar una errata sin revisar los originales"
+      ]
+    },
+    "20": {
+      "seconds": 25,
+      "emphasis": [
+        "La persona vuelve a la fuente y decide"
+      ]
+    },
+    "21": {
+      "seconds": 27,
+      "emphasis": [
+        "mostrar 12 y 15 con sus citas"
+      ],
+      "title": "Los dos partes no confirman un total de 27 viviendas"
+    }
+  },
+  "demo": {
+    "page": 14,
+    "steps": [
+      {
+        "seconds": 8,
+        "direction": "Señalar el aviso de la captura. Al avanzar, el público pasa a la aplicación.",
+        "speech": [
+          "Esta captura muestra dos partes de Lima. Ahora repito el caso en la *aplicación*, con los de Puno."
+        ]
+      },
+      {
+        "seconds": 14,
+        "cue": "Guardar los dos partes",
+        "clip": "guardar",
+        "direction": "Pulsar Iniciar para reproducir. Dejar claro que los textos son ficticios.",
+        "speech": [
+          "Guardo el primer parte con su fecha: 12 viviendas.",
+          "Hago lo mismo con el segundo, que informa 15. Son *textos ficticios*."
+        ],
+        "captions": [
+          [0, "Primer parte: 12 viviendas, 14 de diciembre."],
+          [6.2, "Segundo parte: mismo lugar y día, 15 viviendas."]
+        ]
+      },
+      {
+        "seconds": 9,
+        "cue": "Analizar sin conexión",
+        "clip": "analizar",
+        "direction": "Señalar el proveedor local.",
+        "speech": [
+          "El análisis corre *en esta computadora*. Extrae el evento, el lugar y la cantidad de cada texto."
+        ],
+        "captions": [
+          [0, "Dos reportes esperan análisis."],
+          [2.6, "Las reglas locales extraen evento, lugar y cantidad."]
+        ]
+      },
+      {
+        "seconds": 14,
+        "cue": "Preguntar por Puno",
+        "clip": "preguntar",
+        "direction": "Esperar la respuesta antes de leer el aviso.",
+        "speech": [
+          "Pregunto cuántas viviendas se reportan en Puno.",
+          "NCrisis responde con *las dos cifras* y advierte que no se deben sumar."
+        ],
+        "captions": [
+          [0, "El asistente consulta los reportes analizados."],
+          [4, "La pregunta pide cantidad, unidad y lugar."],
+          [8, "Dos cifras, dos citas y ningún total."]
+        ]
+      },
+      {
+        "seconds": 9,
+        "cue": "Abrir la cita",
+        "clip": "cita",
+        "direction": "Señalar la frase resaltada.",
+        "speech": [
+          "Abro la cita y llego a la *frase original*, con su fecha y su procedencia."
+        ],
+        "captions": [
+          [0, "Cada cita abre su documento."],
+          [1.6, "La frase exacta, con fecha y procedencia."]
+        ]
+      },
+      {
+        "seconds": 14,
+        "cue": "Revisar el posible vínculo",
+        "clip": "revisar",
+        "direction": "No pulsar una decisión: el caso queda abierto. Siguiente vuelve al PDF.",
+        "speech": [
+          "En la revisión, el par obtiene 0,993, pero la aplicación *no lo une*.",
+          "Escribo qué falta confirmar. La decisión queda en manos del analista."
+        ],
+        "captions": [
+          [0, "Los pares parecidos pasan a revisión."],
+          [1, "El par llega a revisión con similitud 0,993."],
+          [4.9, "El analista escribe el motivo y decide."]
+        ]
+      }
+    ]
+  }
+}
