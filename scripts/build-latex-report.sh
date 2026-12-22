@@ -10,5 +10,6 @@ if ! command -v xelatex >/dev/null 2>&1; then
 fi
 xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error -output-directory="$BUILD" NCrisis-Final-Report.tex > "$BUILD/build.log"
 xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error -output-directory="$BUILD" NCrisis-Final-Report.tex >> "$BUILD/build.log"
+xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error -output-directory="$BUILD" NCrisis-Final-Report.tex >> "$BUILD/build.log"
 cp "$BUILD/NCrisis-Final-Report.pdf" "$ROOT/reports/NCrisis-Final-Report.pdf"
 printf 'Compiled reports/NCrisis-Final-Report.pdf\n'

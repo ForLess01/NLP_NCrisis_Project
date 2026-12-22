@@ -1,7 +1,7 @@
 {
-  "scope": "SIS321 EV4, academic report and supporting evidence, 2026-12-17",
-  "pages": 55,
-  "pdf_sha256": "d01e856b83f5f5ee1033c329257cccc2b51606c88f90f7a92af5616c167ec5b0",
+  "scope": "SIS321 EV4, academic report and supporting evidence, 2026-12-22",
+  "pages": 48,
+  "pdf_sha256": "f3d0c3b071836aa1aefd34cb7fd1e13dca563fcd54ad034eafa79e7e37bc3c71",
   "compile": "XeLaTeX, shell escape disabled, cross-references resolved",
   "primary_fonts": [
     "Times New Roman"
@@ -16,7 +16,7 @@
     "Application walkthrough",
     "Rubric evidence map"
   ],
-  "visual_inspection": "Rendered all pages and inspected the overview, diagrams, table layout and rubric map. No overfull boxes, missing characters or undefined references in final log.",
+  "visual_inspection": "Rendered and inspected all 48 pages after the layout change: sections, figures and tables flow without forced page breaks. The wording matches the 55-page version except for the glossary table title and one sentence introducing Table 2. No overfull boxes, missing characters or undefined references in final log.",
   "validation": {
     "indeci": "Recomputed extraction and both linking configurations on the 120 test reports from the local cache of 240; matched archived counts.",
     "department_audit": "119 labeled reports: 28 extracted, 75 literal name matches without extraction, 16 without a literal match. No inference about administrative roles.",
@@ -265,7 +265,7 @@
     }
   ],
   "diagram_guide": {
-    "index_page": 11,
+    "index_page": 10,
     "diagrams": 13,
     "pdf_sha256": "38fb7a44a393a6c1594db0aeea86d9e14922c300b6afee912c929413f9a4d6a0",
     "source": "reports/diagramas.tex"

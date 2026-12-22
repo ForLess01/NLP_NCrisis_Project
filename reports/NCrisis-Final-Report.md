@@ -12,7 +12,7 @@ Los reportes sucesivos de una emergencia pueden actualizar un balance sin indica
 
 *Palabras clave:* procesamiento del lenguaje natural, recuperación de información, emergencias, asistente conversacional, Perú
 
-**Material de consulta.** El glosario sigue al índice. La guía de la página 11 permite localizar los trece diagramas de funcionamiento. Las figuras incluyen fragmentos de código con rutas relativas a la raíz del proyecto. Los anexos reúnen el protocolo, las capturas y la matriz de evaluación. El código y los resultados se organizan en el repositorio del proyecto: <https://github.com/ForLess01/NLP_NCrisis_Project>.
+**Material de consulta.** El glosario sigue al índice. La guía de la página 10 permite localizar los trece diagramas de funcionamiento. Las figuras incluyen fragmentos de código con rutas relativas a la raíz del proyecto. Los anexos reúnen el protocolo, las capturas y la matriz de evaluación. El código y los resultados se organizan en el repositorio del proyecto: <https://github.com/ForLess01/NLP_NCrisis_Project>.
 
 ## Contenido
 - [Resumen](#resumen)
@@ -46,7 +46,7 @@ Los reportes sucesivos de una emergencia pueden actualizar un balance sin indica
 
 La Tabla 1 agrupa los términos por tema y explica su uso en el proyecto.
 
-**Tabla 1. Instituciones, documentos y fuentes de datos**
+**Tabla 1. Términos y siglas empleados en el informe: instituciones, documentos y fuentes de datos**
 
 | **Término o sigla** | **Significado** | **Uso en NCrisis** |
 | --- | --- | --- |
@@ -192,37 +192,37 @@ Para seguir un reporte de principio a fin, empiece por la entrada de datos y con
 
 ### Diseño
 
-- [Figura 2. Arquitectura de NCrisis 2.0](NCrisis-Final-Report.pdf#page=16)
+- [Figura 2. Arquitectura de NCrisis 2.0](NCrisis-Final-Report.pdf#page=15)
 
-- [Figura 3. Quién propone y quién decide](NCrisis-Final-Report.pdf#page=17)
+- [Figura 3. Quién propone y quién decide](NCrisis-Final-Report.pdf#page=16)
 
-- [Figura 4. De la fuente al documento registrado](NCrisis-Final-Report.pdf#page=18)
+- [Figura 4. De la fuente al documento registrado](NCrisis-Final-Report.pdf#page=17)
 
 ### Aprendizaje y evaluación
 
-- [Figura 6. Cómo aprende un codificador multilingüe](NCrisis-Final-Report.pdf#page=20)
+- [Figura 6. Cómo aprende un codificador multilingüe](NCrisis-Final-Report.pdf#page=19)
 
-- [Figura 7. Cómo aprende un generador causal](NCrisis-Final-Report.pdf#page=21)
+- [Figura 7. Cómo aprende un generador causal](NCrisis-Final-Report.pdf#page=20)
 
-- [Figura 8. Qué se ajustó con los 240 reportes](NCrisis-Final-Report.pdf#page=22)
+- [Figura 8. Qué se ajustó con los 240 reportes](NCrisis-Final-Report.pdf#page=21)
 
 ### Procesamiento del lenguaje
 
-- [Figura 9. Cómo se extrae una mención de Puno](NCrisis-Final-Report.pdf#page=24)
+- [Figura 9. Cómo se extrae una mención de Puno](NCrisis-Final-Report.pdf#page=22)
 
-- [Figura 10. Cómo se comparan dos reportes](NCrisis-Final-Report.pdf#page=26)
+- [Figura 10. Cómo se comparan dos reportes](NCrisis-Final-Report.pdf#page=24)
 
-- [Figura 12. MiniLM: de la oración al vector](NCrisis-Final-Report.pdf#page=28)
+- [Figura 12. MiniLM: de la oración al vector](NCrisis-Final-Report.pdf#page=26)
 
-- [Figura 13. Cómo responde el asistente](NCrisis-Final-Report.pdf#page=30)
+- [Figura 13. Cómo responde el asistente](NCrisis-Final-Report.pdf#page=28)
 
-- [Figura 14. Qwen2.5: generación y control del texto](NCrisis-Final-Report.pdf#page=31)
+- [Figura 14. Qwen2.5: generación y control del texto](NCrisis-Final-Report.pdf#page=28)
 
 ### Proveedores alternativos
 
-- [Figura 15. Ollama: selección de candidatos locales](NCrisis-Final-Report.pdf#page=32)
+- [Figura 15. Ollama: selección de candidatos locales](NCrisis-Final-Report.pdf#page=29)
 
-- [Figura 17. Jev: aceptación, rechazo y abstención](NCrisis-Final-Report.pdf#page=34)
+- [Figura 17. Jev: aceptación, rechazo y abstención](NCrisis-Final-Report.pdf#page=31)
 
 ### Cómo leer los recorridos
 
@@ -249,6 +249,8 @@ El asistente responde consultas en español e inglés a partir de fragmentos de 
 Diseñar, implementar y evaluar un asistente local de procesamiento del lenguaje natural (PLN) que permita a un analista consultar reportes de emergencia, verificar las citas y decidir si dos documentos describen el mismo incidente.
 
 ### Objetivos específicos y criterios de comprobación
+
+La Tabla 2 relaciona cada objetivo con el resultado que permite comprobarlo.
 
 **Tabla 2. Resultados observables para cada objetivo**
 
@@ -288,7 +290,7 @@ Recuperar consiste en seleccionar texto existente. Generar consiste en producir 
 
 La Figura 1 muestra cómo un mismo registro alimenta dos tareas. La consulta puede devolver una cita aunque todavía se desconozca si el reporte actualiza otro documento.
 
-**[Figura 1. Recorrido de los datos desde la fuente hasta el analista](NCrisis-Final-Report.pdf#page=15)**
+**[Figura 1. Recorrido de los datos desde la fuente hasta el analista](NCrisis-Final-Report.pdf#page=14)**
 
 *Nota.* El recorrido superior muestra la preparación del documento. Abajo, una vía devuelve citas y la otra solicita una decisión sobre el vínculo.
 
@@ -313,7 +315,7 @@ La interfaz limita la consulta a las 500 menciones activas más recientes y la v
 
 La consulta y el análisis comparten una base local. La Figura 2 ubica cada componente dentro o fuera del equipo del analista.
 
-**[Figura 2. Interfaz, servicio de análisis, almacenamiento y proveedores externos](NCrisis-Final-Report.pdf#page=16)**
+**[Figura 2. Interfaz, servicio de análisis, almacenamiento y proveedores externos](NCrisis-Final-Report.pdf#page=15)**
 
 ![Interfaz, servicio de análisis, almacenamiento y proveedores externos](assets/diagramas/ncrisis-01.png)
 
@@ -337,7 +339,7 @@ Al abrir el chat, la aplicación consulta la base ya procesada. No necesita desc
 
 La fuente informa, NCrisis compara y el analista decide. La Figura 3 sigue el paso de una propuesta a una decisión registrada.
 
-**[Figura 3. Responsabilidades durante la revisión de un posible vínculo](NCrisis-Final-Report.pdf#page=17)**
+**[Figura 3. Responsabilidades durante la revisión de un posible vínculo](NCrisis-Final-Report.pdf#page=16)**
 
 ![Responsabilidades durante la revisión de un posible vínculo](assets/diagramas/ncrisis-02.png)
 
@@ -359,7 +361,7 @@ Una misma persona puede cargar documentos, consultar y revisar. Los carriles des
 
 Tres tipos de entrada convergen en una verificación común. La Figura 4 muestra dónde se detecta una repetición antes de extraer menciones.
 
-**[Figura 4. Normalización de las entradas y control de versiones](NCrisis-Final-Report.pdf#page=18)**
+**[Figura 4. Normalización de las entradas y control de versiones](NCrisis-Final-Report.pdf#page=17)**
 
 ![Normalización de las entradas y control de versiones](assets/diagramas/ncrisis-03.png)
 
@@ -381,7 +383,7 @@ El sistema valida el texto y los campos recibidos. Para reconocer una versión u
 
 Un clasificador perfecto todavía necesitaría resolver qué cifras son revisiones. La Figura 5 contrapone un supuesto simplificado de la Unidad I con las decisiones que exige el material observado.
 
-**[Figura 5. Supuestos de entrada y decisiones ante información incompleta](NCrisis-Final-Report.pdf#page=19)**
+**[Figura 5. Supuestos de entrada y decisiones ante información incompleta](NCrisis-Final-Report.pdf#page=18)**
 
 *Nota.* A supone un registro completo por incidente. En B se conservan los balances discrepantes. Los porcentajes corresponden a pruebas distintas: COEN y DSM.
 
@@ -402,7 +404,7 @@ El conector del COEN lee hasta 30 reportes por solicitud. Separa título, relato
 
 El ejemplo de entrenamiento y la ejecución local son procesos distintos. La Figura 6 distingue el ciclo de aprendizaje del uso de un codificador ya entrenado.
 
-**[Figura 6. Destilación multilingüe y uso de parámetros fijos durante la inferencia](NCrisis-Final-Report.pdf#page=20)**
+**[Figura 6. Destilación multilingüe y uso de parámetros fijos durante la inferencia](NCrisis-Final-Report.pdf#page=19)**
 
 ![Destilación multilingüe y uso de parámetros fijos durante la inferencia](assets/diagramas/ncrisis-04.png)
 
@@ -425,7 +427,7 @@ El maestro convierte la frase original en un vector de referencia. El estudiante
 
 Al entrenar se conoce el token siguiente. Al responder hay que predecirlo. La Figura 7 compara ambos usos de la predicción.
 
-**[Figura 7. Predicción del siguiente token durante el aprendizaje y la generación](NCrisis-Final-Report.pdf#page=21)**
+**[Figura 7. Predicción del siguiente token durante el aprendizaje y la generación](NCrisis-Final-Report.pdf#page=20)**
 
 ![Predicción del siguiente token durante el aprendizaje y la generación](assets/diagramas/ncrisis-05.png)
 
@@ -448,7 +450,7 @@ En «El río se desbordó», el modelo recibe el comienzo «El río» y asigna p
 
 La calibración busca un umbral. Los pesos de la red permanecen fijos. La Figura 8 separa la elección del corte de la medición final.
 
-**[Figura 8. Selección de umbrales y prueba con reportes reservados del COEN](NCrisis-Final-Report.pdf#page=22)**
+**[Figura 8. Selección de umbrales y prueba con reportes reservados del COEN](NCrisis-Final-Report.pdf#page=21)**
 
 ![Selección de umbrales y prueba con reportes reservados del COEN](assets/diagramas/ncrisis-06.png)
 
@@ -494,7 +496,7 @@ En el ejemplo sintético «Lluvias intensas causaron deslizamiento en el distrit
 
 La vía léxica reconoce palabras y conserva posiciones del original. La Figura 9 sigue el primer parte sintético de Puno, desde la oración hasta la mención.
 
-**[Figura 9. Segmentación, detección de patrones y posiciones del primer balance](NCrisis-Final-Report.pdf#page=24)**
+**[Figura 9. Segmentación, detección de patrones y posiciones del primer balance](NCrisis-Final-Report.pdf#page=22)**
 
 ![Segmentación, detección de patrones y posiciones del primer balance](assets/diagramas/ncrisis-07.png)
 
@@ -540,7 +542,7 @@ El segundo valor supera el umbral de 0,86. Si hay incompatibilidad de lugares, c
 
 Una recomendación fuerte y un par incierto llegan a revisión humana. La Figura 10 explica por qué el puntaje no basta para unir incidentes.
 
-**[Figura 10. Filtros y condiciones para proponer un vínculo entre menciones](NCrisis-Final-Report.pdf#page=26)**
+**[Figura 10. Filtros y condiciones para proponer un vínculo entre menciones](NCrisis-Final-Report.pdf#page=24)**
 
 ![Filtros y condiciones para proponer un vínculo entre menciones](assets/diagramas/ncrisis-08.png)
 
@@ -564,7 +566,7 @@ Para una mención nueva se buscan antecedentes activos de otros documentos y del
 
 La Figura 11 distingue el extractor predeterminado de los componentes opcionales. Cada fila representa una alternativa o función, no una etapa obligatoria de entrenamiento.
 
-**[Figura 11. Funciones, controles y resultados de los motores locales](NCrisis-Final-Report.pdf#page=27)**
+**[Figura 11. Funciones, controles y resultados de los motores locales](NCrisis-Final-Report.pdf#page=25)**
 
 *Nota.* Cada fila muestra entrada, control y salida. El léxico extrae, MiniLM compara y Qwen redacta. Ollama, desactivado, solo selecciona candidatos existentes.
 
@@ -587,7 +589,7 @@ En una consulta, el objetivo cambia: se ordenan los pasajes que superaron los fi
 
 Un mismo codificador permite sugerir una clase u ordenar citas. La Figura 12 separa los dos usos de la semejanza entre oraciones.
 
-**[Figura 12. Representación de oraciones, clasificación y recuperación de pasajes](NCrisis-Final-Report.pdf#page=28)**
+**[Figura 12. Representación de oraciones, clasificación y recuperación de pasajes](NCrisis-Final-Report.pdf#page=26)**
 
 ![Representación de oraciones, clasificación y recuperación de pasajes](assets/diagramas/ncrisis-09.png)
 
@@ -625,7 +627,7 @@ Se comprueba que el borrador conserve los números y lugares, mencione el tipo d
 
 La evidencia disponible determina si hay una respuesta, un aviso o una abstención. La Figura 13 muestra cómo la pregunta se convierte en una respuesta con citas.
 
-**[Figura 13. Selección de evidencia y manejo de cifras incompatibles](NCrisis-Final-Report.pdf#page=30)**
+**[Figura 13. Selección de evidencia y manejo de cifras incompatibles](NCrisis-Final-Report.pdf#page=28)**
 
 ![Selección de evidencia y manejo de cifras incompatibles](assets/diagramas/ncrisis-10.png)
 
@@ -648,7 +650,7 @@ El asistente compara cantidades del mismo tipo de evento, lugares, día, unidad 
 
 El borrador es opcional. Las citas se conservan aunque falle la generación. La Figura 14 sigue el recorrido de un borrador desde la primera cita hasta su publicación.
 
-**[Figura 14. Predicción sucesiva de tokens y verificación del borrador](NCrisis-Final-Report.pdf#page=31)**
+**[Figura 14. Predicción sucesiva de tokens y verificación del borrador](NCrisis-Final-Report.pdf#page=28)**
 
 ![Predicción sucesiva de tokens y verificación del borrador](assets/diagramas/ncrisis-11.png)
 
@@ -671,7 +673,7 @@ Qwen2.5-0.5B-Instruct es un modelo causal de 24 capas (Qwen Team, 2024). Usa el 
 
 La ruta está desactivada de forma predeterminada. La Figura 15 muestra las comprobaciones que se aplicarían al habilitar el conector.
 
-**[Figura 15. Selección restringida de identificadores mediante un servicio local](NCrisis-Final-Report.pdf#page=32)**
+**[Figura 15. Selección restringida de identificadores mediante un servicio local](NCrisis-Final-Report.pdf#page=29)**
 
 ![Selección restringida de identificadores mediante un servicio local](assets/diagramas/ncrisis-12.png)
 
@@ -695,7 +697,7 @@ Ollama ejecuta un modelo local configurable. La opción predeterminada de este c
 
 Jev responde preguntas binarias sobre candidatos que ya identificó el léxico. El valor *noul* representa la probabilidad devuelta por el proveedor para cada pregunta. La Figura 16 presenta el paso desde esa respuesta hasta una decisión sobre el documento.
 
-**[Figura 16. Validación de candidatos y zonas de decisión de Jev](NCrisis-Final-Report.pdf#page=33)**
+**[Figura 16. Validación de candidatos y zonas de decisión de Jev](NCrisis-Final-Report.pdf#page=30)**
 
 *Nota.* En la escala inferior, 0,61 se acepta y cero se rechaza. Un candidato intermedio detiene la selección completa. No hubo rechazos en la prueba con la regla actual.
 
@@ -718,7 +720,7 @@ Este servicio remoto es opcional. El estudio de mensajes de redes sociales mide 
 
 Una sola respuesta incierta detiene la selección de todo el documento. La Figura 17 muestra el tratamiento de las respuestas que entrega el proveedor.
 
-**[Figura 17. Control de respuestas y aplicación de los umbrales por candidato](NCrisis-Final-Report.pdf#page=34)**
+**[Figura 17. Control de respuestas y aplicación de los umbrales por candidato](NCrisis-Final-Report.pdf#page=31)**
 
 ![Control de respuestas y aplicación de los umbrales por candidato](assets/diagramas/ncrisis-13.png)
 
@@ -759,7 +761,7 @@ La Tabla 5 muestra 69 aciertos adicionales de tipo. Sin embargo, en 23 de los 11
 
 Se revisaron los 119 casos con departamento de referencia. Para cada uno se buscó el nombre completo como una secuencia delimitada por bordes de palabra, sin distinguir mayúsculas ni tildes. Se contrastó esa presencia literal con la lista de lugares que el extractor asoció a menciones de evento. La Figura 18 separa las dos causas observables del resultado.
 
-**[Figura 18. Presencia del nombre y recuperación del departamento sin leer el título](NCrisis-Final-Report.pdf#page=36)**
+**[Figura 18. Presencia del nombre y recuperación del departamento sin leer el título](NCrisis-Final-Report.pdf#page=33)**
 
 *Nota.* Elaboración propia a partir de indeci-departments.json. Cada barra cuenta reportes sobre los mismos 119 casos. Los dos primeros grupos suman los 103 textos que contenían el nombre. Los 16 restantes no presentaron coincidencia literal con este método.
 
@@ -803,7 +805,7 @@ Sin hora, el máximo posible de la fórmula es 0,80, incluso si el texto y el lu
 
 La Figura 19 muestra por qué cuatro discrepancias no necesariamente representan cuatro fallas independientes. El reporte 17270 de Sapillica cita al 17251 de Chongoyape; los siguientes heredan esa conexión.
 
-**[Figura 19. Cadena de citas y antecedente propuesto en Sapillica](NCrisis-Final-Report.pdf#page=38)**
+**[Figura 19. Cadena de citas y antecedente propuesto en Sapillica](NCrisis-Final-Report.pdf#page=34)**
 
 *Nota.* Cada flecha continua apunta al reporte citado. La discontinua indica el antecedente que el sistema propuso para los cuatro partes de Sapillica, sin corregir la fuente.
 
@@ -967,7 +969,7 @@ Se ejecutó *python -m pytest tests/test_assistant.py tests/test_api.py -q*. Las
 
 Las Figuras 20 a 27 son capturas propias del 14 de diciembre de 2026, anteriores al conector peruano. Ilustran la interfaz con 204 registros internacionales y dos partes ficticios de Lima. Los fragmentos explican las operaciones de la versión actual; las capturas documentan una ejecución anterior.
 
-**[Figura 20. Inicio con el registro vacío](NCrisis-Final-Report.pdf#page=47)**
+**[Figura 20. Inicio con el registro vacío](NCrisis-Final-Report.pdf#page=42)**
 
 ![Inicio con el registro vacío](assets/v2-first-run-desktop-crop.png)
 
@@ -987,7 +989,7 @@ La interfaz distingue los documentos guardados, los pendientes de análisis y la
 
 Con cero documentos, la primera tarea es cargar material. Si ya hay documentos pendientes, corresponde analizarlos antes de buscar menciones. Esta distinción evita interpretar una pantalla vacía como una respuesta sobre el territorio.
 
-**[Figura 21. Resultado de la consulta a fuentes externas](NCrisis-Final-Report.pdf#page=48)**
+**[Figura 21. Resultado de la consulta a fuentes externas](NCrisis-Final-Report.pdf#page=43)**
 
 ![Resultado de la consulta a fuentes externas](assets/v2-sources-desktop.png)
 
@@ -1008,7 +1010,7 @@ Los registros nuevos se añaden a la lista de identificadores. Los duplicados se
 
 Comparar los registros recibidos, insertados, duplicados y rechazados permite explicar por qué el total local puede crecer menos que el número de resultados devueltos por un portal. Si se repite la consulta, un documento sin cambios no debería contarse como nuevo.
 
-**[Figura 22. Composición del conjunto de demostración](NCrisis-Final-Report.pdf#page=49)**
+**[Figura 22. Composición del conjunto de demostración](NCrisis-Final-Report.pdf#page=44)**
 
 ![Composición del conjunto de demostración](assets/v2-datasets-desktop-crop.png)
 
@@ -1027,7 +1029,7 @@ La consulta cuenta documentos, identificadores distintos y registros con latitud
 
 La suma de 104, 100 y 2 da 206. El primer conteo corresponde a filas de la base; el segundo distingue identificadores dentro de cada fuente. Ninguno determina por sí mismo cuántas emergencias ocurrieron: dos fuentes pueden describir el mismo hecho.
 
-**[Figura 23. Resumen de la misma base en computadora y teléfono](NCrisis-Final-Report.pdf#page=50)**
+**[Figura 23. Resumen de la misma base en computadora y teléfono](NCrisis-Final-Report.pdf#page=44)**
 
 ![Vista de escritorio](assets/v2-overview-desktop.png)
 
@@ -1047,7 +1049,7 @@ La clave combina latitud y longitud. Varios documentos pueden compartir un mismo
 
 El mapa sirve para localizar registros que ya tienen coordenadas. Para comprobar qué afirma cada parte, se abre el detalle del documento (Figura 24) y se contrasta con el candidato de la Figura 25.
 
-**[Figura 24. Procedencia de un registro del catálogo sísmico](NCrisis-Final-Report.pdf#page=51)**
+**[Figura 24. Procedencia de un registro del catálogo sísmico](NCrisis-Final-Report.pdf#page=45)**
 
 ![Procedencia de un registro del catálogo sísmico](assets/v2-document-detail-desktop.png)
 
@@ -1065,7 +1067,7 @@ El enlace al original se construye con la dirección conservada en los metadatos
 
 Primero se abre el enlace y se comprueban la hora, las coordenadas y el identificador. Después se revisa si el texto describe el mismo lugar. Si el enlace falta, la ficha local permite leer el registro, pero no sustituye la consulta del original.
 
-**[Figura 25. Comparación de dos alertas sobre Chile](NCrisis-Final-Report.pdf#page=52)**
+**[Figura 25. Comparación de dos alertas sobre Chile](NCrisis-Final-Report.pdf#page=46)**
 
 ![Comparación de dos alertas sobre Chile](assets/v2-review-pair-desktop.png)
 
@@ -1083,7 +1085,7 @@ La puntuación combina semejanza textual, coincidencia de lugar y compatibilidad
 
 La semejanza entre dos textos aporta solo una parte del puntaje. La vista permite contrastar los dos originales antes de aceptar o descartar el vínculo. La captura conserva el valor histórico; para recalcularlo habría que usar los mismos textos, horas y versión del sistema.
 
-**[Figura 26. Recuperación de citas para una consulta sobre Chile](NCrisis-Final-Report.pdf#page=53)**
+**[Figura 26. Recuperación de citas para una consulta sobre Chile](NCrisis-Final-Report.pdf#page=46)**
 
 ![Recuperación de citas para una consulta sobre Chile](assets/v2-assistant-desktop-crop.png)
 
@@ -1102,7 +1104,7 @@ El asistente numera las observaciones antes de intentar generar un borrador.
 
 La numeración permite relacionar cada afirmación con su fuente. Si la reformulación no supera los controles, los fragmentos originales siguen disponibles. Esa salida es distinta de una búsqueda sin evidencia, en la que no hay pasajes que citar.
 
-**[Figura 27. Dos balances ficticios sobre una inundación en Lima](NCrisis-Final-Report.pdf#page=54)**
+**[Figura 27. Dos balances ficticios sobre una inundación en Lima](NCrisis-Final-Report.pdf#page=47)**
 
 ![Dos balances ficticios sobre una inundación en Lima](assets/v2-assistant-conflict-desktop-crop.png)
 
@@ -1129,13 +1131,13 @@ La Tabla 10 vincula cada criterio con una evidencia observable. La referencia es
 
 | **Criterio** | **Evidencia para la evaluación** | **Página** |
 | --- | --- | --- |
-| Informe y redacción | Resumen, conceptos definidos, referencias y glosario de términos y siglas. | 4, 14, 44 |
-| Problema | Riesgo de duplicar daños, usuario, pregunta y delimitación del estudio. | 12 |
-| Objetivos | Objetivo general, cinco objetivos verificables, responsable y recursos. | 13 |
-| Diseño | Arquitectura, roles, entradas y gestión de versiones. | 15–18 |
-| Implementación del modelo de PLN | Aprendizaje, calibración, extracción, vinculación y diagramas de cada motor. | 20–34 |
-| Validación y análisis crítico | Comparación de patrones, auditoría de errores, pruebas del asistente y contrastes por fuente. | 35–41 |
-| Aplicación práctica e innovación | Decisión de turno, revisión con evidencia, adaptación regional y capturas. | 42, 47 |
-| Conclusiones | Resultados por objetivo, límites y propuestas con criterios de comprobación. | 43 |
+| Informe y redacción | Resumen, conceptos definidos, referencias y glosario de términos y siglas. | 4, 13, 40 |
+| Problema | Riesgo de duplicar daños, usuario, pregunta y delimitación del estudio. | 11 |
+| Objetivos | Objetivo general, cinco objetivos verificables, responsable y recursos. | 12 |
+| Diseño | Arquitectura, roles, entradas y gestión de versiones. | 14–16 |
+| Implementación del modelo de PLN | Aprendizaje, calibración, extracción, vinculación y diagramas de cada motor. | 17–31 |
+| Validación y análisis crítico | Comparación de patrones, auditoría de errores, pruebas del asistente y contrastes por fuente. | 31–37 |
+| Aplicación práctica e innovación | Decisión de turno, revisión con evidencia, adaptación regional y capturas. | 38, 42 |
+| Conclusiones | Resultados por objetivo, límites y propuestas con criterios de comprobación. | 39 |
 
 La matriz permite localizar la evidencia; la calificación corresponde al evaluador.
