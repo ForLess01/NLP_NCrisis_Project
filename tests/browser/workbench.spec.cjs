@@ -30,7 +30,7 @@ test('first run: empty overview offers live sources or own reports, with no fabr
 
 test('sources list shows every source from the API and explains the unconfigured one', async ({page}) => {
   await page.goto(base+'/#sources');
-  await expect(page.locator('.source-card')).toHaveCount(3);
+  await expect(page.locator('.source-card')).toHaveCount(4);
   await page.route('**/api/sources', route => route.fulfill({json:{items:sourceItems}}));
   await page.reload();
   const usgs = page.locator('.source-card[data-source="usgs"]');
