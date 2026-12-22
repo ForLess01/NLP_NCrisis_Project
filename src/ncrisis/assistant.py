@@ -158,8 +158,9 @@ def differing_counts(sources):
 def observation(source, es):
     kind = source['event_type']
     title = SPANISH[kind] if es else kind.capitalize()
-    if source['locations']:
-        title += (' en ' if es else ' in ') + ', '.join(source['locations'])
+    place = ', '.join(source['locations']) if source['locations'] else (source.get('country') or '')
+    if place:
+        title += (' en ' if es else ' in ') + place
     if source['event_time']:
         title += ' · ' + source['event_time'][:10]
     facts = []

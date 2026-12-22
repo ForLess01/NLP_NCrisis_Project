@@ -55,6 +55,23 @@ def test_implicit_mention_has_real_offsets_and_no_fictional_trigger(monkeypatch)
     assert event['claims'][0]['evidence'] == '12 viviendas'
 
 
+def test_assistant_includes_source_country_when_text_has_no_in_near_location(tmp_path):
+    store = Store(tmp_path / 'usgs.sqlite')
+    doc_id, _ = store.add_document({
+        'source_namespace': 'usgs', 'source_id': 'us7000u609', 'version': '1',
+        'text': 'M 4.6 - southern Chile (earthquake)', 'language': 'en',
+        'published_at': None, 'event_time': '2026-12-13T12:41:11+00:00',
+        'country': 'southern Chile', 'lat': -30.67, 'lon': -71.43,
+        'metadata': {'source_fields': ['text', 'country', 'event_time', 'lat', 'lon']},
+    })
+    store.analyze(doc_id, 'baseline')
+    es_answer = ask(store, '¿Dónde se reporta terremoto?', [], 'lexical', 'es', False)
+    assert es_answer['status'] == 'supported'
+    assert 'Sismo en southern Chile · 2026-12-13' in es_answer['answer']
+    en_answer = ask(store, 'Where is earthquake reported?', [], 'lexical', 'en', False)
+    assert 'Earthquake in southern Chile · 2026-12-13' in en_answer['answer']
+
+
 def test_assistant_names_places_extracted_from_a_distance_direction_title(tmp_path):
     store = Store(tmp_path / 'offset.sqlite')
     doc_id, _ = store.add_document({
